@@ -130,7 +130,8 @@
       st.celeb = { path: 'Belum Memilih', fame: 0, sponsors: 0, trophies: 0, royaltyMonthly: 0, lastTourneyKey: '', lastSponsorAge: -1, sponsorCountYear: 0, scandal: null };
       if (st.seandainya) st.seandainya.fateCards = [];
       window.openApp('sport');
-      window.ensureTetanggaState();
+      window.openApp('tetangga'); window.openApp('sport');
+      if (st.tetangga && Array.isArray(st.tetangga.neighbors)) st.tetangga.neighbors.forEach((n) => { n.trust = 50; n.lastVisitKey = ''; n.lastAskKey = ''; n.debt = 0; });
       if (!st.rtrw) st.rtrw = { rank: 'Warga Biasa', support: 25, domisiliYears: 0, rtYears: 0, arisanJoined: false, lastBaktiKey: '', lastArisanKey: '', lastMediasiKey: '', conflict: '-', resolvedCount: 0 };
       st.rtrw.support = 25;
       const vs = document.getElementById('view-sport');
