@@ -64,7 +64,7 @@
     .btn-ui:hover:not(:disabled) { filter: brightness(0.98); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10); }
     .btn-ui:active:not(:disabled) { transform: scale(0.98); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
     .btn-ui:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
-    .app-tile {
+    :where(.app-tile) {
  background: #ffffff;
  border: 1px solid rgba(15, 23, 42, 0.07);
  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
@@ -102,7 +102,7 @@
     }
     .modal-bg { background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(4px); }
     .receipt-box { background: #fffdf8; border: 1.5px dashed rgba(15, 23, 42, 0.28); font-family: 'IBM Plex Mono', monospace; }
-    .polaroid {
+    :where(.polaroid) {
  background: #fffdf9;
  border: 1px solid rgba(15, 23, 42, 0.12);
  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
@@ -192,7 +192,7 @@
     .wni-anim-pop { animation: wniPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .wni-anim-slide { animation: wniSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
     .wni-anim-shake { animation: wniShakeX 0.32s ease; }
-    .app-tile {
+    :where(.app-tile) {
  border-radius: 18px;
  border: 1px solid rgba(11, 18, 32, 0.08);
  box-shadow: 0 2px 10px -4px rgba(11, 18, 32, 0.09);
@@ -791,15 +791,9 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
 
-/* ===== Kontras app baru: Dunia Kerja, Drama WNI, Tetangga ===== */
-#view-worklife .text-slate-400,
-#view-worklife .text-slate-500,
-#view-drama .text-slate-400,
-#view-drama .text-slate-500,
-#view-tetangga .text-slate-400,
-#view-tetangga .text-slate-500 { color: #475569 !important; }
-#view-worklife .text-slate-600,
-#view-drama .text-slate-600,
-#view-tetangga .text-slate-600 { color: #334155; }
-
-/* Pastikan utility Tailwind (bg-*, border-*, text-*) selalu menang atas :where(.card-ui) */
+/* ===== Kontras teks seluruh app (samain semua view) ===== */
+/* Teks abu-abu di latar terang dinaikkan biar nggak nyaru */
+.app-shell .text-slate-400,
+.app-shell .text-slate-500 { color: #475569 !important; }
+/* Rescue: di permukaan gelap, teks abu-abu dibuat terang biar kebaca */
+.app-shell :is(.bg-black, .bg-slate-900, .bg-slate-800, .bg-slate-950, .bg-zinc-900, .bg-neutral-900, .bg-gray-900, .bg-sky-900, .bg-emerald-900, .bg-rose-900, .bg-red-900, .bg-indigo-900, .bg-purple-900, .bg-fuchsia-900, .bg-pink-900, .bg-teal-900, .bg-amber-900, .bg-cyan-900, .bz-card, #bizSimOverlay, #wniGameStartSplash, [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"], [class*="bg-[#3"], [class*="bg-[#4"], [class*="from-black"], [class*="from-[#"], [class*="from-slate-9"], [class*="from-slate-8"], [class*="from-zinc-9"], [class*="from-neutral-9"], [class*="from-emerald-9"], [class*="from-emerald-8"], [class*="from-fuchsia-9"], [class*="from-indigo-9"], [class*="from-rose-9"], [class*="from-red-9"], [class*="from-orange-9"], [class*="from-teal-9"], [class*="from-sky-9"], [class*="from-cyan-9"], [class*="from-blue-9"], [class*="from-purple-9"], [class*="from-pink-9"], [class*="from-violet-9"], [class*="from-blue-8"]) :is(.text-slate-300, .text-slate-400, .text-slate-500, .text-slate-600) { color: #cbd5e1 !important; }
