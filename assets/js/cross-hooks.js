@@ -103,30 +103,3 @@
 
 
 
-/* TEMP preview: ?preview=app */
-(function() {
-  const m = location.search.match(/[?&]preview=([a-z]+)/);
-  if (!m) return;
-  window.addEventListener('load', () => setTimeout(() => {
-    try {
-      const app = m[1];
-      if (app === 'tetangga' && window.ensureTetanggaState) {
-        window.openApp('tetangga');
-        const tg = window.ensureTetanggaState();
-        tg.pendingEvent = 'sakit';
-        tg.history.unshift({ age: window.state.age, month: window.state.month || 1, text: 'Sambang Pak Joko: ngobrol santai sambil teh manis, kepercayaan +6.' });
-        if (window.renderTetangga) window.renderTetangga();
-        return;
-      }
-      if (app === 'drama' && window.ensureDramaState) {
-        window.openApp('drama');
-        const dr = window.ensureDramaState();
-        dr.active = { id: 'viral', title: 'Kamu Viral di TikTok', tag: 'Medsos', desc: 'Video random kamu (lagi makan bakso sambil kaget) tembus 1,2 juta views. Komennya campur aduk antara "relate" dan "keren banget njir".', startedAge: window.state.age, startedMonth: window.state.month || 1 };
-        dr.history.unshift({ id: 'pinjol', title: 'Pinjol Ilegal Menelepon', tag: 'Utang', choice: 'Blokir nomor & bilang bukan siapa-siapa', outcome: 'Nomor diblokir. Masih ada 2 panggilan misterius besoknya, lalu hilang.', age: window.state.age, month: window.state.month || 1 });
-        if (window.renderDrama) window.renderDrama();
-        return;
-      }
-      if (window.openApp) window.openApp(app);
-    } catch (e) {}
-  }, 1500));
-})();
