@@ -2023,7 +2023,7 @@ window.addEventListener('unhandledrejection', (ev) => {
 
  window.openApp = (appName) => {
  activeApp = appName;
- ['home', 'gojek', 'shopee', 'spotify', 'ytmusic', 'netflix', 'wa', 'bank', 'idx', 'garage', 'aset', 'fbmarket', 'karir', 'kerja', 'politik', 'dokumen', 'pajak', 'signal', 'diaspora', 'relasi', 'arsip', 'profil', 'kehidupan', 'ekspansi', 'medis', 'wniplus', 'worklife', 'drama', 'tetangga', 'sport'].forEach((v) => {
+ ['home', 'gojek', 'shopee', 'spotify', 'ytmusic', 'netflix', 'wa', 'bank', 'idx', 'garage', 'aset', 'fbmarket', 'karir', 'kerja', 'politik', 'dokumen', 'pajak', 'signal', 'diaspora', 'relasi', 'arsip', 'profil', 'kehidupan', 'ekspansi', 'medis', 'wniplus', 'worklife', 'drama', 'tetangga', 'sport', 'digital'].forEach((v) => {
  const el = document.getElementById(`view-${v}`);
  if (el) el.classList.toggle('hidden', v !== appName);
         });
@@ -13688,6 +13688,7 @@ function renderPajak() {
  if (activeApp === 'drama') return renderDrama();
  if (activeApp === 'tetangga') return renderTetangga();
  if (activeApp === 'sport') return renderSport();
+ if (activeApp === 'digital') return renderDigital();
         } catch (err) {
  showErrorBanner(err && err.message ? err.message : 'Renderer error');
  const el = document.getElementById(`view-${activeApp}`);
@@ -21122,6 +21123,37 @@ function ageUp() {
           }
         } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); }
 
+        // 8f. Kehidupan Digital: WiFi auto-debit, pendapatan iklan, decay
+        try {
+          const __dg = ensureDigitalState();
+          if (__dg.wifiActive) {
+            if ((state.balance || 0) >= 150000) {
+              state.balance -= 150000;
+              addMutasi('Tagihan WiFi Rumah (Digital)', 150000, 'debit');
+            } else {
+              __dg.wifiActive = false;
+              addLog('Digital', 'WiFi rumah dinonaktifkan: saldo tidak cukup bayar tagihan Rp150rb.');
+            }
+          }
+          if (__dg.monetized) {
+            const __maxF = Math.max(__dg.followersTikTok || 0, __dg.followersYT || 0);
+            if (__maxF < 1000) {
+              __dg.monetized = false;
+              addLog('Digital', 'Monetisasi nonaktif: followers di bawah 1.000.');
+            } else {
+              const __inc = Math.round((50000 + __maxF * 25 + (__dg.viewsMonth || 0) * 0.6 + (__dg.engagement || 50) * 2000) / 1000) * 1000;
+              if (__inc > 0) {
+                state.balance += __inc;
+                addMutasi('Pendapatan Iklan Konten Digital', __inc, 'credit');
+                __dg.adIncomeTotal = (__dg.adIncomeTotal || 0) + __inc;
+                addLog('Digital', `Pendapatan iklan konten cair: ${formatRp(__inc)}.`);
+              }
+            }
+          }
+          __dg.viewsMonth = Math.max(0, Math.round((__dg.viewsMonth || 0) * 0.55));
+          __dg.cancelRisk = clamp((__dg.cancelRisk || 0) - (months >= 12 ? 8 : 2), 0, 100);
+        } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); }
+
         // 9. Milestones
         if (state.age === 7) addTimelineMilestone('Masuk SD', `Memulai pendidikan dasar di ${getDomLabel()}.`);
         if (state.age === 17) addTimelineMilestone('Dewasa & e-KTP', 'Berhak mengurus e-KTP, BCA, dan IDX.');
@@ -22263,6 +22295,331 @@ function ageUp() {
         el.innerHTML = `${stickyHeader('Olahraga & Boxing', 'bg-[#0f2942] text-white', `<span class="font-mono-id text-[10px] text-amber-300">LK ${look}/100</span>`)}<div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${body}</div>`;
       }
       window.renderSport = renderSport;
+
+      // ==================== KEHIDUPAN DIGITAL & KREATOR ====================
+      const DIGITAL_QUOTA_PLANS = [
+        { id: 'harian', label: 'Harian 1GB', gb: 1, price: 10000 },
+        { id: 'mingguan', label: 'Mingguan 5GB', gb: 5, price: 35000 },
+        { id: 'bulanan', label: 'Bulanan 15GB', gb: 15, price: 80000 },
+        { id: 'unlimited', label: 'Unlimited (FUP 40GB)', gb: 40, price: 150000 }
+      ];
+      const DIGITAL_NICHES = [
+        { id: 'komedi', label: 'Komedi', icon: '😂', skill: 'public', mult: 1.05 },
+        { id: 'mukbang', label: 'Mukbang/Kuliner', icon: '🍜', skill: 'public', mult: 1.08 },
+        { id: 'gaming', label: 'Gaming', icon: '🎮', skill: 'coding', mult: 1.06 },
+        { id: 'edukasi', label: 'Edukasi', icon: '📚', skill: 'public', mult: 1.0 },
+        { id: 'review', label: 'Review Produk', icon: '📦', skill: 'nego', mult: 1.06 },
+        { id: 'dance', label: 'Dance', icon: '💃', skill: 'design', mult: 1.05 },
+        { id: 'vlog', label: 'Vlog Harian', icon: '📹', skill: 'public', mult: 0.96 },
+        { id: 'otomotif', label: 'Otomotif', icon: '🏍️', skill: 'eng', mult: 1.0 }
+      ];
+      const DIGITAL_QUALITY = [
+        { id: 'hemat', label: 'Hemat', cost: 0, quota: 1, mult: 0.85 },
+        { id: 'normal', label: 'Normal', cost: 50000, quota: 2, mult: 1.15 },
+        { id: 'premium', label: 'Premium', cost: 150000, quota: 4, mult: 1.6 }
+      ];
+      let digitalTab = 'kreator';
+      let digitalNiche = 'komedi';
+      let digitalQuality = 'normal';
+
+      function ensureDigitalState() {
+        if (!state.digital) state.digital = {
+          platform: 'TikTok', quotaGB: 0, wifiActive: false, followersTikTok: 0, followersYT: 0,
+          viewsMonth: 0, engagement: 50, cancelRisk: 10, monetized: false, adIncomeTotal: 0,
+          offers: null, keys: {}, contentHistory: []
+        };
+        const dg = state.digital;
+        if (typeof dg.platform !== 'string') dg.platform = 'TikTok';
+        if (typeof dg.quotaGB !== 'number') dg.quotaGB = 0;
+        if (typeof dg.wifiActive !== 'boolean') dg.wifiActive = false;
+        ['followersTikTok', 'followersYT', 'viewsMonth', 'engagement', 'cancelRisk', 'adIncomeTotal'].forEach((k) => { dg[k] = Math.max(0, Number(dg[k]) || 0); });
+        dg.engagement = clamp(dg.engagement, 0, 100);
+        dg.cancelRisk = clamp(dg.cancelRisk, 0, 100);
+        if (!dg.keys || typeof dg.keys !== 'object') dg.keys = {};
+        if (!Array.isArray(dg.contentHistory)) dg.contentHistory = [];
+        return dg;
+      }
+      function digitalMaxFollowers() {
+        const dg = ensureDigitalState();
+        return Math.max(dg.followersTikTok || 0, dg.followersYT || 0);
+      }
+      function digitalLog(text) {
+        const dg = ensureDigitalState();
+        dg.contentHistory.unshift({ age: state.age, month: state.month || 1, text });
+        if (dg.contentHistory.length > 16) dg.contentHistory.pop();
+      }
+      window.ensureDigitalState = ensureDigitalState;
+      window.setDigitalTab = (t) => { digitalTab = t; renderDigital(); };
+      window.digitalSetPlatform = (p) => { ensureDigitalState().platform = p === 'YouTube' ? 'YouTube' : 'TikTok'; saveState(); renderDigital(); };
+      window.digitalSetNiche = (id) => { if (DIGITAL_NICHES.some((n) => n.id === id)) { digitalNiche = id; renderDigital(); } };
+      window.digitalSetQuality = (q) => { if (DIGITAL_QUALITY.some((x) => x.id === q)) { digitalQuality = q; renderDigital(); } };
+
+      window.digitalBuyQuota = (planId) => {
+        ensureImmersiveState();
+        const dg = ensureDigitalState();
+        const p = DIGITAL_QUOTA_PLANS.find((x) => x.id === planId); if (!p) return;
+        if (state.balance < p.price) return showToast(`Saldo kurang! Butuh ${formatRp(p.price)} untuk paket ${p.label}.`);
+        state.balance -= p.price; addMutasi(`Paket Data ${p.label}`, p.price, 'debit');
+        dg.quotaGB = Math.round((dg.quotaGB + p.gb) * 10) / 10;
+        addLog('Digital', `Beli paket data ${p.label} (+${p.gb}GB).`);
+        saveState(); renderDigital(); showToast(`Paket ${p.label} aktif! Kuota ${dg.quotaGB}GB.`);
+      };
+      window.digitalToggleWifi = () => {
+        ensureImmersiveState();
+        const dg = ensureDigitalState();
+        if (dg.wifiActive) { dg.wifiActive = false; saveState(); renderDigital(); return showToast('WiFi rumah dinonaktifkan (tidak ada tagihan bulanan).'); }
+        const cost = 150000;
+        if (state.balance < cost) return showToast(`Saldo kurang! Butuh ${formatRp(cost)} untuk pasang WiFi bulan pertama.`);
+        state.balance -= cost; addMutasi('Pasang & Tagihan WiFi Rumah (bulan pertama)', cost, 'debit');
+        dg.wifiActive = true;
+        addLog('Digital', 'WiFi rumah aktif (Rp150rb/bln auto-debit tiap ganti bulan).');
+        saveState(); renderDigital(); showToast('WiFi rumah aktif! Bikin konten & live tanpa pakai kuota.');
+      };
+      window.digitalSecurity = () => {
+        ensureImmersiveState();
+        const dg = ensureDigitalState(); const curK = getCurMonthKey();
+        if (dg.keys.security === curK) return showToast('Keamanan digital bulan ini sudah dicek.');
+        dg.keys.security = curK;
+        dg.cancelRisk = clamp(dg.cancelRisk - 10, 0, 100);
+        state.stats.happy = clamp((state.stats.happy || 50) + 2, 5, 100);
+        addLog('Digital', 'Blokir nomor spam/OTP/pinjol & lapor undangan APK: cancel risk -10, happy +2.');
+        saveState(); renderDigital(); showToast('Spam diblokir & dilaporkan. HP lebih aman!');
+      };
+      window.digitalPost = (nicheId, qualityId, isBait) => {
+        ensureImmersiveState();
+        const dg = ensureDigitalState(); const curK = getCurMonthKey();
+        if ((state.age || 17) < 13) return showToast('Bikin konten tersedia mulai usia 13 tahun.');
+        if (dg.keys.post === curK) return showToast('Upload konten bulan ini sudah dilakukan — atur strategi bulan depan.');
+        const niche = DIGITAL_NICHES.find((n) => n.id === nicheId) || DIGITAL_NICHES[0];
+        const q = DIGITAL_QUALITY.find((x) => x.id === qualityId) || DIGITAL_QUALITY[1];
+        if (q.cost > 0 && state.balance < q.cost) return showToast(`Saldo kurang! Butuh ${formatRp(q.cost)} untuk produksi ${q.label}.`);
+        if (!dg.wifiActive && dg.quotaGB < q.quota) return showToast(`Kuota internet kurang! Butuh ${q.quota}GB — beli paket data atau pasang WiFi dulu.`);
+        if (q.cost > 0) { state.balance -= q.cost; addMutasi(`Produksi Konten ${niche.label} (${q.label})`, q.cost, 'debit'); }
+        if (!dg.wifiActive) dg.quotaGB = Math.max(0, Math.round((dg.quotaGB - q.quota) * 10) / 10);
+        dg.keys.post = curK;
+        const skillLvl = (state.skills && state.skills[niche.skill] && state.skills[niche.skill].level) || 1;
+        const followersBefore = dg.platform === 'YouTube' ? (dg.followersYT || 0) : (dg.followersTikTok || 0);
+        let views = Math.round((250 + followersBefore * 0.65) * q.mult * niche.mult * (0.7 + skillLvl * 0.13) * (0.75 + Math.random() * 0.7) + 120);
+        const viralChance = clamp(0.05 + (q.id === 'premium' ? 0.06 : q.id === 'normal' ? 0.025 : 0) + skillLvl * 0.008 + Math.min(0.1, followersBefore / 25000), 0.02, 0.35);
+        let viral = Math.random() < viralChance;
+        if (isBait) views = Math.round(views * 1.85);
+        if (viral) views += randInt(200000, 1200000) + Math.round(followersBefore * 4);
+        const gainF = Math.max(1, Math.round(views * (0.008 + (dg.engagement || 50) / 10000) * (0.7 + Math.random() * 0.7) * (isBait ? 1.25 : 1)));
+        if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + gainF; else dg.followersTikTok = (dg.followersTikTok || 0) + gainF;
+        dg.viewsMonth = (dg.viewsMonth || 0) + views;
+        dg.engagement = clamp(Math.round((dg.engagement || 50) + randInt(-4, 6) + (viral ? 4 : 0)), 0, 100);
+        let cancelMsg = '';
+        if (isBait) dg.cancelRisk = clamp((dg.cancelRisk || 0) + 22, 0, 100);
+        else dg.cancelRisk = clamp((dg.cancelRisk || 0) - 1, 0, 100);
+        if (dg.celeb) {} // noop guard
+        if (state.celeb) { if (viral) state.celeb.fame = Math.min(100, (state.celeb.fame || 0) + 2); if (dg.monetized && state.celeb.path === 'Belum Memilih') state.celeb.path = 'Selebritas / Kreator'; }
+        if (dg.cancelRisk >= 80) {
+          const lost = Math.round(digitalMaxFollowers() * 0.18);
+          dg.followersTikTok = Math.max(0, (dg.followersTikTok || 0) - lost);
+          dg.followersYT = Math.max(0, (dg.followersYT || 0) - lost);
+          dg.cancelRisk = 50; dg.monetized = false; dg.offers = null;
+          addFateCard('digital_cancel', 'Kena Cancel Warganet', 'Cancel risk menembus 80 — followers turun & monetisasi berhenti sementara.', 'rose');
+          cancelMsg = ' Kena CANCEL! Followers turun & monetisasi nonaktif.';
+          addLog('Digital', `Konten ${niche.label} memicu cancel! -${lost} followers.`);
+        }
+        const title = `${isBait ? '[Klik Bait] ' : ''}${niche.label} ${q.label}`;
+        digitalLog(`${niche.icon} ${title}: ${views.toLocaleString('id-ID')} views, +${gainF.toLocaleString('id-ID')} followers${viral ? ' (VIRAL!)' : ''}.`);
+        addLog('Digital', `${title} di ${dg.platform}: ${views.toLocaleString('id-ID')} views, +${gainF} followers.`);
+        addFateCard('digital_first_post', 'Konten Pertama', `Upload konten ${niche.label} pertama di ${dg.platform}.`, 'amber');
+        if (viral) addFateCard('digital_viral', 'Viral Pertama!', `Konten ${niche.label} tembus ${views.toLocaleString('id-ID')} views.`, 'emerald');
+        const maxF = digitalMaxFollowers();
+        if (maxF >= 10000) addFateCard('digital_10k', '10rb Followers', `Tembus ${maxF.toLocaleString('id-ID')} followers di ${dg.platform}.`, 'emerald');
+        if (maxF >= 100000) addFateCard('digital_100k', '100rb Followers', `Tembus ${maxF.toLocaleString('id-ID')} followers!`, 'emerald');
+        if (maxF >= 1000 && !dg.offers && !isBait && Math.random() < 0.42) {
+          const brands = ['Kopi Kenangan', 'Es Teh Nusantara', 'Skincare Lokal', 'Aplikasi Pinjol?', 'Game Mobile', 'Toko Online'];
+          const pq = rand(['Bagus', 'Bagus', 'Biasa', 'Jepek']);
+          const amount = Math.min(10000000, Math.max(500000, Math.round((500000 + maxF * 18) / 1000) * 1000));
+          dg.offers = { brand: rand(brands), amount, pq };
+          showToast(`Endorse masuk: ${dg.offers.brand} (${formatRp(amount)})!`);
+        }
+        if (dg.offers) addFateCard('digital_first_endorse', 'Tawaran Endorse Pertama', `${dg.offers.brand} menawarkan ${formatRp(dg.offers.amount)}.`, 'amber');
+        saveState(); renderDigital();
+        if (!dg.offers) showToast(viral ? `VIRAL! ${views.toLocaleString('id-ID')} views, +${gainF.toLocaleString('id-ID')} followers.${cancelMsg}` : `${title}: ${views.toLocaleString('id-ID')} views, +${gainF.toLocaleString('id-ID')} followers.${cancelMsg}`);
+      };
+      window.digitalLive = () => {
+        ensureImmersiveState();
+        const dg = ensureDigitalState(); const curK = getCurMonthKey();
+        if (dg.keys.live === curK) return showToast('Live streaming bulan ini sudah dilakukan.');
+        if (digitalMaxFollowers() < 500) return showToast('Live streaming butuh minimal 500 followers.');
+        if (!dg.wifiActive && dg.quotaGB < 3) return showToast('Kuota kurang! Live butuh 3GB atau WiFi rumah.');
+        if (!dg.wifiActive) dg.quotaGB = Math.max(0, Math.round((dg.quotaGB - 3) * 10) / 10);
+        dg.keys.live = curK;
+        setBurnout(getBurnout() + 8);
+        const maxF = digitalMaxFollowers();
+        const tips = Math.round((150000 + maxF * 6) * (0.7 + Math.random() * 0.8) / 1000) * 1000;
+        const gainF = randInt(25, 90) + Math.round(maxF * 0.01);
+        if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + gainF; else dg.followersTikTok = (dg.followersTikTok || 0) + gainF;
+        state.balance += tips; addMutasi('Tips Live Streaming', tips, 'credit');
+        dg.engagement = clamp((dg.engagement || 50) + 4, 0, 100);
+        dg.viewsMonth = (dg.viewsMonth || 0) + Math.round(tips / 2 + gainF * 80);
+        digitalLog(`🔴 Live ${dg.platform}: tips ${formatRp(tips)}, +${gainF} followers, burnout +8.`);
+        addLog('Digital', `Live streaming: +${formatRp(tips)} tips, +${gainF} followers.`);
+        saveState(); renderDigital(); showToast(`Live selesai! Tips ${formatRp(tips)} & +${gainF} followers.`);
+      };
+      window.digitalCollab = () => {
+        ensureImmersiveState();
+        const dg = ensureDigitalState(); const curK = getCurMonthKey();
+        if (dg.keys.collab === curK) return showToast('Kolab bulan ini sudah dilakukan.');
+        if (digitalMaxFollowers() < 200) return showToast('Kolab butuh minimal 200 followers.');
+        const cost = 150000;
+        if (state.balance < cost) return showToast(`Saldo kurang! Butuh ${formatRp(cost)} buat kolab.`);
+        state.balance -= cost; addMutasi('Kolaborasi Kreator', cost, 'debit');
+        dg.keys.collab = curK;
+        const maxF = digitalMaxFollowers();
+        const gainF = randInt(350, 1200) + Math.round(maxF * 0.12);
+        if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + gainF; else dg.followersTikTok = (dg.followersTikTok || 0) + gainF;
+        dg.engagement = clamp((dg.engagement || 50) + 6, 0, 100);
+        dg.cancelRisk = clamp((dg.cancelRisk || 0) - 4, 0, 100);
+        dg.viewsMonth = (dg.viewsMonth || 0) + gainF * 35;
+        digitalLog(`🤝 Kolab kreator: +${gainF} followers, engagement +6.`);
+        addLog('Digital', `Kolab kreator: +${gainF} followers.`);
+        saveState(); renderDigital(); showToast(`Kolab seru! +${gainF.toLocaleString('id-ID')} followers.`);
+      };
+      window.digitalAcceptOffer = () => {
+        const dg = ensureDigitalState(); const o = dg.offers; if (!o) return;
+        dg.offers = null;
+        if (o.pq === 'Jepek') {
+          dg.cancelRisk = clamp((dg.cancelRisk || 0) + 35, 0, 100);
+          const lost = Math.round(digitalMaxFollowers() * 0.15);
+          dg.followersTikTok = Math.max(0, (dg.followersTikTok || 0) - lost); dg.followersYT = Math.max(0, (dg.followersYT || 0) - lost);
+          digitalLog(`Endorse ${o.brand} (produk jelek): followers -${lost}, cancel risk +35.`);
+          addLog('Digital', `Endorse ${o.brand} produk jelek: kena backlash, -${lost} followers.`);
+          saveState(); renderDigital(); return showToast(`Produk ${o.brand} jelek! Followers turun & cancel risk naik.`);
+        }
+        state.balance += o.amount; addMutasi(`Endorse ${o.brand}`, o.amount, 'credit');
+        if (o.pq === 'Bagus') { const add = Math.round(digitalMaxFollowers() * 0.03) + 100; if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + add; else dg.followersTikTok = (dg.followersTikTok || 0) + add; }
+        dg.engagement = clamp((dg.engagement || 50) + 2, 0, 100);
+        digitalLog(`Endorse ${o.brand} (${o.pq}): +${formatRp(o.amount)}.`);
+        addLog('Digital', `Endorse ${o.brand} diterima: +${formatRp(o.amount)}.`);
+        saveState(); renderDigital(); showToast(`Endorse ${o.brand} cair +${formatRp(o.amount)}!`);
+      };
+      window.digitalRejectOffer = () => {
+        const dg = ensureDigitalState(); if (!dg.offers) return;
+        const nm = dg.offers.brand; dg.offers = null;
+        digitalLog(`Tolak endorse ${nm}.`);
+        saveState(); renderDigital(); showToast(`Endorse ${nm} ditolak.`);
+      };
+      window.digitalToggleMonetize = () => {
+        ensureImmersiveState();
+        const dg = ensureDigitalState();
+        if (dg.monetized) { dg.monetized = false; saveState(); renderDigital(); return showToast('Monetisasi dinonaktifkan.'); }
+        if (digitalMaxFollowers() < 1000) return showToast('Monetisasi butuh minimal 1.000 followers di satu platform.');
+        dg.monetized = true;
+        if (state.celeb && state.celeb.path === 'Belum Memilih') state.celeb.path = 'Selebritas / Kreator';
+        addFateCard('digital_monetized', 'Kreator Berpenghasilan', 'Monetisasi iklan konten aktif — pendapatan masuk tiap ganti bulan.', 'emerald');
+        addLog('Digital', 'Monetisasi iklan konten diaktifkan.');
+        saveState(); renderDigital(); showToast('Monetisasi aktif! Pendapatan iklan masuk tiap ganti bulan.');
+      };
+
+      function renderDigital() {
+        const el = document.getElementById('view-digital');
+        if (!el || !state) return;
+        ensureImmersiveState();
+        const dg = ensureDigitalState();
+        const curK = getCurMonthKey();
+        const maxF = digitalMaxFollowers();
+        const fmtNum = (n) => Math.round(Number(n) || 0).toLocaleString('id-ID');
+        const niche = DIGITAL_NICHES.find((n) => n.id === digitalNiche) || DIGITAL_NICHES[0];
+        const q = DIGITAL_QUALITY.find((x) => x.id === digitalQuality) || DIGITAL_QUALITY[1];
+        const histHtml = dg.contentHistory.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-1.5 text-xs">
+          <div class="font-extrabold text-slate-900">Riwayat Konten & Aktivitas</div>
+          ${dg.contentHistory.slice(0, 8).map((h) => `<div class="text-[10px] border-b border-slate-100 pb-1.5 last:border-b-0 last:pb-0"><span class="font-mono-id text-slate-600">${h.age}th/${h.month}bln</span> — <span class="text-slate-800">${h.text}</span></div>`).join('')}
+        </div>` : '';
+        const offerHtml = dg.offers ? `
+          <div class="card-ui rounded-2xl p-3.5 bg-amber-50 border-2 border-amber-300 space-y-2 text-xs">
+            <div class="font-extrabold text-slate-900">Tawaran Endorse: ${dg.offers.brand}</div>
+            <p class="text-[11px] text-slate-700">Bayaran <strong>${formatRp(dg.offers.amount)}</strong> • Kualitas produk: <strong>${dg.offers.pq}</strong>. Produk jelek bisa memicu cancel warganet!</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="digitalAcceptOffer()" class="btn-ui bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold cursor-pointer">Terima Endorse</button>
+              <button type="button" onclick="digitalRejectOffer()" class="btn-ui bg-slate-100 border border-slate-200 text-slate-700 py-2.5 rounded-xl font-bold cursor-pointer">Tolak</button>
+            </div>
+          </div>` : '';
+        let body = '';
+        if (digitalTab === 'kuota') {
+          body = `
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Koneksi Internet</span><span class="font-mono-id text-[10px] text-slate-700">Kuota ${dg.quotaGB}GB • WiFi ${dg.wifiActive ? 'ON' : 'OFF'}</span></div>
+              <p class="text-[10.5px] text-slate-700">Bikin konten & live streaming butuh kuota internet (1–4GB). WiFi rumah unlimited, auto-debit Rp150rb tiap ganti bulan.</p>
+              <button type="button" onclick="digitalToggleWifi()" class="btn-ui w-full ${dg.wifiActive ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-[#0f2942] text-amber-300'} py-2.5 rounded-xl font-extrabold cursor-pointer">${dg.wifiActive ? 'Matikan WiFi Rumah (Hemat Rp150rb/bln)' : 'Pasang WiFi Rumah (Rp150rb bulan pertama)'}</button>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">Beli Paket Data</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${DIGITAL_QUOTA_PLANS.map((p) => {
+                  const cant = state.balance < p.price;
+                  return `<button type="button" onclick="digitalBuyQuota('${p.id}')" class="btn-ui ${cant ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">${p.label}<br><span class="text-[9px] font-mono-id text-slate-700">${formatRp(p.price)} • +${p.gb}GB</span></button>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">Keamanan Digital</div>
+              <p class="text-[10.5px] text-slate-700">Blokir nomor spam, OTP scam, pinjol ilegal, dan undangan nikah format .apk. Cancel risk turun & HP lebih aman.</p>
+              <button type="button" onclick="digitalSecurity()" class="btn-ui w-full ${dg.keys.security === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-700 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${dg.keys.security === curK ? 'Sudah Dicek Bulan Ini' : 'Blokir & Lapor Spam (1x/bulan)'}</button>
+            </div>`;
+        } else {
+          body = `
+            ${offerHtml}
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Bikin Konten (1x/bulan)</span><span class="font-mono-id text-[9px] text-slate-600">${dg.platform}</span></div>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${DIGITAL_NICHES.map((n) => `<button type="button" onclick="digitalSetNiche('${n.id}')" class="btn-ui ${digitalNiche === n.id ? 'bg-[#1e1b4b] text-amber-300 border border-[#1e1b4b]' : 'bg-white border border-slate-200 text-slate-800'} px-1.5 py-2 rounded-xl text-[9.5px] font-extrabold text-center cursor-pointer">${n.icon}<br>${n.label}</button>`).join('')}
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${DIGITAL_QUALITY.map((x) => `<button type="button" onclick="digitalSetQuality('${x.id}')" class="btn-ui ${digitalQuality === x.id ? 'bg-[#1e1b4b] text-amber-300 border border-[#1e1b4b]' : 'bg-white border border-slate-200 text-slate-800'} px-2 py-2 rounded-xl text-[10px] font-extrabold text-center cursor-pointer">${x.label}<br><span class="text-[9px] font-mono-id ${digitalQuality === x.id ? 'text-amber-200' : 'text-slate-700'}">${x.cost ? formatRp(x.cost) : 'Gratis'} • ${x.quota}GB</span></button>`).join('')}
+              </div>
+              <div class="text-[10px] text-slate-700">Pilihan: ${niche.icon} <strong>${niche.label}</strong> (${q.label}) — estimasi ${q.quota}GB kuota${dg.wifiActive ? ' (pakai WiFi, kuota aman)' : ''}.</div>
+              <button type="button" onclick="digitalPost('${niche.id}', '${q.id}', false)" class="btn-ui w-full ${dg.keys.post === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-gradient-to-r from-[#ec4899] to-[#8b5cf6] text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${dg.keys.post === curK ? 'Upload Bulan Ini Selesai' : `Upload Konten ${niche.label} (${q.label})`}</button>
+              <button type="button" onclick="digitalPost('${niche.id}', '${q.id}', true)" class="btn-ui w-full ${dg.keys.post === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-rose-50 border border-rose-300 text-rose-800'} py-2 rounded-xl font-bold text-[10px] cursor-pointer">Upload Konten Kontroversial / Klik Bait (views ×1,85 • cancel risk +22)</button>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">Aksi Kreator</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="digitalLive()" class="btn-ui ${dg.keys.live === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">🔴 Live Streaming<br><span class="text-[9px] font-mono-id text-slate-700">3GB • 500 followers • tips + burnout +8</span></button>
+                <button type="button" onclick="digitalCollab()" class="btn-ui ${dg.keys.collab === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">🤝 Kolab Kreator<br><span class="text-[9px] font-mono-id text-slate-700">Rp150rb • 200 followers • +followers</span></button>
+              </div>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Monetisasi Iklan</span><span class="font-mono-id text-[9px] ${dg.monetized ? 'text-emerald-700' : 'text-slate-600'}">${dg.monetized ? 'AKTIF' : 'BELUM AKTIF'}</span></div>
+              <p class="text-[10.5px] text-slate-700">Syarat: min. 1.000 followers di satu platform. Pendapatan iklan cair otomatis tiap ganti bulan (naik seiring followers & views).</p>
+              <button type="button" onclick="digitalToggleMonetize()" class="btn-ui w-full ${maxF < 1000 && !dg.monetized ? 'bg-slate-100 border border-slate-200 text-slate-700' : dg.monetized ? 'bg-emerald-700 text-white' : 'bg-[#0f2942] text-amber-300'} py-2.5 rounded-xl font-extrabold cursor-pointer">${dg.monetized ? 'Matikan Monetisasi' : maxF < 1000 ? `Monetisasi Terkunci (${fmtNum(maxF)}/1.000 followers)` : 'Aktifkan Monetisasi Iklan'}</button>
+            </div>`;
+        }
+        el.innerHTML = `${stickyHeader('Digital & Kreator', 'bg-[#1e1b4b] text-white', `<span class="font-mono-id text-[10px] text-amber-300">${fmtNum(maxF)} followers</span>`)}
+          <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">
+            <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#0f766e] text-white space-y-2.5 shadow-md">
+              <div class="flex items-start justify-between gap-2">
+                <div><div class="text-[9px] font-mono-id uppercase tracking-wider text-amber-200">Dashboard Kreator • ${dg.platform}</div><div class="font-display text-xl font-bold">Digital &amp; Kreator</div></div>
+                <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono-id text-[9px] font-extrabold">${fmtNum(maxF)} FOL</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-center font-mono-id text-[10px]">
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">TikTok</div><strong>${fmtNum(dg.followersTikTok)}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">YouTube</div><strong>${fmtNum(dg.followersYT)}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">Views Bulan Ini</div><strong>${fmtNum(dg.viewsMonth)}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">Total Iklan</div><strong>${formatRp(dg.adIncomeTotal || 0)}</strong></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[9.5px] font-mono-id text-indigo-100"><span>Engagement ${Math.round(dg.engagement)}/100</span><span>Cancel Risk ${Math.round(dg.cancelRisk)}/100</span></div>
+                <div class="h-2 bg-white/15 rounded-full overflow-hidden mt-1"><div class="h-full ${dg.cancelRisk >= 60 ? 'bg-rose-400' : 'bg-emerald-400'}" style="width:${Math.round(dg.cancelRisk)}%"></div></div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${['TikTok', 'YouTube'].map((p) => `<button type="button" onclick="digitalSetPlatform('${p}')" class="btn-ui px-3 py-1.5 rounded-xl text-[10px] font-extrabold ${dg.platform === p ? 'bg-white text-[#1e1b4b]' : 'bg-white/10 text-white'} cursor-pointer">Fokus ${p}</button>`).join('')}
+                <span class="ml-auto text-[9px] font-mono-id text-indigo-100">${dg.monetized ? 'Monetisasi ON' : 'Monetisasi OFF'}</span>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setDigitalTab('kreator')" class="btn-ui flex-1 px-2.5 py-2 rounded-xl text-[10.5px] font-extrabold ${digitalTab === 'kreator' ? 'bg-[#1e1b4b] text-amber-300' : 'bg-white text-slate-700 border border-slate-200'} cursor-pointer">🎬 Kreator</button>
+              <button type="button" onclick="setDigitalTab('kuota')" class="btn-ui flex-1 px-2.5 py-2 rounded-xl text-[10.5px] font-extrabold ${digitalTab === 'kuota' ? 'bg-[#1e1b4b] text-amber-300' : 'bg-white text-slate-700 border border-slate-200'} cursor-pointer">📶 Kuota &amp; HP</button>
+            </div>
+            ${body}
+            ${histHtml}
+          </div>`;
+      }
+      window.renderDigital = renderDigital;
 
       // ---- RENDER HUB 1: KEHIDUPAN RI ----
       function renderKehidupan() {
