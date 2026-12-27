@@ -107,23 +107,3 @@
 
 
 
-/* TEMP map debug */
-(function() {
-  if (!/[?&]mapdebug=1/.test(location.search)) return;
-  window.addEventListener('load', () => setTimeout(() => {
-    try {
-      if (typeof window.openWorld3D === 'function') window.openWorld3D();
-      setTimeout(() => {
-        const l = document.getElementById('realMapLayer');
-        const c = document.getElementById('world3dCanvas');
-        const r = l ? l.getBoundingClientRect() : null;
-        const tiles = l ? Array.from(l.querySelectorAll('img.leaflet-tile')) : [];
-        const loaded = tiles.filter((i) => i.complete && i.naturalWidth > 0).length;
-        const d = document.createElement('pre');
-        d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:#000;color:#0f0;font:11px monospace;padding:6px;max-width:92vw;white-space:pre-wrap;';
-        d.textContent = 'L=' + (typeof window.L) + ' layerClass=' + (l ? l.className : 'null') + ' rect=' + (r ? Math.round(r.width) + 'x' + Math.round(r.height) : 'null') + ' display=' + (l ? getComputedStyle(l).display : '-') + ' z=' + (l ? getComputedStyle(l).zIndex : '-') + ' tiles=' + tiles.length + ' loaded=' + loaded + ' canvas=' + (c ? Math.round(c.getBoundingClientRect().width) + 'x' + Math.round(c.getBoundingClientRect().height) : 'null');
-        document.body.appendChild(d);
-      }, 2200);
-    } catch (e) { document.title = 'ERR ' + e.message; }
-  }, 1500));
-})();
