@@ -104,7 +104,11 @@
 /* TEMP selftest: aktif hanya dengan ?selftest=1 */
 (function() {
   if (!/[?&]selftest=1/.test(location.search)) return;
-  window.addEventListener('load', () => setTimeout(async () => {
+  const __dbgPre = document.createElement('pre');
+  __dbgPre.textContent = 'SELFTEST SCRIPT LOADED (menunggu 2.5 dtk)';
+  __dbgPre.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#0f0;font:700 20px monospace;padding:16px;white-space:pre-wrap;overflow:auto;margin:0;';
+  setTimeout(() => { (document.body || document.documentElement).appendChild(__dbgPre); }, 50);
+  setTimeout(async () => {
     const out = [];
     const ok = (name, cond, extra) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -175,10 +179,9 @@
     } catch (e) {
       out.push('ERROR ' + (e && (e.stack || e.message || e)));
     }
-    const pre = document.createElement('pre');
+    const pre = __dbgPre;
     pre.id = 'wniSelfTestOut';
     pre.textContent = 'SELFTEST\n' + out.join('\n') + (window.__wniSilentErrors ? '\nSILENT_ERR=' + JSON.stringify(window.__wniSilentErrors).slice(0, 500) : '');
     pre.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#0f0;font:700 20px monospace;padding:16px;white-space:pre-wrap;overflow:auto;margin:0;';
-    document.body.appendChild(pre);
-  }, 2000));
+  }, 2500);
 })();
