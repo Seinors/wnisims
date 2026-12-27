@@ -20485,6 +20485,7 @@ function ageUp() {
       // C. GLOBAL PAYMENT VERIFICATION MODAL (QRIS SCAN + TRANSFER myBCA)
       // =========================================================================
       let pendingPayment = null;
+      let paymentProcessing = false;
       function makeQrisSvg(seedText) {
         let seed = 0;
         for (let i = 0; i < seedText.length; i++) seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
@@ -20523,7 +20524,7 @@ function ageUp() {
         }, 900);
       }
       async function confirmVerifiedPayment() {
-        if (!pendingPayment) return;
+        if (!pendingPayment || paymentProcessing) return;
         const p = pendingPayment;
         const pinEl = (p.method === 'mybca' ? document.getElementById('payPinInput_alt') : null) || document.getElementById('payPinInput') || document.getElementById('payPinInput_alt');
         const pin = (pinEl ? pinEl.value : '').trim();
@@ -20544,16 +20545,29 @@ function ageUp() {
             if ((state.balance || 0) < p.amount) return showToast('Saldo Rekening Pribadi tidak cukup!');
           }
         }
-        const res = await WniBackend.verifyPayment({ method: p.method, merchant: p.merchant, amount: p.amount, target_account: acc, target_name: accName });
+        paymentProcessing = true;
+        pendingPayment = null;
+        try { document.querySelectorAll('#modalBody button[onclick*="confirmVerifiedPayment"]').forEach((b) => { b.disabled = true; b.textContent = 'Memproses…'; }); } catch (e) {}
+        let res;
+        try {
+          res = await WniBackend.verifyPayment({ method: p.method, merchant: p.merchant, amount: p.amount, target_account: acc, target_name: accName });
+        } catch (e) {
+          paymentProcessing = false; pendingPayment = p; renderPaymentModal();
+          if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e);
+          return showToast('Pembayaran gagal diproses. Saldo tidak dipotong.');
+        }
         if (state) {
           if (p.method === 'gopay') {
+            if ((state.gopay || 0) < p.amount) { paymentProcessing = false; pendingPayment = p; renderPaymentModal(); return showToast('Saldo GoPay tidak cukup! Pembayaran dibatalkan.'); }
             state.gopay -= p.amount;
             if (window.playGojekSfx) window.playGojekSfx();
           } else if (p.method === 'shopeepay') {
             ensureShopeeState();
+            if ((state.shopeepay || 0) < p.amount) { paymentProcessing = false; pendingPayment = p; renderPaymentModal(); return showToast('Saldo ShopeePay tidak cukup! Pembayaran dibatalkan.'); }
             state.shopeepay -= p.amount;
             if (window.playShopeeSfx) window.playShopeeSfx();
           } else {
+            if ((state.balance || 0) < p.amount) { paymentProcessing = false; pendingPayment = p; renderPaymentModal(); return showToast('Saldo Rekening Pribadi tidak cukup! Pembayaran dibatalkan.'); }
             state.balance -= p.amount;
           }
           addMutasi(`${p.method.toUpperCase()} • ${p.title}`, p.amount, 'debit');
@@ -20581,7 +20595,8 @@ function ageUp() {
             <button type="button" onclick="closeModal();renderActiveApp();" class="btn-ui w-full bg-slate-900 text-amber-300 py-2.5 rounded-xl font-bold">Selesai</button>
           </div>
         `);
-        if (typeof cb === 'function') cb(res);
+        if (typeof cb === 'function') { try { await cb(res); } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); showToast('Pembayaran tersimpan, tapi proses lanjutan error. Cek ulang data kamu.'); } }
+        paymentProcessing = false;
       }
 
       function renderPaymentModal() {
@@ -21059,11 +21074,22 @@ function ageUp() {
                 }
               }
               __wl.performance = clamp((__wl.performance || 60) - (months >= 12 ? 3 : 1), 0, 100);
-              if (state.healthSys) __wl.burnout = clamp(state.healthSys.burnout || 0, 0, 100);
+              worklifeEnergySync();
               if ((__wl.performance || 0) >= 80) {
                 const __g = worklifeGross();
                 const __bonus = Math.round(__g * 0.1);
                 if (__bonus > 0) { state.balance += __bonus; addMutasi(`Bonus Kinerja ${state.job.company || ''}`, __bonus, 'credit'); }
+              }
+              // Work-life balance: bulan lalu tidak lembur = pemulihan burnout kecil
+              const __cm = state.month || 1;
+              const __prevAge = __cm <= 1 ? (state.age || 1) - 1 : (state.age || 0);
+              const __prevMonth = __cm <= 1 ? 12 : __cm - 1;
+              if (__wl.overtimeKey !== (__prevAge + '_' + __prevMonth)) {
+                setBurnout(getBurnout() - (months >= 12 ? 4 : 2));
+                if (!__wl.balancedKey || __wl.balancedKey !== (__prevAge + '_' + __prevMonth)) {
+                  __wl.balancedKey = __prevAge + '_' + __prevMonth;
+                  addLog('Kantor', 'Work-life balance: bulan lalu tanpa lembur, burnout turun -' + (months >= 12 ? 4 : 2) + '.');
+                }
               }
               if (!__wl.pendingEvent && Math.random() < (months >= 12 ? 0.65 : 0.25)) worklifeQueueRandomEvent();
             }
@@ -21236,13 +21262,29 @@ function ageUp() {
         addLog('Kantor', `Event kantor: ${ev.title}.`);
       }
 
+      function getBurnout() {
+        if (state && state.healthSys && typeof state.healthSys.burnout === 'number') return clamp(Math.round(state.healthSys.burnout), 0, 100);
+        const wl = ensureWorklifeState();
+        return clamp(Math.round(wl.burnout || 0), 0, 100);
+      }
+      function setBurnout(v) {
+        const val = clamp(Math.round(Number(v) || 0), 0, 100);
+        if (!state.healthSys && typeof ensureImmersiveState === 'function') ensureImmersiveState();
+        if (state.healthSys) {
+          state.healthSys.burnout = val;
+          state.healthSys.condition = val >= 80 ? 'Burnout Berat' : val >= 55 ? 'Stres Kerja' : 'Sehat';
+        }
+        ensureWorklifeState().burnout = val;
+        return val;
+      }
+      window.getBurnout = getBurnout;
+      window.setBurnout = setBurnout;
       function worklifeEnergySync() {
         const wl = ensureWorklifeState();
-        if (state.healthSys) {
-          const b = clamp(state.healthSys.burnout || 0, 0, 100);
-          wl.burnout = Math.round((wl.burnout + b) / 2);
-        }
+        wl.burnout = getBurnout();
+        return wl.burnout;
       }
+      window.worklifeEnergySync = worklifeEnergySync;
 
       window.worklifeOvertime = () => {
         const wl = ensureWorklifeState(); const k = getCurMonthKey();
@@ -21253,8 +21295,7 @@ function ageUp() {
         const pay = Math.max(150000, Math.round(gross / 22 * 1.5 * 3));
         state.balance += pay; addMutasi(`Lembur ${state.job.company} (3 hari)`, pay, 'credit');
         wl.performance = clamp(wl.performance + 4, 0, 100);
-        wl.burnout = clamp(wl.burnout + 12, 0, 100);
-        if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) + 8, 0, 100);
+        setBurnout(getBurnout() + 8);
         state.stats.health = clamp((state.stats.health || 50) - 2, 5, 100);
         state.stats.happy = clamp((state.stats.happy || 50) - 2, 5, 100);
         addLog('Kantor', `Lembur 3 hari di ${state.job.company}: +${formatRp(pay)}.`);
@@ -21266,8 +21307,7 @@ function ageUp() {
         if (wl.lastPerfKey === k) return showToast('Presentasi/proyek bulan ini sudah dikerjakan.');
         wl.lastPerfKey = k;
         wl.performance = clamp(wl.performance + 7, 0, 100);
-        wl.burnout = clamp(wl.burnout + 6, 0, 100);
-        if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) + 4, 0, 100);
+        setBurnout(getBurnout() + 4);
         addLog('Kantor', `Presentasi proyek di ${state.job.company}: kinerja +7.`);
         saveState(); renderWorklife(); showToast('Presentasi lancar! Kinerja naik.');
       };
@@ -21287,8 +21327,7 @@ function ageUp() {
         if (!state.job || !wl.active) return showToast('Belum ada pekerjaan aktif.');
         if (wl.lastLeaveAge === state.age) return showToast('Cuti tahunan sudah dipakai tahun ini.');
         wl.lastLeaveAge = state.age;
-        wl.burnout = clamp(wl.burnout - 22, 0, 100);
-        if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) - 18, 0, 100);
+        setBurnout(getBurnout() - 18);
         state.stats.happy = clamp((state.stats.happy || 50) + 8, 5, 100);
         state.stats.health = clamp((state.stats.health || 50) + 4, 5, 100);
         wl.performance = clamp(wl.performance - 2, 0, 100);
@@ -21297,16 +21336,16 @@ function ageUp() {
       };
       window.worklifeSideGig = () => {
         const wl = ensureWorklifeState(); const k = getCurMonthKey();
-        if (wl.sideKey === k) return showToast('Proyek sampingan bulan ini sudah selesai.');
-        if (wl.burnout >= 82) return showToast('Burnout terlalu tinggi — istirahat dulu sebelum ambil proyek.');
+        if (wl.sideKey === k) return showToast('Proyek sampingan bulan ini sudah selesai — ambil lagi bulan depan.');
+        const curBurn = getBurnout();
+        if (curBurn >= 82) return showToast(`Burnout terlalu tinggi (${curBurn}/100) — istirahat dulu sebelum ambil proyek.`);
         wl.sideKey = k;
         const skills = state.skills || {};
         const bestLvl = Math.max(1, ...['coding', 'design', 'finance', 'eng', 'nego', 'public'].map((id) => (skills[id] && skills[id].level) || 1));
         const fee = 1200000 + bestLvl * 450000 + ((state.stats.smart || 50) >= 70 ? 300000 : 0);
         state.balance += fee; addMutasi('Proyek Freelance / Remote', fee, 'credit');
         wl.sideCount = (wl.sideCount || 0) + 1; wl.sideTotal = (wl.sideTotal || 0) + fee;
-        wl.burnout = clamp(wl.burnout + 8, 0, 100);
-        if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) + 5, 0, 100);
+        setBurnout(getBurnout() + 5);
         if (wl.sideCount === 1) addFateCard('worklife_freelance', 'Proyek Freelance Pertama', `Dapat klien remote ${formatRp(fee)}.`, 'amber');
         addLog('Kantor', `Proyek freelance/remote selesai: +${formatRp(fee)} (skill terbaik Lv.${bestLvl}).`);
         saveState(); renderWorklife(); showToast(`Proyek remote cair +${formatRp(fee)}!`);
@@ -21390,7 +21429,7 @@ function ageUp() {
         if (opt.special === 'extend') {
           wl.monthsLeft = 12;
           if (typeof opt.perf === 'number') wl.performance = clamp(wl.performance + opt.perf, 0, 100);
-          if (typeof opt.burn === 'number') wl.burnout = clamp(wl.burnout + opt.burn, 0, 100);
+          if (typeof opt.burn === 'number') setBurnout(getBurnout() + opt.burn);
         } else if (opt.special === 'permanent_try') {
           const ok = worklifeTryPermanent();
           msg = ok ? 'Bos setuju! Kamu resmi diangkat jadi karyawan tetap.' : 'Ditolak! "Tunggu kontrak berikutnya ya." Kontrak diperpanjang 3 bulan.';
@@ -21401,7 +21440,7 @@ function ageUp() {
           state.stats.happy = clamp((state.stats.happy || 50) - 3, 5, 100);
         } else {
           if (typeof opt.perf === 'number') wl.performance = clamp(wl.performance + opt.perf, 0, 100);
-          if (typeof opt.burn === 'number') wl.burnout = clamp(wl.burnout + opt.burn, 0, 100);
+          if (typeof opt.burn === 'number') setBurnout(getBurnout() + opt.burn);
           if (typeof opt.happy === 'number') state.stats.happy = clamp((state.stats.happy || 50) + opt.happy, 5, 100);
         }
         if (opt.bossMood) wl.bossMood = opt.bossMood;
@@ -21418,8 +21457,10 @@ function ageUp() {
         if (!el || !state) return;
         ensureNewLifeState();
         ensureImmersiveState();
+        worklifeEnergySync();
         const wl = state.worklife;
         const curK = getCurMonthKey();
+        const burnNow = Math.round(getBurnout());
         let body = '';
         if (!state.job) {
           body = `
@@ -21431,8 +21472,8 @@ function ageUp() {
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Proyek Freelance / Remote</div>
               <p class="text-[10.5px] text-slate-700">Pasangan kantor atau job seeker: ambil 1 proyek sampingan per bulan. Bayaran tergantung skill terbaik & skor cerdas, menambah burnout.</p>
-              <div class="font-mono-id text-[10px] text-slate-700">Total proyek: ${wl.sideCount || 0}x • Total penghasilan: ${formatRp(wl.sideTotal || 0)}</div>
-              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${wl.sideKey === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : 'Ambil Proyek Freelance Bulan Ini'}</button>
+              <div class="font-mono-id text-[10px] text-slate-700">Total proyek: ${wl.sideCount || 0}x • Total penghasilan: ${formatRp(wl.sideTotal || 0)} • Burnout: ${burnNow}/100</div>
+              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${(wl.sideKey === curK || burnNow >= 82) ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : burnNow >= 82 ? `Burnout Tinggi (${burnNow}/100) — Istirahat Dulu` : 'Ambil Proyek Freelance Bulan Ini'}</button>
             </div>`;
         } else {
           worklifeSyncJob();
@@ -21440,7 +21481,7 @@ function ageUp() {
           const meta = WORK_STATUS_META[wl.status] || WORK_STATUS_META.pkwt;
           const ev = OFFICE_EVENTS.find((e) => e.id === wl.pendingEvent);
           const perf = Math.round(wl.performance || 0);
-          const burn = Math.round(wl.burnout || 0);
+          const burn = Math.round(getBurnout());
           const evHtml = ev ? `
             <div class="card-ui rounded-2xl p-3.5 bg-amber-50 border-2 border-amber-300 space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">${ev.title}</div>
@@ -21490,10 +21531,11 @@ function ageUp() {
               </div>
               ${wl.status !== 'tetap' ? `<button type="button" onclick="worklifeAskPermanent()" class="btn-ui w-full ${(wl.monthsWorked >= 6 && (perf >= 72 || wl.bossMood === 'Baik')) ? 'bg-[#0f2942] text-amber-300' : 'bg-slate-100 border border-slate-200 text-slate-700'} py-2.5 rounded-xl font-extrabold cursor-pointer">Ajukan Jadi Karyawan Tetap (Min. 6 bln, Kinerja 72+ / Bos Mood Baik)</button>` : `<div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-center">Karyawan Tetap — Status Aman</div>`}
             </div>
+            <button type="button" onclick="openApp('kehidupan'); if (typeof setKehidupanTab === 'function') setKehidupanTab('kesehatan');" class="btn-ui w-full bg-sky-50 border border-sky-200 text-sky-900 py-2 rounded-xl font-extrabold text-[10.5px] cursor-pointer">Butuh Istirahat? Buka Istirahat &amp; Healing di Kehidupan RI &rarr;</button>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Proyek Freelance / Remote</div>
-              <div class="flex justify-between text-[10px] font-mono-id text-slate-700"><span>Total: ${wl.sideCount || 0}x</span><span>${formatRp(wl.sideTotal || 0)}</span></div>
-              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${wl.sideKey === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : 'Ambil Proyek Sampingan (1x/bulan)'}</button>
+              <div class="flex justify-between text-[10px] font-mono-id text-slate-700"><span>Total: ${wl.sideCount || 0}x • Burnout: ${burn}/100</span><span>${formatRp(wl.sideTotal || 0)}</span></div>
+              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${(wl.sideKey === curK || burn >= 82) ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : burn >= 82 ? `Burnout Tinggi (${burn}/100) — Istirahat Dulu` : 'Ambil Proyek Sampingan (1x/bulan)'}</button>
             </div>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Kontrak & Resign</div>
@@ -21971,7 +22013,10 @@ function ageUp() {
             <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[10px] text-amber-950">Risiko banjir terikat pada domisili asli kamu (<strong>${state.domisili?.wilayah || state.city.name}</strong>). Saat banjir melanda, HP turun &amp; ongkos melonjak.</div>`;
         } else if (kehidupanTab === 'kesehatan') {
           const h = state.healthSys;
+          const curK = getCurMonthKey();
+          if (!h.recoveryKeys || typeof h.recoveryKeys !== 'object') h.recoveryKeys = {};
           const curPlan = BPJS_PLANS.find((p)=>p.id===h.bpjs) || BPJS_PLANS[0];
+          worklifeEnergySync();
           body = `
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="flex justify-between"><strong>Status Kesehatan</strong><span class="font-mono-id font-bold ${h.burnout>=60?'text-red-600':'text-emerald-700'}">${h.condition}</span></div>
@@ -21992,6 +22037,18 @@ function ageUp() {
               <button type="button" onclick="visitHospital('negeri')" class="btn-ui bg-white py-2.5 rounded-xl font-bold">RS Negeri (${formatRp(Math.round(450000*(1-curPlan.cover/100)))})</button>
               <button type="button" onclick="visitHospital('swasta')" class="btn-ui bg-sky-700 text-white py-2.5 rounded-xl font-bold">RS Swasta (${formatRp(Math.round(1800000*(1-curPlan.cover/100)))})</button>
               <button type="button" onclick="doStressTherapy()" class="btn-ui col-span-2 bg-emerald-600 text-white py-2.5 rounded-xl font-bold">Terapi Stres &amp; Check-Up (Rp750rb)</button>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Istirahat &amp; Healing</span><span class="font-mono-id text-[9px] text-slate-600">1x/bulan per aksi</span></div>
+              <p class="text-[10.5px] text-slate-700">Alternatif selain terapi: pilih yang sesuai dompet &amp; tenaga. Olahraga butuh burnout di bawah 80.</p>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${RECOVERY_ACTIONS.map((a) => {
+                  const done = h.recoveryKeys[a.id] === curK;
+                  const cantAfford = a.cost > 0 && (state.balance || 0) < a.cost;
+                  const blocked = done || cantAfford || (a.blockHighBurn && h.burnout >= 80);
+                  return `<button type="button" onclick="doRecovery('${a.id}')" class="btn-ui ${blocked ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">${a.icon} ${a.label}<br><span class="text-[9px] font-mono-id text-slate-700">${done ? 'Sudah bulan ini' : (a.cost ? formatRp(a.cost) + ' • ' : 'Gratis • ')}Burnout ${a.burn}${a.hp ? ' • HP +' + a.hp : ''}${a.happy ? ' • Happy +' + a.happy : ''}</span></button>`;
+                }).join('')}
+              </div>
             </div>`;
         } else if (kehidupanTab === 'slik') {
           const sl = state.slik;
@@ -22250,15 +22307,51 @@ function ageUp() {
         const base = type === 'swasta' ? 1800000 : 450000;
         const cost = Math.round(base * (1 - bp.cover / 100));
         if (state.balance < cost) return showToast('Saldo tidak cukup untuk berobat.');
-        state.balance -= cost; state.stats.health = clamp(state.stats.health + (type==='swasta'?26:16)); state.healthSys.burnout = Math.max(0, state.healthSys.burnout - 15);
+        state.balance -= cost; state.stats.health = clamp(state.stats.health + (type==='swasta'?26:16)); setBurnout(getBurnout() - 15);
         addMutasi(`Berobat ${type==='swasta'?'RS Swasta':'RS Negeri'}`, cost, 'debit');
         saveState(); renderKehidupan(); showToast(`Selesai berobat (${formatRp(cost)} setelah cover ${bp.cover}%).`);
       };
       window.doStressTherapy = () => {
         const cost = 750000;
         if (state.balance < cost) return showToast('Saldo kurang (butuh Rp750.000).');
-        state.balance -= cost; state.healthSys.burnout = Math.max(0, state.healthSys.burnout - 25); state.stats.health = clamp(state.stats.health + 12); state.stats.happy = clamp(state.stats.happy + 12);
+        state.balance -= cost; setBurnout(getBurnout() - 25); state.stats.health = clamp(state.stats.health + 12); state.stats.happy = clamp(state.stats.happy + 12);
         saveState(); renderKehidupan(); showToast('Burnout turun & kesehatan membaik.');
+      };
+
+      // ===== Alternatif mengurangi burnout selain terapi =====
+      const RECOVERY_ACTIONS = [
+        { id: 'tidur', icon: '😴', label: 'Tidur Cukup / Rebahan', cost: 0, burn: -8, hp: 0, happy: 2, desc: 'Tidur 8 jam, hp mode pesawat.' },
+        { id: 'olahraga', icon: '🏃', label: 'Olahraga Pagi / Jogging', cost: 0, burn: -6, hp: 4, happy: 2, desc: 'Jogging keliling komplek, keringetan dikit.', blockHighBurn: true },
+        { id: 'curhat', icon: '🧘', label: 'Curhat / Meditasi', cost: 0, burn: -5, hp: 0, happy: 3, desc: 'Cerita ke teman atau tarik napas dalam-dalam.' },
+        { id: 'quality', icon: '❤️', label: 'Quality Time Keluarga/Teman', cost: 0, burn: -8, hp: 0, happy: 6, desc: 'Makan malam bareng, nonton film, atau ngobrol tanpa HP.' },
+        { id: 'ngopi', icon: '☕', label: 'Ngopi / Nongkrong', cost: 50000, burn: -5, hp: 0, happy: 4, desc: 'Kopi susu + gorengan di warteg langganan.' },
+        { id: 'bioskop', icon: '🎬', label: 'Nonton Bioskop', cost: 100000, burn: -8, hp: 0, happy: 6, desc: 'Nonton film Indonesia + jajan cilok.' },
+        { id: 'karaoke', icon: '🎤', label: 'Karaoke', cost: 150000, burn: -10, hp: 0, happy: 6, desc: 'Teriak-teriak lagu dangdut & pop.' },
+        { id: 'spa', icon: '💆', label: 'Spa / Refleksi', cost: 250000, burn: -15, hp: 6, happy: 4, desc: 'Pijat urut + lulur, badan enteng.' },
+        { id: 'trip', icon: '🏞️', label: 'Healing / Weekend Trip', cost: 1500000, burn: -20, hp: 6, happy: 8, desc: 'Liburan singkat ke luar kota / pantai.' }
+      ];
+      window.doRecovery = (id) => {
+        ensureImmersiveState();
+        const curK = getCurMonthKey();
+        const h = state.healthSys;
+        if (!h.recoveryKeys || typeof h.recoveryKeys !== 'object') h.recoveryKeys = {};
+        const a = RECOVERY_ACTIONS.find((x) => x.id === id);
+        if (!a) return;
+        if (h.recoveryKeys[id] === curK) return showToast(`${a.label} bulan ini sudah dicoba — ganti bulan atau pilih istirahat lain.`);
+        if (a.blockHighBurn && getBurnout() >= 80) return showToast('Burnout terlalu tinggi buat olahraga berat — pilih tidur/curhat dulu.');
+        if (a.cost > 0 && (state.balance || 0) < a.cost) return showToast(`Saldo kurang! Butuh ${formatRp(a.cost)}.`);
+        if (a.cost > 0) { state.balance -= a.cost; addMutasi(`Istirahat: ${a.label}`, a.cost, 'debit'); }
+        h.recoveryKeys[id] = curK;
+        setBurnout(getBurnout() + a.burn);
+        if (a.hp) state.stats.health = clamp((state.stats.health || 50) + a.hp, 5, 100);
+        if (a.happy) state.stats.happy = clamp((state.stats.happy || 50) + a.happy, 5, 100);
+        addLog('Kesehatan', `Istirahat: ${a.label} (burnout → ${getBurnout()}/100).`);
+        saveState();
+        try {
+          if (typeof activeApp !== 'undefined' && activeApp === 'worklife') renderWorklife();
+          else renderKehidupan();
+        } catch (e) {}
+        showToast(`${a.label}: burnout turun ke ${getBurnout()}/100.`);
       };
       window.toggleAutoDebit = (val) => { ensureImmersiveState(); state.slik.autoDebit = !!val; saveState(); showToast(val?'Auto-Debit aktif.':'Auto-Debit nonaktif.'); };
       window.paySingleBill = (id) => {

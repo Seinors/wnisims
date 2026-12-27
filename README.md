@@ -59,6 +59,12 @@ Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang per
 - **Tetangga & Komplek** (app "Tetangga"): 8 warga komplek dengan level kepercayaan masing-masing (Pak RT, Bu Ani juru gosip, Pak Joko, Bu Rina, Mas Dedi, Mbak Sari, Kang Asep, Om Hendra), skor kerukunan, kegiatan warga bulanan (kerja bakti, ronda, arisan Rp250rb dengan peluang menang Rp2jt, kondangan, sumbangan warga, iuran kas RT, nongkrong gosip), sambang/ngobrol per tetangga, pinjam uang Rp500rb + bayar utang, dan event warga acak (tetangga sakit, kerja bakti mendadak, numpang parkir, hajatan, WA RT ribut, motor hilang, warung sepi).
 - **PWA/service worker:** cache dinaikkan ke v12; `pwa.js` pakai `updateViaCache: 'none'` + `reg.update()`; precache SW pakai `cache: 'reload'` dengan URL absolut supaya update tidak nyangkut cache HTTP.
 
+## Fitur baru (Des 2026 — batch 3)
+
+- **Istirahat & Healing (alternatif terapi):** di Kehidupan RI → BPJS. 8 aksi 1x/bulan: Tidur Cukup (-8), Olahraga Pagi (-6, +4 HP, butuh burnout <80), Curhat/Meditasi (-5, +3 happy), Quality Time Keluarga/Teman (-8, +6 happy), Ngopi Rp50rb (-5), Bioskop Rp100rb (-8), Karaoke Rp150rb (-10), Spa Rp250rb (-15, +6 HP), Healing/Weekend Trip Rp1,5jt (-20, +6 HP). Ditambah pemulihan otomatis work-life balance (-2..-4) kalau bulan lalu tidak lembur.
+- **Perbaikan burnout Dunia Kerja:** `state.healthSys.burnout` jadi sumber utama; `getBurnout()/setBurnout()` sinkron ke worklife. Proyek freelance sekarang bisa diambil saat burnout 0 walau nilai lama di Dunia Kerja masih tinggi; pesan error beda antara kuota bulanan vs burnout tinggi.
+- **Perbaikan pembayaran:** guard anti double-submit di `confirmVerifiedPayment()`, tombol bayar di-disable saat memproses, saldo dicek ulang setelah verifikasi dan dipotong tepat sekali; tidak ada lagi saldo kepotong tapi muncul "saldo tidak cukup".
+
 ## Perbaikan dibanding versi single-file awal
 
 - **Performa:** HTML 4,17 MB → ~115 KB; JS inti tidak lagi memblokir render (`defer`); BGM & SFX jadi file `.mp3` terpisah; Tailwind, font, dan Leaflet tidak lagi memuat dari CDN; splash intro hanya tampil sekali per sesi.
