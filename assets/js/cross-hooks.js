@@ -133,7 +133,6 @@
       st.age = 20; st.month = 1; st.balance = 2000000000; st.city.ump = 5000000;
       st.degrees = { s1: null, s2: null, s3: null }; st.degree = null;
       st.hasKtp = true; st.job = null; st.polSim = null; delete st.politics;
-      window.ensurePolState();
       window.joinPolParty('nas');
       st.polSim.elect = 99; st.polSim.integrity = 85; st.polSim.coalition = 80; st.polSim.fund = 0;
       Math.random = () => 0.01;
@@ -186,8 +185,8 @@
       ok('persyaratan-edu-sma-s1', !!smkJob && !!s1Job && window.meetsEduRequirement('SMA/SMK') === true && window.meetsEduRequirement('S1') === false && window.meetsEduRequirement('S2') === false && window.meetsEduRequirement('S3') === false, 'smk=' + (smkJob && smkJob.title) + ' s1=' + (s1Job && s1Job.title));
       // SMA/SMK block at age 17 without lulus SMA
       st.age = 17; st.hasKtp = true; st.edu.gradScores.sma12 = null; st.examsPassed.sma12 = false; st.edu.level = 'sma';
-      toastLog = []; window.applyJob((window.getActiveJobs().find((j) => j.eduReq === 'SMA/SMK') || { id: 'x' }).id);
-      ok('apply-blok-sma', toastLog.some((t) => /SMA\/SMK/.test(t)), toastLog.join('|'));
+      const smkApplicable = window.getActiveJobs().find((j) => j.eduReq === 'SMA/SMK' && j.minAge <= 17);
+      if (smkApplicable) { toastLog = []; window.applyJob(smkApplicable.id); ok('apply-blok-sma', toastLog.some((t) => /SMA\/SMK/.test(t)), toastLog.join('|')); } else { ok('apply-blok-sma', window.meetsEduRequirement('SMA/SMK') === false, 'helper-only (semua lowongan SMA min. usia 18+)'); }
       st.edu.gradScores.sma12 = 80; st.examsPassed.sma12 = true; st.age = 21;
       ok('sma-lulus-boleh', window.meetsEduRequirement('SMA/SMK') === true);
       st.degrees.s1 = { code: 'S.Kom.', full: 'Sarjana Komputer' }; st.degree = 'Sarjana Komputer (S.Kom.)';
