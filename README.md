@@ -65,6 +65,10 @@ Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang per
 - **Perbaikan burnout Dunia Kerja:** `state.healthSys.burnout` jadi sumber utama; `getBurnout()/setBurnout()` sinkron ke worklife. Proyek freelance sekarang bisa diambil saat burnout 0 walau nilai lama di Dunia Kerja masih tinggi; pesan error beda antara kuota bulanan vs burnout tinggi.
 - **Perbaikan pembayaran:** guard anti double-submit di `confirmVerifiedPayment()`, tombol bayar di-disable saat memproses, saldo dicek ulang setelah verifikasi dan dipotong tepat sekali; tidak ada lagi saldo kepotong tapi muncul "saldo tidak cukup".
 
+## Fitur baru (Des 2026 — batch 4)
+
+- **Olahraga & Boxing** (app/tile **Olahraga**): 6 latihan bulanan (Gym, Kelas Boxing, Muay Thai/Pencak Silat, Jogging, Renang, Futsal/Badminton) yang menaikkan **Penampilan (LK, maks +8/bulan)**, HP, Happy, fitness/stamina/strength, menurunkan burnout, dan menaikkan level skill (Boxing/Muay Thai/Renang). Ada member gym Rp150rb/bln & paket boxing Rp200rb/bln (sesi gratis + LK lebih besar), **Sparring Boxing** (usia 17+, lawan acak Lv.1–6, hadiah Rp500rb–5jt, cedera kalau stamina <25, nambah fame & membuka jalur Atlet Pro), **Turnamen Futsal/Badminton RT** (Rp50rb, menang dapat hadiah + trust tetangga + dukungan RT), fate card Body Goals / Petarung Klub / Juara RT / Atlet Serba Bisa, dan riwayat latihan.
+
 ## Perbaikan dibanding versi single-file awal
 
 - **Performa:** HTML 4,17 MB → ~115 KB; JS inti tidak lagi memblokir render (`defer`); BGM & SFX jadi file `.mp3` terpisah; Tailwind, font, dan Leaflet tidak lagi memuat dari CDN; splash intro hanya tampil sekali per sesi.

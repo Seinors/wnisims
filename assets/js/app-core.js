@@ -2023,7 +2023,7 @@ window.addEventListener('unhandledrejection', (ev) => {
 
  window.openApp = (appName) => {
  activeApp = appName;
- ['home', 'gojek', 'shopee', 'spotify', 'ytmusic', 'netflix', 'wa', 'bank', 'idx', 'garage', 'aset', 'fbmarket', 'karir', 'kerja', 'politik', 'dokumen', 'pajak', 'signal', 'diaspora', 'relasi', 'arsip', 'profil', 'kehidupan', 'ekspansi', 'medis', 'wniplus', 'worklife', 'drama', 'tetangga'].forEach((v) => {
+ ['home', 'gojek', 'shopee', 'spotify', 'ytmusic', 'netflix', 'wa', 'bank', 'idx', 'garage', 'aset', 'fbmarket', 'karir', 'kerja', 'politik', 'dokumen', 'pajak', 'signal', 'diaspora', 'relasi', 'arsip', 'profil', 'kehidupan', 'ekspansi', 'medis', 'wniplus', 'worklife', 'drama', 'tetangga', 'sport'].forEach((v) => {
  const el = document.getElementById(`view-${v}`);
  if (el) el.classList.toggle('hidden', v !== appName);
         });
@@ -13687,6 +13687,7 @@ function renderPajak() {
  if (activeApp === 'worklife') return renderWorklife();
  if (activeApp === 'drama') return renderDrama();
  if (activeApp === 'tetangga') return renderTetangga();
+ if (activeApp === 'sport') return renderSport();
         } catch (err) {
  showErrorBanner(err && err.message ? err.message : 'Renderer error');
  const el = document.getElementById(`view-${activeApp}`);
@@ -21985,6 +21986,283 @@ function ageUp() {
         el.innerHTML = `${stickyHeader('Tetangga & Komplek', 'bg-emerald-900 text-white', `<span class="font-mono-id text-[10px] text-emerald-200">${harmony}/100 rukun</span>`)}<div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${body}</div>`;
       }
       window.renderTetangga = renderTetangga;
+
+      // ==================== OLAHRAGA & BOXING ====================
+      const SPORT_OPPONENTS = [
+        { name: 'Anak Gym Sebelah', level: 1, prize: 500000 },
+        { name: 'Jagoan Kampung', level: 2, prize: 900000 },
+        { name: 'Mantan Sparring Klub', level: 3, prize: 1500000 },
+        { name: 'Petarung Turnamen Ruko', level: 4, prize: 2300000 },
+        { name: 'Kolega Mantan Atlet Daerah', level: 5, prize: 3500000 },
+        { name: 'Sparring Partner Pro', level: 6, prize: 5000000 }
+      ];
+      const SPORT_ACTIVITIES = [
+        { id: 'gym', icon: '🏋️', label: 'Gym / Fitness', cost: 25000, lk: 4, lkMember: 5, hp: 2, happy: 0, burn: -2, fit: 6, str: 3, sta: 2, desc: 'Angkat beban & latihan kekuatan.' },
+        { id: 'boxing', icon: '🥊', label: 'Kelas Boxing', cost: 50000, lk: 4, lkMember: 5, hp: 0, happy: 1, burn: -5, fit: 2, str: 4, sta: 3, skill: 'boxing', xp: 28, desc: 'Teknik dasar, shadow boxing, sparing ringan.' },
+        { id: 'muaythai', icon: '🦵', label: 'Muay Thai / Pencak Silat', cost: 150000, lk: 3, hp: 0, happy: 1, burn: -4, fit: 2, str: 4, sta: 2, skill: 'muaythai', xp: 30, desc: 'Latihan pukulan, tendangan & disiplin.' },
+        { id: 'jogging', icon: '🏃', label: 'Jogging / Cardio', cost: 0, lk: 1, hp: 4, happy: 2, burn: -3, fit: 2, str: 0, sta: 5, desc: 'Lari pagi keliling komplek.' },
+        { id: 'renang', icon: '🏊', label: 'Renang', cost: 75000, lk: 3, hp: 5, happy: 2, burn: -3, fit: 3, str: 2, sta: 4, skill: 'renang', xp: 26, desc: 'Renang gaya bebas di kolam umum.' },
+        { id: 'futsal', icon: '⚽', label: 'Futsal / Badminton', cost: 50000, lk: 1, hp: 2, happy: 6, burn: -4, fit: 2, str: 1, sta: 3, desc: 'Sewa lapangan bareng teman / warga.' }
+      ];
+      function ensureSportState() {
+        if (!state.sports) state.sports = { fitness: 20, stamina: 25, strength: 15, boxing: { level: 1, xp: 0, wins: 0, losses: 0 }, muaythai: { level: 1, xp: 0 }, renang: { level: 1, xp: 0 }, keys: {}, gymPassKey: '', boxingPassKey: '', pendingMatch: null, history: [], lookGainKey: '', lookGain: 0 };
+        const sp = state.sports;
+        ['boxing', 'muaythai', 'renang'].forEach((k) => {
+          if (!sp[k] || typeof sp[k] !== 'object') sp[k] = { level: 1, xp: 0 };
+          if (typeof sp[k].level !== 'number') sp[k].level = 1;
+          if (typeof sp[k].xp !== 'number') sp[k].xp = 0;
+          if (k === 'boxing') { if (typeof sp[k].wins !== 'number') sp[k].wins = 0; if (typeof sp[k].losses !== 'number') sp[k].losses = 0; }
+        });
+        if (!sp.keys || typeof sp.keys !== 'object') sp.keys = {};
+        if (!Array.isArray(sp.history)) sp.history = [];
+        ['fitness', 'stamina', 'strength'].forEach((k) => { sp[k] = clamp(Number(sp[k]) || 0, 0, 100); });
+        return sp;
+      }
+      function sportAddLook(pts, curK) {
+        const sp = ensureSportState();
+        if (sp.lookGainKey !== curK) { sp.lookGainKey = curK; sp.lookGain = 0; }
+        const room = Math.max(0, 8 - (sp.lookGain || 0));
+        const gain = Math.min(Math.max(0, Number(pts) || 0), room);
+        if (gain <= 0) return 0;
+        sp.lookGain = (sp.lookGain || 0) + gain;
+        if (!state.stats) state.stats = { health: 100, happy: 80, smart: 60, look: 60 };
+        state.stats.look = clamp((state.stats.look || 50) + gain, 5, 100);
+        return gain;
+      }
+      function sportAddXp(key, gain) {
+        const sp = ensureSportState(); const sk = sp[key]; if (!sk || !gain) return 0;
+        sk.xp = (sk.xp || 0) + gain;
+        let ups = 0;
+        while (sk.level < 10 && sk.xp >= sk.level * 100) { sk.xp -= sk.level * 100; sk.level += 1; ups += 1; }
+        return ups;
+      }
+      function sportLog(text) {
+        const sp = ensureSportState();
+        sp.history.unshift({ age: state.age, month: state.month || 1, text });
+        if (sp.history.length > 20) sp.history.pop();
+      }
+      function sportCheckMilestones() {
+        const sp = ensureSportState();
+        if (sp.fitness >= 50) addFateCard('sport_body_goals', 'Body Goals', `Fitness ${Math.round(sp.fitness)}/100 — badan makin siap tempur.`, 'emerald');
+        if (sp.boxing.wins >= 3) addFateCard('sport_petarung', 'Petarung Klub', `Menang ${sp.boxing.wins} kali sparring boxing.`, 'amber');
+        if (sp.boxing.xp > 0 && sp.muaythai.xp > 0 && sp.renang.xp > 0) addFateCard('sport_serba_bisa', 'Atlet Serba Bisa', 'Sudah mencoba boxing, muay thai, dan renang.', 'emerald');
+      }
+      window.ensureSportState = ensureSportState;
+
+      window.sportBuyPass = (type) => {
+        ensureImmersiveState();
+        const sp = ensureSportState(); const curK = getCurMonthKey();
+        const conf = type === 'gym'
+          ? { key: 'gymPassKey', cost: 150000, label: 'Member Gym Bulanan' }
+          : { key: 'boxingPassKey', cost: 200000, label: 'Paket Kelas Boxing Bulanan' };
+        if (sp[conf.key] === curK) return showToast(`${conf.label} bulan ini masih aktif.`);
+        if ((state.balance || 0) < conf.cost) return showToast(`Saldo kurang! Butuh ${formatRp(conf.cost)}.`);
+        state.balance -= conf.cost;
+        addMutasi(`${conf.label} (Olahraga)`, conf.cost, 'debit');
+        sp[conf.key] = curK;
+        sportLog(`Beli ${conf.label} (Rp${conf.cost.toLocaleString('id-ID')}).`);
+        saveState(); renderSport(); showToast(`${conf.label} aktif bulan ini!`);
+      };
+      window.sportAction = (id) => {
+        ensureImmersiveState();
+        const sp = ensureSportState(); const curK = getCurMonthKey();
+        const a = SPORT_ACTIVITIES.find((x) => x.id === id); if (!a) return;
+        if ((state.age || 17) < 15) return showToast('Olahraga tersedia mulai usia 15 tahun.');
+        if (sp.keys[id] === curK) return showToast(`${a.label} bulan ini sudah dilakukan — coba aktivitas lain.`);
+        const passActive = (id === 'gym' && sp.gymPassKey === curK) || (id === 'boxing' && sp.boxingPassKey === curK);
+        const cost = passActive ? 0 : (a.cost || 0);
+        if (cost > 0 && (state.balance || 0) < cost) return showToast(`Saldo kurang! Butuh ${formatRp(cost)} untuk ${a.label}.`);
+        if (cost > 0) { state.balance -= cost; addMutasi(`Olahraga: ${a.label}`, cost, 'debit'); }
+        sp.keys[id] = curK;
+        const lkBase = (passActive && a.lkMember) ? a.lkMember : a.lk;
+        const lkGain = sportAddLook(lkBase, curK);
+        sp.fitness = clamp(sp.fitness + (a.fit || 0), 0, 100);
+        sp.stamina = clamp(sp.stamina + (a.sta || 0), 0, 100);
+        sp.strength = clamp(sp.strength + (a.str || 0), 0, 100);
+        if (a.hp) state.stats.health = clamp((state.stats.health || 50) + a.hp, 5, 100);
+        if (a.happy) state.stats.happy = clamp((state.stats.happy || 50) + a.happy, 5, 100);
+        if (a.burn) setBurnout(getBurnout() + a.burn);
+        let ups = 0;
+        if (a.skill) ups = sportAddXp(a.skill, a.xp || 20);
+        sportLog(`${a.icon} ${a.label}${passActive ? ' (paket member)' : ''}: LK +${lkGain} • Burnout ${Math.round(getBurnout())}/100.`);
+        addLog('Olahraga', `${a.label} selesai: LK +${lkGain}, fitness ${sp.fitness}, stamina ${sp.stamina}, strength ${sp.strength}.`);
+        if (ups > 0) addFateCard('sport_skill_' + a.skill + '_' + sp[a.skill].level, `${a.skill === 'boxing' ? 'Boxing' : a.skill === 'muaythai' ? 'Muay Thai' : 'Renang'} Lv.${sp[a.skill].level}`, 'Naik level lewat latihan rutin.', 'emerald');
+        sportCheckMilestones();
+        saveState(); renderSport();
+        showToast(ups > 0 ? `${a.label} beres! Level ${sp[a.skill].level} naik • LK +${lkGain}` : `${a.label} beres! LK +${lkGain} • Burnout ${Math.round(getBurnout())}/100`);
+      };
+      window.sportCup = (type) => {
+        ensureImmersiveState();
+        const sp = ensureSportState(); const curK = getCurMonthKey();
+        if (sp.keys.cup === curK) return showToast('Turnamen warga bulan ini sudah diikuti.');
+        if ((state.age || 17) < 15) return showToast('Minimal usia 15 tahun untuk ikut turnamen warga.');
+        const fee = 50000;
+        if (state.balance < fee) return showToast(`Saldo kurang! Butuh ${formatRp(fee)} untuk pendaftaran turnamen.`);
+        state.balance -= fee; addMutasi('Pendaftaran Turnamen Futsal/Badminton RT', fee, 'debit');
+        sp.keys.cup = curK;
+        const label = type === 'badminton' ? 'Badminton' : 'Futsal';
+        const winChance = clamp(0.42 + sp.stamina / 400 + sp.strength / 400 + ((state.stats.happy || 50) / 500), 0.2, 0.9);
+        const won = Math.random() < winChance;
+        try { ensureTetanggaState(); tetanggaAddAllTrust(won ? 2 : 1); } catch (e) {}
+        if (state.rtrw) state.rtrw.support = clamp((state.rtrw.support || 0) + (won ? 3 : 1), 0, 100);
+        if (won) {
+          const prize = 300000 + randInt(0, 3) * 100000;
+          state.balance += prize; addMutasi(`Hadiah Juara ${label} RT`, prize, 'credit');
+          state.stats.happy = clamp((state.stats.happy || 50) + 6, 5, 100);
+          if (state.celeb) state.celeb.fame = Math.min(100, (state.celeb.fame || 0) + 4);
+          addFateCard('sport_juara_rt', 'Juara RT', `Menang turnamen ${label} antar-RT.`, 'emerald');
+          captureBranch(`Juara ${label} RT`);
+          sportLog(`Turnamen ${label} RT: JUARA! Hadiah ${formatRp(prize)} + trust warga naik.`);
+          addLog('Olahraga', `Juara turnamen ${label} RT! +${formatRp(prize)}.`);
+          saveState(); renderSport(); showToast(`JUARA ${label} RT! Hadiah ${formatRp(prize)} & warga makin akrab.`);
+        } else {
+          state.stats.happy = clamp((state.stats.happy || 50) + 3, 5, 100);
+          sportLog(`Turnamen ${label} RT: kalah tipis, tetap happy +3 & trust warga +1.`);
+          addLog('Olahraga', `Turnamen ${label} RT selesai (kalah tipis).`);
+          saveState(); renderSport(); showToast(`Kalah tipis di turnamen ${label} RT — tetap dapat pengalaman & teman.`);
+        }
+      };
+      window.sportBoxingOpen = () => {
+        ensureImmersiveState();
+        const sp = ensureSportState(); const curK = getCurMonthKey();
+        if ((state.age || 17) < 17) return showToast('Sparring boxing tersedia mulai usia 17 tahun.');
+        if (sp.keys.match === curK) return showToast('Sparring bulan ini sudah selesai — istirahat dulu.');
+        if (sp.pendingMatch) return showToast('Masih ada tawaran sparring aktif.');
+        const lvl = sp.boxing.level || 1;
+        const pool = SPORT_OPPONENTS.filter((o) => o.level <= Math.min(6, lvl + 2) && o.level >= Math.max(1, lvl - 2));
+        const opp = rand(pool.length ? pool : SPORT_OPPONENTS);
+        sp.pendingMatch = { oppName: opp.name, oppLevel: opp.level, prize: opp.prize };
+        sportLog(`Tawaran sparring masuk dari ${opp.name} (Lv.${opp.level}).`);
+        saveState(); renderSport();
+      };
+      window.sportBoxingCancel = () => {
+        const sp = ensureSportState(); sp.pendingMatch = null; saveState(); renderSport(); showToast('Tawaran sparring ditunda.');
+      };
+      window.sportBoxingFight = () => {
+        ensureImmersiveState();
+        const sp = ensureSportState(); const m = sp.pendingMatch; if (!m) return;
+        sp.pendingMatch = null; sp.keys.match = getCurMonthKey();
+        if (sp.stamina < 25) {
+          state.stats.health = clamp((state.stats.health || 50) - 8, 5, 100);
+          setBurnout(getBurnout() + 5);
+          sportLog(`Sparring vs ${m.oppName} gagal: stamina rendah, cedera ringan.`);
+          addLog('Olahraga', 'Stamina <25 saat sparring boxing: cedera ringan (HP -8, burnout +5).');
+          saveState(); renderSport(); return showToast('Stamina terlalu rendah — cedera ringan! Istirahat dulu.');
+        }
+        const pl = sp.boxing.level || 1;
+        const diff = pl - m.oppLevel;
+        const chance = clamp(0.35 + diff * 0.12 + (sp.stamina - 50) / 300 + (sp.fitness - 50) / 400 + (sp.strength - 50) / 400, 0.1, 0.9);
+        const won = Math.random() < chance;
+        sp.stamina = clamp(sp.stamina - 8, 0, 100);
+        if (won) {
+          sp.boxing.wins += 1;
+          const ups = sportAddXp('boxing', 35);
+          const lkGain = sportAddLook(2, getCurMonthKey());
+          state.balance += m.prize; addMutasi(`Hadiah Sparring Boxing (${m.oppName})`, m.prize, 'credit');
+          state.stats.happy = clamp((state.stats.happy || 50) + 5, 5, 100);
+          if (state.celeb) { state.celeb.fame = Math.min(100, (state.celeb.fame || 0) + 6); if (state.celeb.path === 'Belum Memilih') state.celeb.path = 'Atlet Pro'; }
+          if (ups > 0) addFateCard('sport_skill_boxing_' + sp.boxing.level, `Boxing Lv.${sp.boxing.level}`, 'Naik level lewat sparring.', 'emerald');
+          sportCheckMilestones();
+          sportLog(`Sparring vs ${m.oppName} (Lv.${m.oppLevel}): MENANG! +${formatRp(m.prize)}, LK +${lkGain}.`);
+          addLog('Olahraga', `MENANG sparring ${m.oppName}: +${formatRp(m.prize)}, LK +${lkGain}, fame +6.`);
+          saveState(); renderSport(); showToast(`MENANG sparring! +${formatRp(m.prize)} • LK +${lkGain}`);
+        } else {
+          sp.boxing.losses += 1;
+          sportAddXp('boxing', 12);
+          state.stats.health = clamp((state.stats.health || 50) - 5, 5, 100);
+          state.stats.happy = clamp((state.stats.happy || 50) - 2, 5, 100);
+          setBurnout(getBurnout() + 3);
+          sportLog(`Sparring vs ${m.oppName} (Lv.${m.oppLevel}): kalah tipis, HP -5 & burnout +3.`);
+          addLog('Olahraga', `Kalah sparring ${m.oppName}: HP -5, burnout +3.`);
+          saveState(); renderSport(); showToast(`Kalah sparring melawan ${m.oppName}. Latihan lagi!`);
+        }
+      };
+
+      function renderSport() {
+        const el = document.getElementById('view-sport');
+        if (!el || !state) return;
+        ensureImmersiveState();
+        const sp = ensureSportState();
+        const curK = getCurMonthKey();
+        const look = Math.round(state.stats.look || 0);
+        const burn = Math.round(getBurnout());
+        const m = sp.pendingMatch;
+        const actHtml = SPORT_ACTIVITIES.map((a) => {
+          const passActive = (a.id === 'gym' && sp.gymPassKey === curK) || (a.id === 'boxing' && sp.boxingPassKey === curK);
+          const done = sp.keys[a.id] === curK;
+          const cost = passActive ? 0 : (a.cost || 0);
+          const cantAfford = cost > 0 && (state.balance || 0) < cost;
+          const locked = done || cantAfford;
+          const costTxt = done ? 'Sudah bulan ini' : (cost > 0 ? formatRp(cost) : 'Gratis');
+          const skill = a.skill ? ` • ${a.skill} Lv.${sp[a.skill].level}` : '';
+          return `<button type="button" onclick="sportAction('${a.id}')" class="btn-ui ${locked ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">${a.icon} ${a.label}${passActive && !done ? ' (Paket)' : ''}<br><span class="text-[9px] font-mono-id text-slate-700">${costTxt} • LK +${passActive ? (a.lkMember || a.lk) : a.lk} • Burnout ${a.burn}${skill}</span><br><span class="text-[9px] text-slate-600">${a.desc}</span></button>`;
+        }).join('');
+        const matchHtml = m ? `
+          <div class="card-ui rounded-2xl p-3.5 bg-amber-50 border-2 border-amber-300 space-y-2 text-xs">
+            <div class="font-extrabold text-slate-900">Tawaran Sparring: ${m.oppName} (Lv.${m.oppLevel})</div>
+            <p class="text-[11px] text-slate-700">Hadiah menang <strong>${formatRp(m.prize)}</strong>. Peluang tergantung level boxing (Lv.${sp.boxing.level}), stamina ${sp.stamina}/100, fitness ${sp.fitness}, strength ${sp.strength}. Stamina di bawah 25 berisiko cedera.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="sportBoxingFight()" class="btn-ui bg-[#7f1d1d] text-amber-300 py-2.5 rounded-xl font-extrabold cursor-pointer">Terima Sparring</button>
+              <button type="button" onclick="sportBoxingCancel()" class="btn-ui bg-slate-100 border border-slate-200 text-slate-700 py-2.5 rounded-xl font-bold cursor-pointer">Tunda</button>
+            </div>
+          </div>` : '';
+        const histHtml = sp.history.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-1.5 text-xs">
+          <div class="font-extrabold text-slate-900">Riwayat Latihan</div>
+          ${sp.history.slice(0, 8).map((h) => `<div class="text-[10px] border-b border-slate-100 pb-1.5 last:border-b-0 last:pb-0"><span class="font-mono-id text-slate-600">${h.age}th/${h.month}bln</span> — <span class="text-slate-800">${h.text}</span></div>`).join('')}
+        </div>` : '';
+        const body = `
+          <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-[#0f2942] via-[#1e3a8a] to-[#0f766e] text-white space-y-2.5 shadow-md">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[9px] font-mono-id uppercase tracking-wider text-emerald-200">Arena &amp; Gym • Rekor ${sp.boxing.wins}W-${sp.boxing.losses}L</div>
+                <div class="font-display text-xl font-bold">Olahraga &amp; Boxing</div>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono-id text-[9px] font-extrabold">LK ${look}/100</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-[9.5px] font-mono-id text-emerald-50"><span>Penampilan (LK)</span><span>${look}/100 • +${sp.lookGain || 0}/8 bulan ini</span></div>
+              <div class="h-2 bg-white/15 rounded-full overflow-hidden mt-1"><div class="h-full bg-pink-400" style="width:${look}%"></div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center font-mono-id text-[10px]">
+              <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-50">Fitness</div><strong>${sp.fitness}/100</strong></div>
+              <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-50">Stamina</div><strong>${sp.stamina}/100</strong></div>
+              <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-50">Strength</div><strong>${sp.strength}/100</strong></div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center font-mono-id text-[9.5px]">
+              <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-100">Boxing</div><strong class="text-amber-300">Lv.${sp.boxing.level}</strong></div>
+              <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-100">Muay Thai</div><strong class="text-amber-300">Lv.${sp.muaythai.level}</strong></div>
+              <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-100">Renang</div><strong class="text-amber-300">Lv.${sp.renang.level}</strong></div>
+            </div>
+            <div class="text-[9.5px] text-emerald-50">Burnout ${burn}/100 • Latihan rutin naikin LK maks +8/bulan &amp; nurunin burnout.</div>
+          </div>
+          ${matchHtml}
+          <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+            <div class="font-extrabold text-slate-900">Member &amp; Paket Bulanan</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="sportBuyPass('gym')" class="btn-ui ${sp.gymPassKey === curK ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold cursor-pointer">${sp.gymPassKey === curK ? 'Member Gym Aktif' : 'Member Gym Rp150rb/bln'}<br><span class="text-[9px] font-mono-id text-slate-700">Sesi gym gratis + LK +5</span></button>
+              <button type="button" onclick="sportBuyPass('boxing')" class="btn-ui ${sp.boxingPassKey === curK ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold cursor-pointer">${sp.boxingPassKey === curK ? 'Paket Boxing Aktif' : 'Paket Boxing Rp200rb/bln'}<br><span class="text-[9px] font-mono-id text-slate-700">Kelas boxing gratis + LK +5</span></button>
+            </div>
+          </div>
+          <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+            <div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">Latihan Bulanan</span><span class="font-mono-id text-[9px] text-slate-600">1x/bulan per aktivitas</span></div>
+            <div class="grid grid-cols-2 gap-1.5">${actHtml}</div>
+          </div>
+          <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Sparring Boxing</span><span class="font-mono-id text-[9px] text-slate-600">Usia 17+ • 1x/bulan</span></div>
+            <button type="button" onclick="sportBoxingOpen()" class="btn-ui w-full ${(sp.keys.match === curK || m) ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-[#7f1d1d] text-amber-300'} py-2.5 rounded-xl font-extrabold cursor-pointer">${sp.keys.match === curK ? 'Sparring Bulan Ini Selesai' : m ? 'Selesaikan Tawaran Sparring di Atas' : 'Cari Lawan Sparring (Hadiah Rp500rb–5jt)'}</button>
+          </div>
+          <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Turnamen Warga RT</span><span class="font-mono-id text-[9px] text-slate-600">Rp50rb • 1x/bulan</span></div>
+            <p class="text-[10.5px] text-slate-700">Futsal/badminton bareng warga komplek: menang dapat hadiah + trust tetangga &amp; dukungan RT naik.</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="sportCup('futsal')" class="btn-ui ${sp.keys.cup === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-700 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${sp.keys.cup === curK ? 'Sudah Ikut Bulan Ini' : 'Ikut Futsal RT'}</button>
+              <button type="button" onclick="sportCup('badminton')" class="btn-ui ${sp.keys.cup === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-700 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${sp.keys.cup === curK ? 'Sudah Ikut Bulan Ini' : 'Ikut Badminton RT'}</button>
+            </div>
+          </div>
+          ${histHtml}`;
+        el.innerHTML = `${stickyHeader('Olahraga & Boxing', 'bg-[#0f2942] text-white', `<span class="font-mono-id text-[10px] text-amber-300">LK ${look}/100</span>`)}<div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${body}</div>`;
+      }
+      window.renderSport = renderSport;
 
       // ---- RENDER HUB 1: KEHIDUPAN RI ----
       function renderKehidupan() {
