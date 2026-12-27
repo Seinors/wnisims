@@ -21379,9 +21379,9 @@ function ageUp() {
             </div>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Proyek Freelance / Remote</div>
-              <p class="text-[10.5px] text-slate-600">Pasangan kantor atau job seeker: ambil 1 proyek sampingan per bulan. Bayaran tergantung skill terbaik & skor cerdas, menambah burnout.</p>
-              <div class="font-mono-id text-[10px] text-slate-500">Total proyek: ${wl.sideCount || 0}x • Total penghasilan: ${formatRp(wl.sideTotal || 0)}</div>
-              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${wl.sideKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : 'Ambil Proyek Freelance Bulan Ini'}</button>
+              <p class="text-[10.5px] text-slate-700">Pasangan kantor atau job seeker: ambil 1 proyek sampingan per bulan. Bayaran tergantung skill terbaik & skor cerdas, menambah burnout.</p>
+              <div class="font-mono-id text-[10px] text-slate-700">Total proyek: ${wl.sideCount || 0}x • Total penghasilan: ${formatRp(wl.sideTotal || 0)}</div>
+              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${wl.sideKey === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : 'Ambil Proyek Freelance Bulan Ini'}</button>
             </div>`;
         } else {
           worklifeSyncJob();
@@ -21394,7 +21394,7 @@ function ageUp() {
             <div class="card-ui rounded-2xl p-3.5 bg-amber-50 border-2 border-amber-300 space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">${ev.title}</div>
               <p class="text-[11px] text-slate-700">${ev.desc}</p>
-              <div class="space-y-1.5">${ev.opts.map((o, i) => `<button type="button" onclick="worklifeResolveEvent(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2 rounded-xl font-bold text-[11px] cursor-pointer">${o.label}</button>`).join('')}</div>
+              <div class="space-y-1.5">${ev.opts.map((o, i) => `<button type="button" onclick="worklifeResolveEvent(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2 rounded-xl font-bold text-[11px] text-slate-900 cursor-pointer">${o.label}</button>`).join('')}</div>
             </div>` : '';
           body = `
             <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-[#0f2942] to-[#1e3a8a] text-white space-y-2.5 shadow-md">
@@ -21402,15 +21402,15 @@ function ageUp() {
                 <div class="min-w-0">
                   <div class="text-[9px] font-mono-id uppercase tracking-wider text-amber-300">${wl.sector || 'Kantor'} • ${wl.company}</div>
                   <div class="font-extrabold text-base leading-tight truncate">${state.job.title || wl.role}</div>
-                  <div class="text-[10px] text-slate-200">Atasan: ${wl.boss} (${wl.bossTitle}) • ${wl.bossTrait}</div>
+                  <div class="text-[10px] text-slate-100">Atasan: ${wl.boss} (${wl.bossTitle}) • ${wl.bossTrait}</div>
                 </div>
                 <span class="shrink-0 px-2 py-0.5 rounded-full ${meta.color} font-mono-id text-[8.5px] font-extrabold uppercase">${meta.short}</span>
               </div>
               <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono-id">
-                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-300">Masa kerja</div><strong>${wl.monthsWorked} bln</strong></div>
-                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-300">Mood Bos</div><strong class="${wl.bossMood === 'Baik' ? 'text-emerald-300' : wl.bossMood === 'Cuek' ? 'text-rose-300' : 'text-amber-300'}">${wl.bossMood}</strong></div>
-                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-300">Sisa kontrak</div><strong>${wl.status === 'tetap' ? 'Permanen' : (wl.monthsLeft || 0) + ' bln'}</strong></div>
-                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-300">Burnout</div><strong class="${burn >= 70 ? 'text-rose-300' : 'text-emerald-300'}">${burn}/100</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-100">Masa kerja</div><strong>${wl.monthsWorked} bln</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-100">Mood Bos</div><strong class="${wl.bossMood === 'Baik' ? 'text-emerald-300' : wl.bossMood === 'Cuek' ? 'text-rose-300' : 'text-amber-300'}">${wl.bossMood}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-100">Sisa kontrak</div><strong>${wl.status === 'tetap' ? 'Permanen' : (wl.monthsLeft || 0) + ' bln'}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-100">Burnout</div><strong class="${burn >= 70 ? 'text-rose-300' : 'text-emerald-300'}">${burn}/100</strong></div>
               </div>
               <div>
                 <div class="flex justify-between text-[9.5px] font-mono-id text-slate-200"><span>Kinerja</span><span>${perf}/100</span></div>
@@ -21419,37 +21419,37 @@ function ageUp() {
             </div>
             ${evHtml}
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
-              <div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">Rincian Gaji Bulanan</span><span class="font-mono-id text-[9px] text-slate-500">UMR ${formatRp(state.city?.ump || 0)}</span></div>
+              <div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">Rincian Gaji Bulanan</span><span class="font-mono-id text-[9px] text-slate-700">UMR ${formatRp(state.city?.ump || 0)}</span></div>
               <div class="space-y-1 font-mono-id text-[10.5px]">
                 <div class="flex justify-between"><span>Gaji kotor</span><strong>${formatRp(d.gross)}</strong></div>
-                <div class="flex justify-between text-slate-500"><span>PPh 21</span><span>-${formatRp(d.tax)}</span></div>
-                <div class="flex justify-between text-slate-500"><span>BPJS Ketenagakerjaan (3%)</span><span>-${formatRp(d.bpjsTk)}</span></div>
-                <div class="flex justify-between text-slate-500"><span>BPJS Kesehatan (1%, maks 120rb)</span><span>-${formatRp(d.bpjsKes)}</span></div>
+                <div class="flex justify-between text-slate-700"><span>PPh 21</span><span>-${formatRp(d.tax)}</span></div>
+                <div class="flex justify-between text-slate-700"><span>BPJS Ketenagakerjaan (3%)</span><span>-${formatRp(d.bpjsTk)}</span></div>
+                <div class="flex justify-between text-slate-700"><span>BPJS Kesehatan (1%, maks 120rb)</span><span>-${formatRp(d.bpjsKes)}</span></div>
                 <div class="flex justify-between border-t border-slate-200 pt-1 text-emerald-700"><span class="font-bold">Gaji bersih (est.)</span><strong>${formatRp(d.net)}</strong></div>
               </div>
-              <div class="text-[9.5px] text-slate-500">${meta.note} Bonus kinerja 10% gaji kotor bila kinerja ≥ 80 saat ganti bulan.</div>
+              <div class="text-[9.5px] text-slate-700">${meta.note} Bonus kinerja 10% gaji kotor bila kinerja ≥ 80 saat ganti bulan.</div>
             </div>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Aksi Kantor (Bulan Ini)</div>
               <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="worklifeOvertime()" class="btn-ui ${wl.overtimeKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-white border border-slate-200'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Lembur 3 Hari<br><span class="text-[9px] font-mono-id text-slate-500">+${formatRp(Math.max(150000, Math.round(d.gross / 22 * 1.5 * 3)))} • Burnout +12</span></button>
-                <button type="button" onclick="worklifeReport()" class="btn-ui ${wl.lastPerfKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-white border border-slate-200'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Presentasi Proyek<br><span class="text-[9px] font-mono-id text-slate-500">Kinerja +7 • Burnout +6</span></button>
-                <button type="button" onclick="worklifeBossCoffee()" class="btn-ui ${wl.lastCoffeeKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-white border border-slate-200'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Ngopi Bareng Bos<br><span class="text-[9px] font-mono-id text-slate-500">Rp50rb • Kinerja +5 • Mood Bos</span></button>
-                <button type="button" onclick="worklifeTakeLeave()" class="btn-ui ${wl.lastLeaveAge === state.age ? 'bg-slate-200 text-slate-500' : 'bg-white border border-slate-200'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Cuti Tahunan<br><span class="text-[9px] font-mono-id text-slate-500">Burnout -22 • Happy +8 (1x/thn)</span></button>
+                <button type="button" onclick="worklifeOvertime()" class="btn-ui ${wl.overtimeKey === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Lembur 3 Hari<br><span class="text-[9px] font-mono-id text-slate-700">+${formatRp(Math.max(150000, Math.round(d.gross / 22 * 1.5 * 3)))} • Burnout +12</span></button>
+                <button type="button" onclick="worklifeReport()" class="btn-ui ${wl.lastPerfKey === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Presentasi Proyek<br><span class="text-[9px] font-mono-id text-slate-700">Kinerja +7 • Burnout +6</span></button>
+                <button type="button" onclick="worklifeBossCoffee()" class="btn-ui ${wl.lastCoffeeKey === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Ngopi Bareng Bos<br><span class="text-[9px] font-mono-id text-slate-700">Rp50rb • Kinerja +5 • Mood Bos</span></button>
+                <button type="button" onclick="worklifeTakeLeave()" class="btn-ui ${wl.lastLeaveAge === state.age ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Cuti Tahunan<br><span class="text-[9px] font-mono-id text-slate-700">Burnout -22 • Happy +8 (1x/thn)</span></button>
               </div>
-              ${wl.status !== 'tetap' ? `<button type="button" onclick="worklifeAskPermanent()" class="btn-ui w-full ${(wl.monthsWorked >= 6 && (perf >= 72 || wl.bossMood === 'Baik')) ? 'bg-[#0f2942] text-amber-300' : 'bg-slate-200 text-slate-500'} py-2.5 rounded-xl font-extrabold cursor-pointer">Ajukan Jadi Karyawan Tetap (Min. 6 bln, Kinerja 72+ / Bos Mood Baik)</button>` : `<div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-center">Karyawan Tetap — Status Aman</div>`}
+              ${wl.status !== 'tetap' ? `<button type="button" onclick="worklifeAskPermanent()" class="btn-ui w-full ${(wl.monthsWorked >= 6 && (perf >= 72 || wl.bossMood === 'Baik')) ? 'bg-[#0f2942] text-amber-300' : 'bg-slate-100 border border-slate-200 text-slate-700'} py-2.5 rounded-xl font-extrabold cursor-pointer">Ajukan Jadi Karyawan Tetap (Min. 6 bln, Kinerja 72+ / Bos Mood Baik)</button>` : `<div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-center">Karyawan Tetap — Status Aman</div>`}
             </div>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Proyek Freelance / Remote</div>
-              <div class="flex justify-between text-[10px] font-mono-id text-slate-500"><span>Total: ${wl.sideCount || 0}x</span><span>${formatRp(wl.sideTotal || 0)}</span></div>
-              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${wl.sideKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : 'Ambil Proyek Sampingan (1x/bulan)'}</button>
+              <div class="flex justify-between text-[10px] font-mono-id text-slate-700"><span>Total: ${wl.sideCount || 0}x</span><span>${formatRp(wl.sideTotal || 0)}</span></div>
+              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${wl.sideKey === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : 'Ambil Proyek Sampingan (1x/bulan)'}</button>
             </div>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Kontrak & Resign</div>
-              <p class="text-[10px] text-slate-600">Resign akan mencairkan pesangon (${meta.unit}x gaji per tahun masa kerja, maks 12 bln) + seluruh saldo BPJS JHT ${formatRp(state.bpjsJhtBalance || 0)}.</p>
+              <p class="text-[10px] text-slate-700">Resign akan mencairkan pesangon (${meta.unit}x gaji per tahun masa kerja, maks 12 bln) + seluruh saldo BPJS JHT ${formatRp(state.bpjsJhtBalance || 0)}.</p>
               <button type="button" onclick="worklifeResignFlow()" class="btn-ui w-full bg-rose-50 border border-rose-300 text-rose-700 py-2 rounded-xl font-extrabold cursor-pointer">Ajukan Resign…</button>
             </div>
-            ${wl.history.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-1.5 text-xs"><div class="font-extrabold text-slate-900">Riwayat Karier Kantor</div>${wl.history.slice(0, 6).map((h) => `<div class="flex gap-2 text-[10px] border-b border-slate-100 pb-1.5"><span class="font-mono-id text-slate-400 shrink-0">${h.age}th/${h.month}bln</span><span class="text-slate-700">${h.text}</span></div>`).join('')}</div>` : ''}`;
+            ${wl.history.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-1.5 text-xs"><div class="font-extrabold text-slate-900">Riwayat Karier Kantor</div>${wl.history.slice(0, 6).map((h) => `<div class="flex gap-2 text-[10px] border-b border-slate-100 pb-1.5"><span class="font-mono-id text-slate-600 shrink-0">${h.age}th/${h.month}bln</span><span class="text-slate-700">${h.text}</span></div>`).join('')}</div>` : ''}`;
         }
         el.innerHTML = `${stickyHeader('Dunia Kerja', 'bg-[#0f2942] text-white', `<span class="font-mono-id text-[10px] text-amber-300">${state.job ? (state.job.company || '') : 'Job Seeker'}</span>`)}<div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${body}</div>`;
       }
@@ -21579,33 +21579,33 @@ function ageUp() {
             <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-[#7f1d1d] to-[#450a0a] text-white space-y-2.5 shadow-md border border-amber-400/30">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-mono-id text-[8.5px] font-extrabold uppercase">${ev.tag || 'DRAMA'}</span>
-                <span class="font-mono-id text-[9px] text-rose-200">Usia ${state.age} • Bln ${state.month || 1}</span>
+                <span class="font-mono-id text-[9px] text-rose-100">Usia ${state.age} • Bln ${state.month || 1}</span>
               </div>
               <div class="font-display text-xl font-bold leading-tight">${ev.title}</div>
               <p class="text-[11.5px] text-rose-50 leading-relaxed">${ev.desc}</p>
             </div>
             <div class="space-y-2">
-              ${(ev.opts || []).map((o, i) => `<button type="button" onclick="dramaResolve(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2.5 rounded-xl font-extrabold text-[11px] flex items-center justify-between gap-2 cursor-pointer"><span>${o.label}</span>${o.cost ? `<span class="shrink-0 font-mono-id text-[9.5px] text-rose-700">-${formatRp(o.cost)}</span>` : o.money ? `<span class="shrink-0 font-mono-id text-[9.5px] text-emerald-700">+${formatRp(o.money)}</span>` : ''}</button>`).join('')}
+              ${(ev.opts || []).map((o, i) => `<button type="button" onclick="dramaResolve(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2.5 rounded-xl font-extrabold text-[11px] text-slate-900 flex items-center justify-between gap-2 cursor-pointer"><span>${o.label}</span>${o.cost ? `<span class="shrink-0 font-mono-id text-[10px] font-bold text-rose-800">-${formatRp(o.cost)}</span>` : o.money ? `<span class="shrink-0 font-mono-id text-[10px] font-bold text-emerald-800">+${formatRp(o.money)}</span>` : ''}</button>`).join('')}
             </div>`;
         } else {
           body = `
             <div class="card-ui rounded-2xl p-4 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Lagi Tenang, Belum Ada Drama</div>
-              <p class="text-[11px] text-slate-600">Drama WNI datang sendiri tiap ganti bulan (acak) atau kamu bisa cari drama manual 1x per bulan. Setiap pilihan mengubah uang, mood, kesehatan, atau kecerdasan — kadang ninggalin kenangan.</p>
-              <button type="button" onclick="dramaStart()" class="btn-ui w-full ${dr.manualKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-[#7f1d1d] text-amber-300'} py-2.5 rounded-xl font-extrabold cursor-pointer">${dr.manualKey === curK ? 'Drama Manual Bulan Ini Sudah Diambil' : 'Cari Drama Bulan Ini'}</button>
+              <p class="text-[11px] text-slate-700">Drama WNI datang sendiri tiap ganti bulan (acak) atau kamu bisa cari drama manual 1x per bulan. Setiap pilihan mengubah uang, mood, kesehatan, atau kecerdasan — kadang ninggalin kenangan.</p>
+              <button type="button" onclick="dramaStart()" class="btn-ui w-full ${dr.manualKey === curK ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-[#7f1d1d] text-amber-300'} py-2.5 rounded-xl font-extrabold cursor-pointer">${dr.manualKey === curK ? 'Drama Manual Bulan Ini Sudah Diambil' : 'Cari Drama Bulan Ini'}</button>
             </div>`;
         }
         const stats = `<div class="grid grid-cols-3 gap-1.5 text-center">
-          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-500 uppercase">Tamat</div><div class="font-extrabold text-sm text-slate-900">${dr.resolved}</div></div>
-          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-500 uppercase">Duit Keluar</div><div class="font-extrabold text-[11px] text-rose-700">${formatRp(dr.totalSpent)}</div></div>
-          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-500 uppercase">Duit Masuk</div><div class="font-extrabold text-[11px] text-emerald-700">${formatRp(dr.totalEarned)}</div></div>
+          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-700 uppercase">Tamat</div><div class="font-extrabold text-sm text-slate-900">${dr.resolved}</div></div>
+          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-700 uppercase">Duit Keluar</div><div class="font-extrabold text-[11px] text-rose-700">${formatRp(dr.totalSpent)}</div></div>
+          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-700 uppercase">Duit Masuk</div><div class="font-extrabold text-[11px] text-emerald-700">${formatRp(dr.totalEarned)}</div></div>
         </div>`;
         const hist = dr.history.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
           <div class="font-extrabold text-slate-900">Catatan Drama Sebelumnya</div>
           ${dr.history.slice(0, 8).map((h) => `<div class="border-b border-slate-100 pb-2 last:border-b-0 last:pb-0">
-            <div class="flex items-center justify-between gap-2"><span class="font-bold text-[11px] text-slate-800">${h.title}</span><span class="font-mono-id text-[8.5px] text-slate-400 shrink-0">${h.age}th • ${h.month}bln</span></div>
-            <div class="text-[10px] text-slate-500">Pilihan: ${h.choice}</div>
-            <div class="text-[10.5px] text-slate-700">${h.outcome}</div>
+            <div class="flex items-center justify-between gap-2"><span class="font-bold text-[11px] text-slate-800">${h.title}</span><span class="font-mono-id text-[10px] text-slate-600 shrink-0">${h.age}th • ${h.month}bln</span></div>
+            <div class="text-[10px] text-slate-700">Pilihan: ${h.choice}</div>
+            <div class="text-[10.5px] text-slate-800">${h.outcome}</div>
           </div>`).join('')}
         </div>` : '';
         el.innerHTML = `${stickyHeader('Drama WNI', 'bg-[#7f1d1d] text-white', `<span class="font-mono-id text-[10px] text-amber-300">${dr.resolved} tamat</span>`)}<div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${body}${stats}${hist}</div>`;
@@ -21829,9 +21829,9 @@ function ageUp() {
           <div class="card-ui rounded-2xl p-3.5 bg-emerald-50 border-2 border-emerald-300 space-y-2 text-xs">
             <div class="font-extrabold text-slate-900">${ev.title}</div>
             <p class="text-[11px] text-slate-700">${ev.desc}</p>
-            <div class="space-y-1.5">${ev.opts.map((o, i) => `<button type="button" onclick="tetanggaEventResolve(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2 rounded-xl font-bold text-[11px] flex justify-between gap-2 cursor-pointer"><span>${o.label}</span>${o.cost ? `<span class="shrink-0 font-mono-id text-[9.5px] text-rose-700">-${formatRp(o.cost)}</span>` : o.money ? `<span class="shrink-0 font-mono-id text-[9.5px] text-emerald-700">+${formatRp(o.money)}</span>` : ''}</button>`).join('')}</div>
+            <div class="space-y-1.5">${ev.opts.map((o, i) => `<button type="button" onclick="tetanggaEventResolve(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2 rounded-xl font-bold text-[11px] text-slate-900 flex justify-between gap-2 cursor-pointer"><span>${o.label}</span>${o.cost ? `<span class="shrink-0 font-mono-id text-[10px] font-bold text-rose-800">-${formatRp(o.cost)}</span>` : o.money ? `<span class="shrink-0 font-mono-id text-[10px] font-bold text-emerald-800">+${formatRp(o.money)}</span>` : ''}</button>`).join('')}</div>
           </div>` : '';
-        const btn = (act, keyName, title, sub, icon, cls) => `<button type="button" onclick="tetanggaAction('${act}')" class="btn-ui ${tg[keyName] === k ? 'bg-slate-200 text-slate-500' : cls} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">${icon} ${title}<br><span class="text-[9px] font-mono-id text-slate-600">${tg[keyName] === k ? 'Sudah bulan ini' : sub}</span></button>`;
+        const btn = (act, keyName, title, sub, icon, cls) => `<button type="button" onclick="tetanggaAction('${act}')" class="btn-ui ${tg[keyName] === k ? 'bg-slate-100 border border-slate-200 text-slate-700' : cls} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">${icon} ${title}<br><span class="text-[9px] font-mono-id text-slate-700">${tg[keyName] === k ? 'Sudah bulan ini' : sub}</span></button>`;
         const wargaHtml = tg.neighbors.map((n) => {
           const tr = Math.round(n.trust || 0);
           const visitDone = n.lastVisitKey === k, askDone = n.lastAskKey === k;
@@ -21840,20 +21840,20 @@ function ageUp() {
               <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-sm flex items-center justify-center shrink-0">${(n.name || '?').replace(/^(Pak|Bu|Mas|Mbak|Kang|Om)\s+/, '').slice(0, 1)}</div>
               <div class="min-w-0 flex-1">
                 <div class="font-extrabold text-[12px] text-slate-900 truncate">${n.name}</div>
-                <div class="text-[9.5px] text-slate-500 truncate">${n.role} • ${n.trait}${n.debt ? ` • Utang ${formatRp(n.debt)}` : ''}</div>
+                <div class="text-[10px] text-slate-700 truncate">${n.role} • ${n.trait}${n.debt ? ` • Utang ${formatRp(n.debt)}` : ''}</div>
               </div>
               <span class="font-mono-id text-[10px] font-extrabold ${tr >= 70 ? 'text-emerald-700' : tr >= 45 ? 'text-amber-700' : 'text-rose-700'}">${tr}</span>
             </div>
             <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${tr >= 70 ? 'bg-emerald-500' : tr >= 45 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${tr}%"></div></div>
             <div class="flex gap-1.5">
-              <button type="button" onclick="tetanggaVisit('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg ${visitDone ? 'bg-slate-200 text-slate-500' : 'bg-emerald-600 text-white'} font-extrabold text-[9.5px] cursor-pointer">${visitDone ? 'Sudah Sambang' : 'Sambang / Ngobrol'}</button>
-              ${n.debt > 0 ? `<button type="button" onclick="tetanggaPayDebt('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[9.5px] cursor-pointer">Bayar Utang ${formatRp(n.debt)}</button>` : `<button type="button" onclick="tetanggaAsk('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg ${askDone ? 'bg-slate-200 text-slate-500' : 'bg-slate-100 text-slate-800'} font-extrabold text-[9.5px] cursor-pointer">${askDone ? 'Sudah Minta' : 'Pinjam Rp500rb'}</button>`}
+              <button type="button" onclick="tetanggaVisit('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg ${visitDone ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white'} font-extrabold text-[9.5px] cursor-pointer">${visitDone ? 'Sudah Sambang' : 'Sambang / Ngobrol'}</button>
+              ${n.debt > 0 ? `<button type="button" onclick="tetanggaPayDebt('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[9.5px] cursor-pointer">Bayar Utang ${formatRp(n.debt)}</button>` : `<button type="button" onclick="tetanggaAsk('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg ${askDone ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-800'} font-extrabold text-[9.5px] cursor-pointer">${askDone ? 'Sudah Minta' : 'Pinjam Rp500rb'}</button>`}
             </div>
           </div>`;
         }).join('');
         const histHtml = tg.history.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-1.5 text-xs">
           <div class="font-extrabold text-slate-900">Catatan Warga</div>
-          ${tg.history.slice(0, 6).map((h) => `<div class="text-[10px] border-b border-slate-100 pb-1.5 last:border-b-0 last:pb-0"><span class="font-mono-id text-slate-400">${h.age}th/${h.month}bln</span> — <span class="text-slate-700">${h.text}</span></div>`).join('')}
+          ${tg.history.slice(0, 6).map((h) => `<div class="text-[10px] border-b border-slate-100 pb-1.5 last:border-b-0 last:pb-0 text-slate-800"><span class="font-mono-id text-slate-600">${h.age}th/${h.month}bln</span> — <span class="text-slate-700">${h.text}</span></div>`).join('')}
         </div>` : '';
         const body = `
           <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-emerald-900 to-[#0f2942] text-white space-y-2.5 shadow-md">
@@ -21861,18 +21861,18 @@ function ageUp() {
               <div>
                 <div class="text-[9px] font-mono-id uppercase text-emerald-300">${tg.rtName} • ${state.city?.name || 'Jakarta'}</div>
                 <div class="font-extrabold text-base">Sosial Tetangga & Komplek</div>
-                <div class="text-[10px] text-emerald-100">Jabatan warga: ${state.rtrw?.rank || 'Warga Biasa'} • Dukungan RT: ${state.rtrw?.support || 0}/100</div>
+                <div class="text-[10px] text-emerald-50">Jabatan warga: ${state.rtrw?.rank || 'Warga Biasa'} • Dukungan RT: ${state.rtrw?.support || 0}/100</div>
               </div>
               <span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-300 text-emerald-950 font-mono-id text-[9px] font-extrabold">${harmony}/100</span>
             </div>
             <div>
-              <div class="flex justify-between text-[9.5px] font-mono-id text-emerald-100"><span>Kerukunan Warga: ${hLabel}</span><span>${tg.neighbors.length} tetangga</span></div>
+              <div class="flex justify-between text-[9.5px] font-mono-id text-emerald-50"><span>Kerukunan Warga: ${hLabel}</span><span>${tg.neighbors.length} tetangga</span></div>
               <div class="h-2 bg-white/15 rounded-full overflow-hidden mt-1"><div class="h-full ${harmony >= 70 ? 'bg-emerald-400' : harmony >= 45 ? 'bg-amber-300' : 'bg-rose-400'}" style="width:${harmony}%"></div></div>
             </div>
           </div>
           ${evHtml}
           <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
-            <div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">Kegiatan Warga (Bulan Ini)</span><span class="font-mono-id text-[9px] text-slate-400">1x/bulan masing-masing</span></div>
+            <div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">Kegiatan Warga (Bulan Ini)</span><span class="font-mono-id text-[9px] text-slate-600">1x/bulan masing-masing</span></div>
             <div class="grid grid-cols-2 gap-1.5">
               ${btn('bakti', 'lastBaktiKey', 'Kerja Bakti', 'Trust +3 • RT +4 • Burnout +5', '🧹', 'bg-white border border-slate-200 text-slate-800')}
               ${btn('ronda', 'lastRondaKey', 'Ronda Malam', 'Trust +2 • Happy +2', '🌙', 'bg-white border border-slate-200 text-slate-800')}
@@ -21881,11 +21881,11 @@ function ageUp() {
               ${btn('sumbangan', 'lastSumbanganKey', 'Sumbangan Warga', 'Rp150rb • Trust +2 • RT +2', '🤝', 'bg-white border border-slate-200 text-slate-800')}
               ${btn('kas', 'lastKasKey', 'Iuran Kas RT', 'Rp100rb • Trust +2', '💵', 'bg-white border border-slate-200 text-slate-800')}
               ${btn('gosip', 'lastGosipKey', 'Nongkrong & Gosip', 'Happy +2 • Trust -1 • Bu Ani +6', '☕', 'bg-white border border-slate-200 text-slate-800')}
-              <button type="button" onclick="tetanggaAction('cari_isu')" class="btn-ui ${tg.pendingEvent ? 'bg-slate-200 text-slate-500' : tg.manualKey === k ? 'bg-slate-200 text-slate-500' : 'bg-[#0f2942] text-amber-300'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">📰 Cari Isu Warga<br><span class="text-[9px] font-mono-id text-slate-300/80">${tg.pendingEvent ? 'Selesaikan kejadian aktif' : tg.manualKey === k ? 'Sudah bulan ini' : '1x/bulan • Acak'}</span></button>
+              <button type="button" onclick="tetanggaAction('cari_isu')" class="btn-ui ${(tg.pendingEvent || tg.manualKey === k) ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-[#0f2942] text-amber-300'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">📰 Cari Isu Warga<br><span class="text-[9px] font-mono-id ${(tg.pendingEvent || tg.manualKey === k) ? 'text-slate-700' : 'text-slate-100'}">${tg.pendingEvent ? 'Selesaikan kejadian aktif' : tg.manualKey === k ? 'Sudah bulan ini' : '1x/bulan • Acak'}</span></button>
             </div>
           </div>
           <div class="space-y-2">
-            <div class="flex items-center justify-between px-1"><span class="text-xs font-black text-slate-800">Warga & Tetangga</span><span class="text-[9px] font-mono-id text-slate-400">Kepercayaan 0–100</span></div>
+            <div class="flex items-center justify-between px-1"><span class="text-xs font-black text-slate-800">Warga & Tetangga</span><span class="text-[9px] font-mono-id text-slate-600">Kepercayaan 0–100</span></div>
             ${wargaHtml}
           </div>
           ${histHtml}`;

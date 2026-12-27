@@ -790,3 +790,14 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/* ===== Kontras app baru: Dunia Kerja, Drama WNI, Tetangga ===== */
+#view-worklife .text-slate-400,
+#view-worklife .text-slate-500,
+#view-drama .text-slate-400,
+#view-drama .text-slate-500,
+#view-tetangga .text-slate-400,
+#view-tetangga .text-slate-500 { color: #475569 !important; }
+#view-worklife .text-slate-600,
+#view-drama .text-slate-600,
+#view-tetangga .text-slate-600 { color: #334155; }
