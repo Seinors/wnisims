@@ -1,0 +1,38 @@
+{
+  "name": "WNI Simulator 2027 — Arsip Hidup & Simulasi Indonesia",
+  "short_name": "WNI 2027",
+  "description": "WNI Simulator 2027 — game simulasi dan arsip hidup khas Indonesia: KTP, pajak, kendaraan, karier, keluarga, dan kehidupan sehari-hari. Seru, parodi, dan 100% berjalan di browser tanpa akun.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07111e",
+  "theme_color": "#0b1f38",
+  "categories": [
+    "games",
+    "entertainment",
+    "simulation"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
