@@ -10931,6 +10931,14 @@ function ensureCoretaxState() {
   if (!Array.isArray(ct.sptFiledAges)) ct.sptFiledAges = [];
   if (!Array.isArray(ct.bpeReceipts)) ct.bpeReceipts = [];
   if (!Array.isArray(ct.paidBills)) ct.paidBills = [];
+  // Default login ala myBCA: akun Wajib Pajak otomatis dibuat dari NIK/nama, tanpa registrasi.
+  const __defNik = String(state.nik || '3174000000000001').replace(/\D/g, '').padStart(16, '0').slice(0, 16);
+  if (!ct.account || typeof ct.account !== 'object') {
+    const __slug = String(state.name || 'WNI').toLowerCase().replace(/[^a-z0-9]/g, '') || 'wp';
+    ct.account = { userId: __slug, email: __slug + '@wni.local', password: '', secQ: '', secA: '', npwp: __defNik, defaultLogin: true, activatedAt: Date.now() };
+  } else if (!ct.account.npwp) {
+    ct.account.npwp = __defNik;
+  }
 }
 
 function getCoretaxPtkp() {
@@ -11060,11 +11068,10 @@ function ctSubmitLogin() {
 
 function ctLogout() {
   ensureCoretaxState();
-  state.coretax.loggedIn = false;
-  __coretaxRt.robotChecked = false;
-  __coretaxRt.screen = 'login';
+  state.coretax.loggedIn = true;
+  __coretaxRt.screen = 'app';
   saveState();
-  renderPajak();
+  if (typeof returnHome === 'function') returnHome();
 }
 
 function ctVerifyForgot() {
@@ -13083,9 +13090,10 @@ function renderPajak() {
   ensureMacroState();
   const ct = state.coretax;
 
-  if (ct.loggedIn && ct.account && __coretaxRt.screen !== 'app') {
-    __coretaxRt.screen = 'app';
-  }
+  // Default login ala myBCA: langsung masuk dashboard tanpa daftar/aktivasi/robot/PIN.
+  if (!ct.account) ensureCoretaxState();
+  ct.loggedIn = true;
+  if (__coretaxRt.screen !== 'app') { __coretaxRt.screen = 'app'; __coretaxRt.loginErr = ''; }
 
   // ---- SCREEN 1: WELCOME & SECURITY GATE (Persis Screenshot 1 & 2) ----
   if (__coretaxRt.screen === 'welcome') {

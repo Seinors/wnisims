@@ -73,6 +73,7 @@ Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang per
 
 ## Fitur baru (Des 2026 — batch 5)
 
+- **Coretax default login (ala myBCA):** app Pajak/Coretax sekarang langsung masuk dashboard tanpa registrasi/aktivasi akun, kata sandi, atau verifikasi robot — akun Wajib Pajak default otomatis dibuat dari NIK/nama (NPWP 16 digit), akun lama tetap dipertahankan; tombol Keluar di header kembali ke Beranda. Hook `ctLogout()` diarahkan ke `returnHome()`.
 - **Digital & Kreator** (app/tile **Digital**): tab **Kreator** — pilih platform TikTok/YouTube, 8 niche konten (Komedi, Mukbang/Kuliner, Gaming, Edukasi, Review Produk, Dance, Vlog, Otomotif), 3 tingkat kualitas (Hemat Rp0 1GB, Normal Rp50rb 2GB, Premium Rp150rb 4GB), upload 1x/bulan dengan peluang viral, konten klik bait (views ×1,85 tapi cancel risk +22; cancel risk ≥80 memicu cancel & followers turun), live streaming (500 followers, 3GB, tips + burnout +8), kolab kreator (Rp150rb), tawaran endorse (produk Bagus/Biasa/Jepek), dan monetisasi iklan (min. 1.000 followers, pendapatan cair tiap ganti bulan). Tab **Kuota & HP** — paket data harian/mingguan/bulanan/unlimited, WiFi rumah Rp150rb/bln auto-debit, dan blokir/lapor spam (cancel risk −10, happy +2). Fate card: Konten Pertama, Viral Pertama, 10rb/100rb Followers, Kreator Berpenghasilan, Kena Cancel. Integrasi `state.celeb` (fame & jalur Selebritas/Kreator).
 
 ## Perbaikan dibanding versi single-file awal

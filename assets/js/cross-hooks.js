@@ -108,3 +108,52 @@
 
 
 
+
+/* TEMP selftest coretax */
+(function() {
+  if (!/[?&]selftest=1/.test(location.search)) return;
+  const LOCK = 'wni_ct_sel_lock'; const SAVE_KEY = 'wni_sim_2027_complete_v2';
+  const now = Date.now();
+  try { if (now - (Number(localStorage.getItem(LOCK)) || 0) < 25000) return; localStorage.setItem(LOCK, String(now)); } catch (e) { return; }
+  const out = []; let rawSave = null, st = null, backup = null;
+  const ok = (name, cond, extra) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+  try { rawSave = localStorage.getItem(SAVE_KEY); } catch (e) {}
+  const pre = document.createElement('pre');
+  pre.textContent = 'SELFTEST CORETAX berjalan...';
+  pre.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#0f0;font:700 19px monospace;padding:14px;white-space:pre-wrap;overflow:auto;margin:0;';
+  setTimeout(() => { (document.body || document.documentElement).appendChild(pre); }, 50);
+  setTimeout(async () => {
+    try {
+      st = window.state; if (!st) throw new Error('state belum siap');
+      backup = JSON.stringify(st);
+      st.name = 'Dj'; st.nik = '3174010101990001'; st.hasKtp = true; st.age = 25; st.month = 1; st.balance = 5000000; st.job = null;
+      delete st.coretax;
+      window.openApp('pajak');
+      const ct = st.coretax;
+      const vp = document.getElementById('view-pajak');
+      ok('akun-default-dibuat', !!(ct && ct.account && ct.account.defaultLogin === true && ct.account.npwp === '3174010101990001'), ct && ct.account && ct.account.npwp);
+      ok('auto-login', ct.loggedIn === true);
+      ok('langsung-dashboard', /Dashboard/.test(vp.innerHTML) && /NPWP 16-Digit/.test(vp.innerHTML) && /3174010101990001/.test(vp.innerHTML) && /e-Filing/.test(vp.innerHTML) && /Billing/.test(vp.innerHTML));
+      ok('tanpa-form-register-login', !/Daftar Akun Coretax/.test(vp.innerHTML) && !/Lanjutkan ke Login/.test(vp.innerHTML) && !/Saya bukan robot/.test(vp.innerHTML) && !/Reset Kata Sandi/.test(vp.innerHTML));
+      window.ctSetTab('spt');
+      ok('tab-spt', /e-Filing SPT Tahunan/.test(vp.innerHTML));
+      window.ctSetTab('billing');
+      ok('tab-billing', /Kode Billing|Billing/.test(vp.innerHTML));
+      window.ctSetTab('dashboard');
+      window.ctLogout();
+      ok('keluar-ke-home', !document.getElementById('view-home').classList.contains('hidden') && document.getElementById('view-pajak').classList.contains('hidden'));
+      window.openApp('pajak');
+      ok('buka-lagi-langsung-masuk', st.coretax.loggedIn === true && /NPWP 16-Digit/.test(vp.innerHTML) && st.coretax.account.npwp === '3174010101990001');
+      // existing custom account preserved
+      st.coretax = { account: { userId: 'customwp', email: 'x@y.z', password: 'lama', secQ: 'q', secA: 'a', npwp: '9999000000000001' }, loggedIn: false, sptFiledAges: [], bpeReceipts: [], paidBills: [] };
+      window.openApp('pajak');
+      ok('akun-lama-dipertahankan', st.coretax.loggedIn === true && st.coretax.account.userId === 'customwp' && st.coretax.account.npwp === '9999000000000001' && /9999000000000001/.test(vp.innerHTML) && /Dashboard/.test(vp.innerHTML));
+    } catch (e) { out.push('ERROR ' + (e && (e.stack || e.message || e))); }
+    try {
+      if (st && backup) { const clean = JSON.parse(backup); Object.keys(st).forEach((k) => { if (!(k in clean)) delete st[k]; }); Object.assign(st, clean); }
+      if (rawSave !== null) localStorage.setItem(SAVE_KEY, rawSave);
+    } catch (e) { out.push('restore-err ' + e); }
+    try { localStorage.removeItem(LOCK); } catch (e) {}
+    pre.textContent = 'SELFTEST CORETAX\n' + out.join('\n') + '\nSILENT_ERR=' + JSON.stringify(window.__wniSilentErrors || []).slice(0, 300);
+  }, 2200);
+})();
