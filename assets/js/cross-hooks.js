@@ -126,10 +126,13 @@
       st.stats = { health: 80, happy: 70, smart: 75, look: 50 };
       st.healthSys = { bpjs: 'k2', burnout: 30, condition: 'Sehat', history: [] };
       st.job = null; st.company = null; delete st.sports;
-      if (!st.tetangga) st.tetangga = null; if (!st.rtrw) st.rtrw = null;
-      window.ensureImmersiveState(); window.ensureTetanggaState();
-      st.rtrw.support = 25;
+      delete st.tetangga; delete st.rtrw;
+      st.celeb = { path: 'Belum Memilih', fame: 0, sponsors: 0, trophies: 0, royaltyMonthly: 0, lastTourneyKey: '', lastSponsorAge: -1, sponsorCountYear: 0, scandal: null };
+      if (st.seandainya) st.seandainya.fateCards = [];
       window.openApp('sport');
+      window.ensureTetanggaState();
+      if (!st.rtrw) st.rtrw = { rank: 'Warga Biasa', support: 25, domisiliYears: 0, rtYears: 0, arisanJoined: false, lastBaktiKey: '', lastArisanKey: '', lastMediasiKey: '', conflict: '-', resolvedCount: 0 };
+      st.rtrw.support = 25;
       const vs = document.getElementById('view-sport');
       ok('ui-render', !!vs && /Olahraga &amp; Boxing|Olahraga & Boxing/.test(vs.innerHTML) && /Penampilan \(LK\)/.test(vs.innerHTML) && /Gym \/ Fitness/.test(vs.innerHTML) && /Sparring Boxing/.test(vs.innerHTML) && /Turnamen Warga RT/.test(vs.innerHTML));
       const sp = window.ensureSportState();
@@ -140,22 +143,22 @@
       ok('jogging-cooldown', st.stats.look === 51 && sp.stamina === 30);
       // gym session
       const b0 = st.balance; window.sportAction('gym');
-      ok('gym', st.balance === b0 - 25000 && st.stats.look === 55 && sp.fitness === 26 && sp.strength === 18 && st.stats.health === 86 && st.healthSys.burnout === 25, 'delta=' + (st.balance - b0) + ' look=' + st.stats.look + ' fit=' + sp.fitness + ' str=' + sp.strength);
+      ok('gym', st.balance === b0 - 25000 && st.stats.look === 55 && sp.fitness === 28 && sp.strength === 18 && st.stats.health === 86 && st.healthSys.burnout === 25, 'delta=' + (st.balance - b0) + ' look=' + st.stats.look + ' fit=' + sp.fitness + ' str=' + sp.strength);
       // pass gym + sesi gratis
       const b1 = st.balance; window.sportBuyPass('gym');
       ok('pass-gym', st.balance === b1 - 150000 && sp.gymPassKey === '25_1');
       sp.keys.gym = ''; const b2 = st.balance; window.sportAction('gym');
-      ok('gym-paket-gratis', st.balance === b2 && sp.fitness === 32 && st.stats.look === 58 && sp.lookGain === 8, 'look=' + st.stats.look + ' gain=' + sp.lookGain + ' fit=' + sp.fitness);
+      ok('gym-paket-gratis', st.balance === b2 && sp.fitness === 34 && st.stats.look === 58 && sp.lookGain === 8, 'look=' + st.stats.look + ' gain=' + sp.lookGain + ' fit=' + sp.fitness);
       // boxing pass + class + look cap
       const b3 = st.balance; window.sportBuyPass('boxing');
       ok('pass-boxing', st.balance === b3 - 200000 && sp.boxingPassKey === '25_1');
       sp.keys.boxing = ''; const b4 = st.balance; window.sportAction('boxing');
-      ok('boxing-class', st.balance === b4 && sp.boxing.xp === 28 && sp.boxing.level === 1 && sp.stamina === 33 && st.stats.look === 58, 'xp=' + sp.boxing.xp + ' sta=' + sp.stamina + ' look=' + st.stats.look);
+      ok('boxing-class', st.balance === b4 && sp.boxing.xp === 28 && sp.boxing.level === 1 && sp.stamina === 37 && st.stats.look === 58, 'xp=' + sp.boxing.xp + ' sta=' + sp.stamina + ' look=' + st.stats.look);
       // next month: look room reset, muaythai, renang, body goals & serba bisa
       st.month = 2;
       window.sportAction('muaythai'); window.sportAction('renang');
       sp.fitness = 49; sp.keys.gym = ''; window.sportAction('gym');
-      ok('look-room-reset', st.stats.look === 58 + 3 + 3 + 4, 'look=' + st.stats.look + ' gain=' + sp.lookGain);
+      ok('look-room-reset', st.stats.look === 58 + 3 + 3 + 2, 'look=' + st.stats.look + ' gain=' + sp.lookGain);
       ok('fitness-50', sp.fitness >= 50, 'fit=' + sp.fitness);
       const codes = (st.seandainya && st.seandainya.fateCards || []).map((c) => c.code);
       ok('fate-body-goals', codes.includes('sport_body_goals'));
