@@ -20125,8 +20125,9 @@ function ageUp() {
  genderSel.value = chosenGender;
  nameInput.value = randomFullNameByGender(chosenGender);
  nameInput.classList.remove('wni-anim-pop'); void nameInput.offsetWidth; nameInput.classList.add('wni-anim-pop');
+ try { syncAvatarWithName(nameInput.value, chosenGender, true); } catch (e) {}
  if (syncNote) {
- syncNote.textContent = `Otomatis disinkronkan: ${nameInput.value} (${chosenGender})`;
+ syncNote.textContent = `Otomatis disinkronkan: ${nameInput.value} (${chosenGender}) • avatar ikut menyesuaikan`;
  syncNote.classList.remove('hidden');
           }
  validateName();
@@ -20345,6 +20346,56 @@ function ageUp() {
         if (!isCreate && state) { saveState(); renderActiveApp(); }
         if (document.getElementById('avatarModalPreview')) openAvatarModal(isCreate);
       }
+
+      // ===== Avatar menyesuaikan nama (Acak Nama) =====
+      const AVATAR_ISLAMI_F = ['Aulia', 'Nabila', 'Shafira', 'Zahra', 'Amira', 'Salma', 'Alya', 'Rania'];
+      const AVATAR_ISLAMI_M = ['Rizky', 'Fikri', 'Ilham', 'Rafi', 'Daffa', 'Naufal', 'Farhan', 'Taufik', 'Reza', 'Arif'];
+      const AVATAR_ISLAMI_LAST = ['Ramadhan', 'Hidayat', 'Saputra'];
+      function avatarFromName(name, gender) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        const first = parts[0] || '';
+        const last = parts.length > 1 ? parts[parts.length - 1] : '';
+        let g = gender;
+        if (g !== 'Perempuan' && g !== 'Laki-laki') {
+          if (FEMALE_FIRST_NAMES.includes(first)) g = 'Perempuan';
+          else if (MALE_FIRST_NAMES.includes(first)) g = 'Laki-laki';
+          else g = /(ah|i|a)$/.test(first) ? 'Perempuan' : 'Laki-laki';
+        }
+        const isF = g === 'Perempuan';
+        const islamiHint = (isF ? AVATAR_ISLAMI_F : AVATAR_ISLAMI_M).includes(first) || AVATAR_ISLAMI_LAST.includes(last);
+        const isBatak = last === 'Siregar';
+        // warna kulit: variasi Indonesia, cenderung hangat/sawo matang; Siregar sedikit lebih gelap
+        const skinPool = isBatak ? [2, 3, 3, 4, 4] : [1, 2, 2, 3, 3, 4];
+        const skin = rand(skinPool);
+        // hijab: perempuan bernama bernuansa islami lebih sering berhijab
+        let hijab = 'none';
+        if (isF && Math.random() < (islamiHint ? 0.8 : 0.22)) {
+          hijab = rand(AVATAR_HIJAB.slice(1)).id;
+        }
+        // gaya rambut sesuai gender & nama
+        let hairStyle;
+        if (isF) hairStyle = hijab !== 'none' ? 'long' : rand(['bob', 'long', 'long', 'pony']);
+        else if (isBatak) hairStyle = rand(['curly', 'part', 'short']);
+        else hairStyle = rand(['short', 'short', 'part', 'part', 'buzz', 'curly']);
+        const hairColor = rand(isF ? [0, 0, 1, 1, 2, 3] : [0, 0, 0, 1, 1, 2]);
+        const eyes = rand(['normal', 'normal', 'happy', 'focus', 'glasses_r']);
+        const mouth = rand(['smile', 'smile', 'calm', 'grin', 'laugh']);
+        const outfit = rand(['casual', 'batik', 'batik', 'hoodie', 'suit', 'ojol', 'almet']);
+        const bg = Math.floor(Math.random() * AVATAR_BG.length);
+        return { skin, hairStyle, hairColor, hijab, eyes, mouth, outfit, bg };
+      }
+      function syncAvatarWithName(name, gender, isCreate = true) {
+        const cfg = normalizeAvatar(avatarFromName(name, gender));
+        const target = isCreate ? draftAvatar : (state && (state.avatar = normalizeAvatar(state.avatar)));
+        if (!target) return cfg;
+        target.skin = cfg.skin; target.hairStyle = cfg.hairStyle; target.hairColor = cfg.hairColor;
+        target.hijab = cfg.hijab; target.eyes = cfg.eyes; target.mouth = cfg.mouth; target.outfit = cfg.outfit; target.bg = cfg.bg;
+        refreshAvatarPreviews();
+        if (!isCreate && state) saveState();
+        return cfg;
+      }
+      window.avatarFromName = avatarFromName;
+      window.syncAvatarWithName = syncAvatarWithName;
 
       function openAvatarModal(isCreate) {
         const target = isCreate ? draftAvatar : (state.avatar = normalizeAvatar(state.avatar));

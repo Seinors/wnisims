@@ -65,6 +65,7 @@ Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang per
 - **Keamanan:** kode owner tidak lagi tersimpan plaintext di sumber (dicocokkan via hash SHA-256 di WebCrypto); input nama pemain & impor save disanitasi; `escJs` meng-escape kutip/tag; meta CSP diterapkan; tidak ada skrip pihak ketiga.
 - **Aksesibilitas & UX:** viewport bisa di-zoom; semua `<img>` punya `alt`, `loading="lazy"`, `decoding="async"`, `referrerpolicy="no-referrer"`; ikon SVG dekoratif `aria-hidden`; satu `<h1>` per halaman; teks mikro (<10px) dinaikkan; fokus keyboard terlihat; dukungan `prefers-reduced-motion`; banner status kosong tidak lagi tampil; pesan error internal tidak lagi muncul mentah di UI; disclaimer + halaman Kebijakan Privasi.
 - **SEO & PWA:** meta description, Open Graph, Twitter Card, canonical, JSON-LD, favicon, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, halaman 404, service worker offline.
+- **Avatar ikut nama:** tombol **Acak Nama** di layar buat karakter sekarang otomatis menyesuaikan avatar — gender nama → gaya rambut (pria: pendek/belah tengah/buzz/curly; wanita: bob/panjang/pony), nama bernuansa islami → peluang hijab tinggi, marga Siregar → rambut curly & kulit lebih sawo matang, plus warna kulit, kacamata, ekspresi, pakaian, dan latar diacak senada.
 - **Konten pihak ketiga:** gambar kendaraan/ilustrasi masih hotlink dari sumber aslinya (dengan `referrerpolicy="no-referrer"`); iTunes/Deezer/YouTube/OpenStreetMap dipanggil hanya saat fiturnya dipakai.
 
 ## Catatan hosting
