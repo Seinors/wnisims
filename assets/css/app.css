@@ -802,3 +802,16 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 .app-shell .text-slate-500 { color: #475569 !important; }
 /* Rescue: di permukaan gelap, teks abu-abu dibuat terang biar kebaca */
 .app-shell :is(.bg-black, .bg-slate-900, .bg-slate-800, .bg-slate-950, .bg-zinc-900, .bg-neutral-900, .bg-gray-900, .bg-sky-900, .bg-emerald-900, .bg-rose-900, .bg-red-900, .bg-indigo-900, .bg-purple-900, .bg-fuchsia-900, .bg-pink-900, .bg-teal-900, .bg-amber-900, .bg-cyan-900, .bz-card, #bizSimOverlay, #wniGameStartSplash, [class*="bg-[#0"], [class*="bg-[#1"], [class*="bg-[#2"], [class*="bg-[#3"], [class*="bg-[#4"], [class*="from-black"], [class*="from-[#"], [class*="from-slate-9"], [class*="from-slate-8"], [class*="from-zinc-9"], [class*="from-neutral-9"], [class*="from-emerald-9"], [class*="from-emerald-8"], [class*="from-fuchsia-9"], [class*="from-indigo-9"], [class*="from-rose-9"], [class*="from-red-9"], [class*="from-orange-9"], [class*="from-teal-9"], [class*="from-sky-9"], [class*="from-cyan-9"], [class*="from-blue-9"], [class*="from-purple-9"], [class*="from-pink-9"], [class*="from-violet-9"], [class*="from-blue-8"]) :is(.text-slate-300, .text-slate-400, .text-slate-500, .text-slate-600) { color: #cbd5e1 !important; }
+
+/* ===== Liquid-glass HUD & panel backgrounds (Tailwind arbitrary hex opacity fallback) ===== */
+[class~="bg-[#0b1222]/70"] { background-color: rgba(11, 18, 34, 0.88) !important; }
+[class~="bg-[#0b1222]/88"] { background-color: rgba(11, 18, 34, 0.93) !important; }
+[class~="bg-[#0b1222]/90"] { background-color: rgba(11, 18, 34, 0.94) !important; }
+[class~="bg-[#0b1222]/94"] { background-color: rgba(11, 18, 34, 0.96) !important; }
+[class~="bg-[#0b1222]/96"] { background-color: rgba(11, 18, 34, 0.97) !important; }
+[class~="bg-[#0d3b66]/92"] { background-color: rgba(13, 59, 102, 0.94) !important; }
+[class~="bg-[#1db954]/15"] { background-color: rgba(29, 185, 84, 0.15) !important; }
+[class~="bg-[#1db954]/20"] { background-color: rgba(29, 185, 84, 0.20) !important; }
+/* Map HUD: pastikan teks & tombol di panel kaca tetap kebaca di atas peta terang */
+#world3dOverlay [class*="backdrop-blur"] { box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35); }
+#world3dOverlay .text-slate-300 { color: #e2e8f0; }
