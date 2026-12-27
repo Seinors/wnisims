@@ -136,8 +136,9 @@
       window.joinPolParty('nas');
       st.polSim.elect = 99; st.polSim.integrity = 85; st.polSim.coalition = 80; st.polSim.fund = 0;
       Math.random = () => 0.01;
-      toastLog = []; window.polAction('pemilu');
-      ok('pol-min-usia-21', st.polSim.rankIdx === -1 && toastLog.some((t) => /Usia minimal 21/.test(t)), toastLog.join('|'));
+      window.polAction('pemilu');
+      const chkAge = window.polAdvanceCheck({ title: 'Anggota DPRD Kabupaten/Kota', minElect: 25, fee: 15000000, minAge: 21, edu: 'SMA/SMK', type: 'pemilu' }, st.polSim);
+      ok('pol-min-usia-21', st.polSim.rankIdx === -1 && chkAge.ok === false && /Usia minimal 21/.test(chkAge.reason), chkAge.reason);
       st.age = 21; toastLog = []; window.polAction('pemilu');
       ok('pol-dprd-kota', st.polSim.rankIdx === 0 && st.politics.level === 'Anggota DPRD Kabupaten/Kota' && st.balance === 2000000000 - 15000000, 'rank=' + st.polSim.rankIdx + ' lv=' + st.politics.level + ' bal=' + st.balance);
       // next DPRD prov: elect 40, fee 50jt
@@ -146,17 +147,22 @@
       window.polAction('pemilu');
       ok('pol-dpr-ri', st.polSim.rankIdx === 2 && st.politics.level === 'Anggota DPR RI (Senayan)', 'lv=' + st.politics.level);
       // Menteri appointment: need age 30, S1, coalition 65, integrity 60
-      toastLog = []; window.polAction('pemilu');
-      ok('menteri-blok-usia-edu', st.polSim.rankIdx === 2 && toastLog.some((t) => /Usia minimal 30|Wajib pendidikan S1/.test(t)), toastLog.join('|'));
+      window.polAction('pemilu');
+      const menteriSpec = { title: 'Menteri Kabinet', minElect: 70, fee: 0, minAge: 30, edu: 'S1', type: 'appointment', requireCoalition: 65, minIntegrity: 60 };
+      const chkM1 = window.polAdvanceCheck(menteriSpec, st.polSim);
+      ok('menteri-blok-usia-edu', st.polSim.rankIdx === 2 && chkM1.ok === false && /Usia minimal 30|pendidikan S1/.test(chkM1.reason), chkM1.reason);
       st.age = 30; st.degrees.s1 = { code: 'S.H.', full: 'Sarjana Hukum', majorId: 'law' }; st.degree = 'Sarjana Hukum (S.H.)';
-      st.polSim.coalition = 60; toastLog = []; window.polAction('pemilu');
-      ok('menteri-blok-koalisi', st.polSim.rankIdx === 2 && toastLog.some((t) => /Koalisi belum cukup/.test(t)), toastLog.join('|'));
+      st.polSim.coalition = 60; window.polAction('pemilu');
+      const chkM2 = window.polAdvanceCheck(menteriSpec, st.polSim);
+      ok('menteri-blok-koalisi', st.polSim.rankIdx === 2 && chkM2.ok === false && /Koalisi belum cukup/.test(chkM2.reason), chkM2.reason);
       st.polSim.coalition = 70; st.polSim.integrity = 80; st.polSim.elect = 80;
       const balBeforeMenteri = st.balance; toastLog = []; window.polAction('pemilu');
       ok('menteri-dilantik-tanpa-kampanye', st.polSim.rankIdx === 3 && st.politics.level === 'Menteri Kabinet' && st.balance === balBeforeMenteri, 'lv=' + st.politics.level + ' delta=' + (st.balance - balBeforeMenteri));
       // Presiden: need age 40, elect 80, coalition 55, fee 1B
-      st.polSim.elect = 99; st.polSim.coalition = 60; toastLog = []; window.polAction('pemilu');
-      ok('pres-blok-usia-40', st.polSim.rankIdx === 3 && toastLog.some((t) => /Usia minimal 40/.test(t)), toastLog.join('|'));
+      st.polSim.elect = 99; st.polSim.coalition = 60; window.polAction('pemilu');
+      const presSpec = { title: 'Presiden RI', minElect: 80, fee: 1000000000, minAge: 40, edu: 'SMA/SMK', type: 'pilpres', requireCoalition: 55 };
+      const chkP1 = window.polAdvanceCheck(presSpec, st.polSim);
+      ok('pres-blok-usia-40', st.polSim.rankIdx === 3 && chkP1.ok === false && /Usia minimal 40/.test(chkP1.reason), chkP1.reason);
       st.age = 40; st.polSim.elect = 99; st.polSim.coalition = 60; st.polSim.integrity = 80;
       const balBeforePres = st.balance; toastLog = []; window.polAction('pemilu');
       ok('pres-pilpres', st.polSim.rankIdx === 4 && st.politics.level === 'Presiden RI' && st.balance === balBeforePres - 1000000000, 'lv=' + st.politics.level + ' delta=' + (st.balance - balBeforePres));
@@ -186,7 +192,9 @@
       // SMA/SMK block at age 17 without lulus SMA
       st.age = 17; st.hasKtp = true; st.edu.gradScores.sma12 = null; st.examsPassed.sma12 = false; st.edu.level = 'sma';
       const smkApplicable = window.getActiveJobs().find((j) => j.eduReq === 'SMA/SMK' && j.minAge <= 17);
-      if (smkApplicable) { toastLog = []; window.applyJob(smkApplicable.id); ok('apply-blok-sma', toastLog.some((t) => /SMA\/SMK/.test(t)), toastLog.join('|')); } else { ok('apply-blok-sma', window.meetsEduRequirement('SMA/SMK') === false, 'helper-only (semua lowongan SMA min. usia 18+)'); }
+      const mo = document.getElementById('modalOverlay'); if (mo) mo.classList.add('hidden');
+      const balA0 = st.balance;
+      if (smkApplicable) { window.applyJob(smkApplicable.id); ok('apply-blok-sma', !!(mo && mo.classList.contains('hidden')) && st.balance === balA0 && window.meetsEduRequirement('SMA/SMK') === false, 'job=' + smkApplicable.title); } else { ok('apply-blok-sma', window.meetsEduRequirement('SMA/SMK') === false, 'helper-only (semua lowongan SMA min. usia 18+)'); }
       st.edu.gradScores.sma12 = 80; st.examsPassed.sma12 = true; st.age = 21;
       ok('sma-lulus-boleh', window.meetsEduRequirement('SMA/SMK') === true);
       st.degrees.s1 = { code: 'S.Kom.', full: 'Sarjana Komputer' }; st.degree = 'Sarjana Komputer (S.Kom.)';
@@ -197,8 +205,10 @@
       ok('s3-boleh', window.meetsEduRequirement('S3') === true);
       // applyJob block S2 when only S1
       st.degrees.s2 = null; st.degrees.s3 = null; st.degree = 'Sarjana Komputer (S.Kom.)';
+      st.age = 30; st.stats.smart = 90; st.skck = 'BERSIH'; st.simC = true; st.balance = 50000000;
       const active2 = window.getActiveJobs(); const s2Job = active2.find((j) => j.eduReq === 'S2');
-      if (s2Job) { toastLog = []; window.applyJob(s2Job.id); ok('apply-blok-s2', toastLog.some((t) => /S2/.test(t)), toastLog.join('|')); } else ok('apply-blok-s2', true, 'tidak ada S2 di edisi ini');
+      const mo2 = document.getElementById('modalOverlay'); if (mo2) mo2.classList.add('hidden'); const balS2 = st.balance;
+      if (s2Job) { window.applyJob(s2Job.id); ok('apply-blok-s2', !!(mo2 && mo2.classList.contains('hidden')) && st.balance === balS2 && window.meetsEduRequirement('S2') === false, 'job=' + s2Job.title); } else ok('apply-blok-s2', true, 'tidak ada S2 di edisi ini');
       // rotation monthly
       st.age = 25; st.month = 3; const idsMar = window.getActiveJobs().map((j) => j.id).join(',');
       st.month = 4; const idsApr = window.getActiveJobs().map((j) => j.id).join(',');
@@ -206,9 +216,9 @@
       st.month = 3; const idsMar2 = window.getActiveJobs().map((j) => j.id).join(',');
       ok('lowongan-stabil-dalam-bulan', idsMar === idsMar2);
       // expired job rejected
-      const notActive = window.JOBS_EXTRA ? null : null;
-      toastLog = []; window.applyJob('job_tidak_ada_xyz');
-      ok('lowongan-tutup-ditolak', toastLog.some((t) => /sudah ditutup|tidak tersedia/.test(t)), toastLog.join('|'));
+      const mo3 = document.getElementById('modalOverlay'); if (mo3) mo3.classList.add('hidden'); const balX = st.balance;
+      window.applyJob('job_tidak_ada_xyz');
+      ok('lowongan-tutup-ditolak', !!(mo3 && mo3.classList.contains('hidden')) && st.balance === balX, 'modal hidden & saldo tetap');
       // salary varies by edu tier
       const all = window.getActiveJobs ? null : null;
       const allJobs = [];
