@@ -408,7 +408,7 @@
       <div class="p-4 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase text-white" style="background:${def.left}">${pr.district || 'Properti Kota'}</span>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase text-white" style="background:${def.left};color:${mapReadableInk(def.left)}">${pr.district || 'Properti Kota'}</span>
             <h3 class="text-base font-display font-bold text-white mt-1.5">${pr.name || def.name}</h3>
             <div class="text-[11px] font-semibold mt-0.5" style="color:${def.top || '#fde047'}">${statusTxt}</div>
           </div>
@@ -619,6 +619,17 @@
     }
   }
 
+  function mapReadableInk(hex) {
+    const h = String(hex || '').trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(h) || /^#[0-9a-fA-F]{3}$/.test(h)) {
+      let c = h.slice(1);
+      if (c.length === 3) c = c.split('').map((ch) => ch + ch).join('');
+      const r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.58 ? '#0f172a' : '#ffffff';
+    }
+    return '#ffffff';
+  }
   function populatePois(spec) {
     if (!leafletMap || typeof L === 'undefined') return;
     try {
@@ -627,7 +638,7 @@
       (spec.pois || []).forEach((poi) => {
         const icon = L.divIcon({
           className: '',
-          html: `<div class="wni-real-poi"><span class="wni-real-poi-dot" style="background:${poi.color}">${poi.tag}</span><span class="wni-real-poi-lbl">${poi.name}</span></div>`,
+          html: `<div class="wni-real-poi"><span class="wni-real-poi-dot" style="background:${poi.color};color:${mapReadableInk(poi.color)}">${poi.tag}</span><span class="wni-real-poi-lbl">${poi.name}</span></div>`,
           iconSize: [24, 24],
           iconAnchor: [0, 0]
         });
@@ -739,7 +750,7 @@
         L.marker(center, {
           icon: L.divIcon({
             className: '',
-            html: `<div class="wni-lot-lbl wni-lot-lbl-proj" style="background:${def.left || '#f59e0b'}"><span class="wni-lot-lbl-code">${shortTag}</span><span class="wni-lot-lbl-sub">${subTxt}</span></div>`,
+            html: `<div class="wni-lot-lbl wni-lot-lbl-proj" style="border-color:${def.left || '#f59e0b'};border-width:2px"><span class="wni-lot-lbl-code">${shortTag}</span><span class="wni-lot-lbl-sub">${subTxt}</span></div>`,
             iconSize: [0, 0]
           }),
           interactive: false

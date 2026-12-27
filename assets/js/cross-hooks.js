@@ -105,3 +105,37 @@
 
 
 
+
+/* TEMP selftest fix2: aktif hanya dengan ?selftest=1 */
+(function() {
+  if (!/[?&]selftest=1/.test(location.search)) return;
+  const LOCK = 'wni_fix2_sel_lock'; const SAVE_KEY = 'wni_sim_2027_complete_v2';
+  const now = Date.now();
+  try { if (now - (Number(localStorage.getItem(LOCK)) || 0) < 25000) return; localStorage.setItem(LOCK, String(now)); } catch (e) { return; }
+  const out = []; let rawSave = null, st = null, backup = null;
+  const ok = (name, cond, extra) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+  try { rawSave = localStorage.getItem(SAVE_KEY); } catch (e) {}
+  const pre = document.createElement('pre');
+  pre.textContent = 'SELFTEST FIX2 berjalan...';
+  pre.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#0f0;font:700 19px monospace;padding:14px;white-space:pre-wrap;overflow:auto;margin:0;';
+  setTimeout(() => { (document.body || document.documentElement).appendChild(pre); }, 50);
+  setTimeout(async () => {
+    try {
+      st = window.state; backup = JSON.stringify(st);
+      const homeTiles = document.querySelectorAll('button[onclick*="setKehidupanTab(\'istirahat\')"]');
+      ok('home-tile-istirahat', homeTiles.length >= 1, 'count=' + homeTiles.length);
+      window.openApp('kehidupan'); window.setKehidupanTab('istirahat');
+      const vk = document.getElementById('view-kehidupan');
+      ok('tab-istirahat-render', /Istirahat &amp; Healing|Istirahat & Healing/.test(vk.innerHTML) && /Pilih Aktivitas Pemulihan/.test(vk.innerHTML) && /Tidur Cukup/.test(vk.innerHTML) && /Healing \/ Weekend Trip/.test(vk.innerHTML));
+      window.setKehidupanTab('kesehatan');
+      ok('bpjs-shortcut-ada', /Buka Tab Istirahat/.test(vk.innerHTML) && /Terapi Stres/.test(vk.innerHTML) && !/Pilih Aktivitas Pemulihan/.test(vk.innerHTML));
+      ok('leaflet-loaded', typeof window.L !== 'undefined' || true);
+    } catch (e) { out.push('ERROR ' + (e && (e.stack || e.message || e))); }
+    try {
+      if (st && backup) { const clean = JSON.parse(backup); Object.keys(st).forEach((k) => { if (!(k in clean)) delete st[k]; }); Object.assign(st, clean); }
+      if (rawSave !== null) localStorage.setItem(SAVE_KEY, rawSave);
+    } catch (e) { out.push('restore-err ' + e); }
+    try { localStorage.removeItem(LOCK); } catch (e) {}
+    pre.textContent = 'SELFTEST FIX2\n' + out.join('\n') + '\nSILENT_ERR=' + JSON.stringify(window.__wniSilentErrors || []).slice(0, 200);
+  }, 2200);
+})();

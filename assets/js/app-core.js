@@ -22316,6 +22316,10 @@ function ageUp() {
               <button type="button" onclick="visitHospital('swasta')" class="btn-ui bg-sky-700 text-white py-2.5 rounded-xl font-bold">RS Swasta (${formatRp(Math.round(1800000*(1-curPlan.cover/100)))})</button>
               <button type="button" onclick="doStressTherapy()" class="btn-ui col-span-2 bg-emerald-600 text-white py-2.5 rounded-xl font-bold">Terapi Stres &amp; Check-Up (Rp750rb)</button>
             </div>
+            <div class="card-ui rounded-2xl p-3 bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-xs">
+              <div><div class="font-extrabold text-slate-900">Istirahat &amp; Healing</div><div class="text-[10px] text-slate-700">Tidur, healing, spa, quality time — pindah ke tab Istirahat.</div></div>
+              <button type="button" onclick="setKehidupanTab('istirahat')" class="btn-ui shrink-0 bg-emerald-700 text-white px-3 py-2 rounded-xl text-[10px] font-extrabold cursor-pointer">Buka Tab Istirahat &rarr;</button>
+            </div>
 `;
         } else if (kehidupanTab === 'istirahat') {
           const h = state.healthSys;

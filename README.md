@@ -62,6 +62,8 @@ Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang per
 ## Fitur baru (Des 2026 — batch 3)
 
 - **Istirahat & Healing (alternatif terapi):** di menu/tab baru **Kehidupan RI → Istirahat**. 8 aksi 1x/bulan: Tidur Cukup (-8), Olahraga Pagi (-6, +4 HP, butuh burnout <80), Curhat/Meditasi (-5, +3 happy), Quality Time Keluarga/Teman (-8, +6 happy), Ngopi Rp50rb (-5), Bioskop Rp100rb (-8), Karaoke Rp150rb (-10), Spa Rp250rb (-15, +6 HP), Healing/Weekend Trip Rp1,5jt (-20, +6 HP). Ditambah pemulihan otomatis work-life balance (-2..-4) kalau bulan lalu tidak lembur.
+- **Akses Istirahat:** selain tab **Kehidupan RI → Istirahat**, tersedia tile **Istirahat** di grid Layanan/beranda dan tombol pintas "Buka Tab Istirahat" di tab BPJS.
+- **Kontras peta:** label proyek (`wni-lot-lbl-proj`) sekarang pakai pill gelap + border warna proyek, label kavling kosong lebih terang (`#a7f3d0`), dot POI pakai warna teks otomatis gelap/terang sesuai kontras, dan label POI/kavling lebih tegas di mode malam/dusk.
 - **Perbaikan burnout Dunia Kerja:** `state.healthSys.burnout` jadi sumber utama; `getBurnout()/setBurnout()` sinkron ke worklife. Proyek freelance sekarang bisa diambil saat burnout 0 walau nilai lama di Dunia Kerja masih tinggi; pesan error beda antara kuota bulanan vs burnout tinggi.
 - **Perbaikan pembayaran:** guard anti double-submit di `confirmVerifiedPayment()`, tombol bayar di-disable saat memproses, saldo dicek ulang setelah verifikasi dan dipotong tepat sekali; tidak ada lagi saldo kepotong tapi muncul "saldo tidak cukup".
 
