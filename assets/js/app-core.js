@@ -18397,7 +18397,6 @@ if (typeof getPlatePrefixForCity === 'function') window.getPlatePrefixForCity = 
  function getWaContacts() {
    ensureRelasiState();
    const list = [
-     { id:'grup_drama', name:'Drama WNI 🎭', sub:'Grup • Keluarga, tetangga & teman', short:'DW', color:'#b91c1c', kind:'group', verified:false, isDramaGroup:true },
      { id:'ai_bot', name:'AI Asisten Servis & WNI', sub:'Online • Model AI Otomotif', short:'AI', color:'#075E54', kind:'ai', verified:true },
      { id:'bank_bca', name:'myBCA Notifikasi', sub:'Resmi • Bank Central Asia', short:'BC', color:'#00529C', kind:'official', verified:true },
      { id:'djp_coretax', name:'Coretax DJP', sub:'Resmi • Direktorat Jenderal Pajak', short:'DJ', color:'#172554', kind:'official', verified:true },
@@ -18445,9 +18444,6 @@ if (typeof getPlatePrefixForCity === 'function') window.getPlatePrefixForCity = 
          intro += `<br><br>Belum ada unit ${w.brand} di garasi kamu. Tapi kamu tetap bisa tanya daftar harga parts & servis resmi kami!`;
          state.waChats[id] = [{ from:'them', text:intro }];
        }
-     } else if (id === 'grup_drama') {
-       ensureDramaState();
-       if (!state.waChats[id]) state.waChats[id] = [{ from: 'them', sender: 'Admin Grup', text: '<strong>Selamat datang di Grup Drama WNI 🎭</strong><br>Di sini keluarga, tetangga, dan teman bakal share cerita hidup sehari-hari. Respon tiap drama langsung dari chat ini!' }];
      } else {
        state.waChats[id] = [{ from:'them', text:`Halo! Ada cerita apa hari ini? — ${c?.name || 'Kontak'}` }];
      }
@@ -18602,10 +18598,7 @@ if (typeof getPlatePrefixForCity === 'function') window.getPlatePrefixForCity = 
    state.waChats[waActiveChatId].push({ from: 'me', text: txt });
    const contact = getWaContacts().find((x) => x.id === waActiveChatId);
    let replyObj = { text: '' };
-   if (waActiveChatId === 'grup_drama') {
-     const dr = ensureDramaState();
-     replyObj = { text: dr.active ? `Itu drama <strong>${dr.active.title}</strong> nih. Pilih responmu di kartu atas ya!` : rand(['Grup lagi adem ayem nih. Kapan ada drama baru?', 'Siap, kalau ada cerita seru langsung gue share ke grup ya!', 'Wkwk iya bener banget!']) };
-   } else if (waActiveChatId === 'ai_bot') {
+   if (waActiveChatId === 'ai_bot') {
      replyObj = generateServiceAiReply(txt, null);
    } else if (contact?.kind === 'workshop') {
      replyObj = generateServiceAiReply(txt, contact.wsKey);
@@ -18837,26 +18830,6 @@ if (typeof getPlatePrefixForCity === 'function') window.getPlatePrefixForCity = 
      const isServiceChat = active.kind === 'ai' || active.kind === 'workshop';
      const isGroup = active.kind === 'group';
      const glassPill = 'background:rgba(42,44,52,0.52);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,0.22);box-shadow:0 4px 20px rgba(0,0,0,0.28);';
-     let dramaRoomHtml = '';
-     if (active.isDramaGroup) {
-       const dr = ensureDramaState();
-       const curK = getCurMonthKey();
-       if (dr.active) {
-         const ev = DRAMA_WNI_EVENTS.find((e) => e.id === dr.active.id) || dr.active;
-         dramaRoomHtml = `<div class="mx-auto max-w-[96%] rounded-2xl p-3.5 text-white shadow-xl" style="background:rgba(24,24,28,0.96);border:1px solid rgba(250,204,21,0.4);">
-           <div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded-full bg-amber-400 text-black text-[9.5px] font-black uppercase">${ev.tag || 'DRAMA AKTIF'}</span><span class="text-[10px] font-mono-id text-amber-200">Pilih responmu</span></div>
-           <div class="font-extrabold text-[14px] mt-1.5">${ev.title}</div>
-           <p class="text-[12px] text-zinc-200 leading-snug mt-1">${ev.desc}</p>
-           <div class="space-y-1.5 mt-2.5">${(ev.opts || []).map((o, i) => `<button type="button" onclick="dramaResolve(${i})" class="w-full text-left px-3 py-2 rounded-xl bg-[#25d366] hover:bg-emerald-400 text-black font-extrabold text-[11.5px] flex items-center justify-between gap-2 cursor-pointer"><span>${o.label}</span>${o.cost ? `<span class="shrink-0 font-mono-id text-[10px] font-black text-rose-800">-${formatRp(o.cost)}</span>` : o.money ? `<span class="shrink-0 font-mono-id text-[10px] font-black text-emerald-900">+${formatRp(o.money)}</span>` : ''}</button>`).join('')}</div>
-         </div>`;
-       } else {
-         const canManual = dr.manualKey !== curK;
-         dramaRoomHtml = `<div class="mx-auto max-w-[96%] rounded-2xl p-3 text-center text-zinc-200 shadow-xl" style="background:rgba(24,24,28,0.96);border:1px solid rgba(255,255,255,0.12);">
-           <div class="text-[11.5px]">${dr.resolved} drama tamat • ${dr.history.length ? 'Grup lagi adem, tunggu drama berikutnya atau cari manual.' : 'Belum ada drama. Mulai dari sini!'}</div>
-           <button type="button" onclick="${canManual ? 'dramaStart()' : ''}" class="mt-2 px-3.5 py-2 rounded-xl ${canManual ? 'bg-[#25d366] text-black font-extrabold cursor-pointer' : 'bg-white/10 text-zinc-400'} text-[11.5px]">${canManual ? 'Cari Drama Bulan Ini' : 'Drama Manual Bulan Ini Sudah Diambil'}</button>
-         </div>`;
-       }
-     }
      el.innerHTML = `
        <div class="relative flex-1 w-full h-full overflow-hidden" style="background:radial-gradient(circle at 18% 22%,rgba(37,99,235,0.28),transparent 42%),radial-gradient(circle at 82% 38%,rgba(190,46,91,0.32),transparent 44%),radial-gradient(circle at 50% 82%,rgba(16,185,129,0.18),transparent 48%),linear-gradient(160deg,#0f172a 0%,#14151c 48%,#090a0f 100%);">
 
@@ -18876,14 +18849,13 @@ if (typeof getPlatePrefixForCity === 'function') window.getPlatePrefixForCity = 
              return `<div class="flex items-end gap-1.5 justify-start">
                ${isGroup ? `<div class="w-6 h-6 rounded-full text-[8px] font-black text-white flex items-center justify-center shrink-0 border border-white/20" style="background:${active.color}">${active.short}</div>` : ''}
                <div class="max-w-[82%] rounded-[20px] rounded-bl-[6px] px-3.5 py-2 text-[12.5px] leading-snug text-zinc-100 shadow-lg" style="background:rgba(30,30,34,0.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.10);">
-                 ${isGroup ? `<div class="text-[10.5px] font-bold text-[#f472b6] mb-0.5">${m.sender || active.name}</div>` : ''}
+                 ${isGroup ? `<div class="text-[10.5px] font-bold text-[#f472b6] mb-0.5">${active.name}</div>` : ''}
                  <div class="break-words">${m.text}</div>
                  ${m.action && m.action.type==='service_vehicle' ? `<button type="button" onclick="performOfficialService(${m.action.idx},'${m.action.wsKey}')" class="mt-2 w-full bg-[#25d366] hover:bg-emerald-400 text-black text-[10.5px] font-extrabold py-1.5 px-3 rounded-xl cursor-pointer">${m.action.label}</button>` : ''}${m.action && m.action.type==='open_app' ? `<button type="button" onclick="openApp('${m.action.app}')" class="mt-2 w-full bg-[#0b4da2] hover:bg-blue-700 text-white text-[10.5px] font-extrabold py-1.5 px-3 rounded-xl cursor-pointer">${m.action.label}</button>` : ''}
                  <div class="flex justify-end mt-0.5 text-[9.5px] text-zinc-400 font-mono-id">${tStr}</div>
                </div>
              </div>`;
            }).join('')}
-           ${dramaRoomHtml}
          </div>
 
          <!-- FLOATING LIQUID GLASS HEADER -->
@@ -18893,7 +18865,7 @@ if (typeof getPlatePrefixForCity === 'function') window.getPlatePrefixForCity = 
              <div class="w-7 h-7 rounded-full text-[9.5px] font-black text-white flex items-center justify-center shrink-0" style="background:${active.color}">${active.short}</div>
              <div class="min-w-0 flex-1">
                <div class="flex items-center gap-1 leading-none"><strong class="text-[12.5px] text-white truncate">${active.name}</strong>${active.verified?waSvg('verified','w-3 h-3 shrink-0'):''}</div>
-               <span class="text-[9.5px] text-zinc-200/80 block truncate leading-tight mt-0.5">${active.isDramaGroup ? 'Grup • Drama WNI 🎭' : isServiceChat ? 'AI Servis Resmi • tap for info' : 'tap for contact info'}</span>
+               <span class="text-[9.5px] text-zinc-200/80 block truncate leading-tight mt-0.5">${isServiceChat ? 'AI Servis Resmi • tap for info' : 'tap for contact info'}</span>
              </div>
              ${isServiceChat ? `<select onchange="setWaAiModel(this.value)" class="bg-black/35 text-emerald-300 text-[9px] font-bold rounded-full px-2 py-0.5 border border-white/15 mr-0.5"><option value="gemini-servis" ${waAiModel==='gemini-servis'?'selected':''}>Gemini</option><option value="teknisi-ahli" ${waAiModel==='teknisi-ahli'?'selected':''}>Teknisi</option></select>` : ''}
            </div>
@@ -21051,7 +21023,13 @@ function ageUp() {
         try {
           const __dr = ensureDramaState();
           if (!__dr.active && (state.age || 17) >= 15 && Math.random() < (months >= 12 ? 0.5 : 0.15)) {
-            dramaAutoStart();
+            const __pool = DRAMA_WNI_EVENTS.filter((e) => e.id !== __dr.lastAutoEventId);
+            const __ev = rand(__pool);
+            if (__ev) {
+              __dr.lastAutoEventId = __ev.id;
+              __dr.active = { id: __ev.id, title: __ev.title, tag: __ev.tag, desc: __ev.desc, startedAge: state.age, startedMonth: state.month || 1 };
+              addLog('Drama WNI', `Drama baru muncul: ${__ev.title}.`);
+            }
           }
         } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); }
 
@@ -21485,12 +21463,6 @@ function ageUp() {
         if (typeof dr.resolved !== 'number') dr.resolved = 0;
         if (typeof dr.totalSpent !== 'number') dr.totalSpent = 0;
         if (typeof dr.totalEarned !== 'number') dr.totalEarned = 0;
-        try {
-          ensureWaState();
-          if (!state.waChats.grup_drama) {
-            state.waChats.grup_drama = [{ from: 'them', sender: 'Admin Grup', text: '<strong>Selamat datang di Grup Drama WNI 🎭</strong><br>Di sini keluarga, tetangga, dan teman bakal share cerita hidup sehari-hari. Respon tiap drama langsung dari chat ini!' }];
-          }
-        } catch (e) {}
         return dr;
       }
       const DRAMA_WNI_EVENTS = [
@@ -21558,31 +21530,6 @@ function ageUp() {
         ] }
       ];
 
-      const DRAMA_WA_SENDERS = ['Bu Ani', 'Om Hendra', 'Mbak Sari', 'Kang Asep', 'Tante Rina', 'Mas Dedi', 'Pak Joko'];
-      function dramaWaPush(sender, text) {
-        try {
-          ensureWaState();
-          const chatId = 'grup_drama';
-          state.waChats[chatId] = state.waChats[chatId] || [];
-          state.waChats[chatId].push({ from: 'them', text, sender: sender || 'Warga Grup' });
-          if (state.waChats[chatId].length > 60) state.waChats[chatId].splice(0, 2);
-          const inRoom = (typeof activeApp !== 'undefined' && activeApp === 'wa' && typeof waViewMode !== 'undefined' && waViewMode === 'room' && waActiveChatId === chatId);
-          if (!inRoom) state.waUnread[chatId] = (state.waUnread[chatId] || 0) + 1;
-        } catch (e) {}
-      }
-      window.dramaWaPush = dramaWaPush;
-      function dramaAutoStart() {
-        const dr = ensureDramaState();
-        if (dr.active) return false;
-        const pool = DRAMA_WNI_EVENTS.filter((e) => e.id !== dr.lastAutoEventId);
-        const ev = rand(pool); if (!ev) return false;
-        dr.lastAutoEventId = ev.id;
-        dr.active = { id: ev.id, title: ev.title, tag: ev.tag, desc: ev.desc, startedAge: state.age, startedMonth: state.month || 1 };
-        const sender = DRAMA_WA_SENDERS[ev.id.length % DRAMA_WA_SENDERS.length];
-        dramaWaPush(sender, '<strong>' + ev.title + '</strong><br>' + ev.desc);
-        addLog('Drama WNI', 'Drama baru muncul di grup WhatsApp: ' + ev.title + '.');
-        return true;
-      }
       window.dramaStart = (id) => {
         const dr = ensureDramaState();
         if (dr.active) return showToast('Masih ada drama yang belum selesai!');
@@ -21592,12 +21539,8 @@ function ageUp() {
         if (!ev) return;
         dr.manualKey = k; dr.lastAutoEventId = ev.id;
         dr.active = { id: ev.id, title: ev.title, tag: ev.tag, desc: ev.desc, startedAge: state.age, startedMonth: state.month || 1 };
-        const sender = DRAMA_WA_SENDERS[ev.id.length % DRAMA_WA_SENDERS.length];
-        dramaWaPush(sender, `<strong>${ev.title}</strong><br>${ev.desc}`);
         addLog('Drama WNI', `Drama baru: ${ev.title}.`);
-        saveState();
-        try { if (typeof activeApp !== 'undefined' && activeApp === 'wa' && typeof renderWa === 'function') renderWa(); else renderDrama(); } catch (e) {}
-        showToast(`Drama baru: ${ev.title}!`);
+        saveState(); renderDrama(); showToast(`Drama baru: ${ev.title}!`);
       };
       window.dramaResolve = (optIdx) => {
         const dr = ensureDramaState();
@@ -21620,17 +21563,8 @@ function ageUp() {
         if (opt.fate) addFateCard(opt.fate[0], opt.fate[1], opt.fate[2], 'amber');
         if (ev.id === 'viral') captureBranch('Viral di TikTok');
         addLog('Drama WNI', `${ev.title}: ${opt.label} — ${msg}`);
-        try {
-          ensureWaState();
-          state.waChats['grup_drama'] = state.waChats['grup_drama'] || [];
-          state.waChats['grup_drama'].push({ from: 'me', text: opt.label });
-          const sender = DRAMA_WA_SENDERS[ev.id.length % DRAMA_WA_SENDERS.length];
-          dramaWaPush(sender, msg);
-        } catch (e) {}
         dr.active = null;
-        saveState();
-        try { if (typeof activeApp !== 'undefined' && activeApp === 'wa' && typeof renderWa === 'function') renderWa(); else renderDrama(); } catch (e) {}
-        showToast(msg);
+        saveState(); renderDrama(); showToast(msg);
       };
 
       function renderDrama() {
