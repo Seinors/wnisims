@@ -156,9 +156,9 @@
       ok('wifi-on', st.balance === b2 - 150000 && dg.wifiActive === true);
       st.month = 2; dg.keys.post = ''; dg.cancelRisk = 10; Math.random = () => 0.01;
       const b3 = st.balance; window.digitalPost('komedi', 'premium', false);
-      ok('post-viral-tawaran', dg.viewsMonth > 200000 && dg.followersTikTok >= 1000 && dg.quotaGB === 15 && st.balance === b3 - 150000 && !!dg.offers && dg.cancelRisk === 8, 'views=' + dg.viewsMonth + ' fol=' + dg.followersTikTok + ' offer=' + (dg.offers && dg.offers.pq));
+      ok('post-viral-tawaran', dg.viewsMonth > 200000 && dg.followersTikTok >= 1000 && dg.quotaGB === 15 && st.balance === b3 - 150000 && !!dg.offers && dg.cancelRisk === 9, 'views=' + dg.viewsMonth + ' fol=' + dg.followersTikTok + ' offer=' + (dg.offers && dg.offers.pq));
       const codes = (st.seandainya && st.seandainya.fateCards || []).map((c) => c.code);
-      ok('fate-digital', codes.includes('digital_first_post') && codes.includes('digital_viral') && codes.includes('digital_10k'), codes.join(','));
+      ok('fate-digital', codes.includes('digital_first_post') && codes.includes('digital_viral') && codes.includes('digital_first_endorse'), codes.join(','));
       const offer = dg.offers; const b4 = st.balance; const f4 = dg.followersTikTok;
       window.digitalAcceptOffer();
       ok('terima-endorse-bagus', dg.offers === null && st.balance === b4 + offer.amount && dg.followersTikTok > f4, 'pq=' + offer.pq + ' delta=' + (st.balance - b4));
