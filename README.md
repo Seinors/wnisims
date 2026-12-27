@@ -47,6 +47,11 @@ bunx tailwindcss@3.4.17 -c tools/tailwind.config.cjs -i tools/tw-input.css -o as
 
 Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang perintah di atas.
 
+## Fitur baru (Des 2026)
+
+- **Karier Politik aktif** — tab Pekerjaan → Politik tidak lagi terkunci: gabung 4 partai bawaan atau dirikan partai kustom (Rp25jt, elektabilitas min. 15%), aksi bulanan blusukan/debat/galang dana/lobi koalisi dengan kuota, Pemilu 6 jenjang (DPRD → Wali Kota → Gubernur → DPR RI → Menteri → Presiden), dan tunjangan jabatan bulanan Rp12jt–Rp150jt yang masuk otomatis tiap ganti bulan.
+- **Kerja Luar Negeri (PMI / Diaspora)** — tab baru "Kerja LN" di aplikasi Diaspora: 10 lowongan (ART/caregiver, operator pabrik, konstruksi, agro, hotel/cruise, caregiver lansia, perawat S1, engineer, IT, dokter S2) dengan gaji lokal mengikuti kurs & pengali negara, pajak, biaya penempatan via myBCA, syarat usia/gelar/skill/dokumen, kontrak berjalan dengan gaji bersih cair tiap bulan ke bank lokal, lembur +20% (1x/bulan), perpanjangan kontrak, resign, dan riwayat kontrak.
+
 ## Perbaikan dibanding versi single-file awal
 
 - **Performa:** HTML 4,17 MB → ~115 KB; JS inti tidak lagi memblokir render (`defer`); BGM & SFX jadi file `.mp3` terpisah; Tailwind, font, dan Leaflet tidak lagi memuat dari CDN; splash intro hanya tampil sekali per sesi.

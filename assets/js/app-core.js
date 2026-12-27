@@ -10084,57 +10084,7 @@ function renderIDX() {
             </div>
             <div class="space-y-1.5">${rowsHtml}</div>`;
         } else if (kerjaSubTab === 'politik') {
- const polSteps = [
-   { rank: '1', title: 'Kader & Relawan Daerah', req: 'Usia 18+ • Aktif di DPC/DPD' },
-   { rank: '2', title: 'Staf Ahli & Tenaga Kebijakan', req: 'Min. S1 • Riset & Legislasi' },
-   { rank: '3', title: 'Anggota DPRD Provinsi / Kota', req: 'Kampanye Daerah • Elektabilitas' },
-   { rank: '4', title: 'Anggota DPR RI (Senayan)', req: 'Koalisi Nasional • Dana Kampanye' },
-   { rank: '5', title: 'Menteri / Pimpinan Lembaga', req: 'Rekam Jejak & Koalisi Pusat' },
-   { rank: '6', title: 'Calon Presiden / Presiden RI', req: 'Ambang Batas Partai & Rakyat' }
- ];
- body = `
-   <div class="rounded-2xl p-4 bg-gradient-to-br from-[#7f1d1d] to-[#450a0a] text-white space-y-2.5 shadow-md border border-amber-400/30">
-     <div class="flex items-center justify-between gap-2">
-       <div class="flex items-center gap-2">
-         <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="w-5 h-5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-         <div class="font-extrabold text-sm leading-tight">Jalur Karir Politik RI</div>
-       </div>
-       <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 font-mono-id text-[9px] font-extrabold uppercase">Coming Soon</span>
-     </div>
-     <p class="text-[11px] text-rose-100 leading-relaxed">Sistem jenjang politik nasional sedang dikembangkan dan <strong>sementara dikunci</strong>. Nantinya kamu bisa meniti karier legislatif hingga eksekutif dan mendirikan partai sendiri.</p>
-     <button type="button" onclick="openApp('politik')" class="btn-ui px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 font-bold text-[10.5px]">Buka Portal Berita Politik &rarr;</button>
-   </div>
-
-   <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2.5 border border-slate-200">
-     <div class="flex items-center justify-between">
-       <span class="font-extrabold text-xs text-slate-900">Jenjang Jabatan Politik (Terkunci)</span>
-       <span class="text-[9px] font-mono-id text-slate-400">6 Tingkat</span>
-     </div>
-     <div class="space-y-1.5">
-       ${polSteps.map((st) => `
-         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 opacity-80">
-           <div class="flex items-center gap-2.5 min-w-0">
-             <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 font-mono-id font-extrabold text-[10px] flex items-center justify-center shrink-0">${st.rank}</span>
-             <div class="min-w-0">
-               <div class="font-bold text-[11px] text-slate-800 truncate">${st.title}</div>
-               <div class="text-[9.5px] text-slate-500 truncate">${st.req}</div>
-             </div>
-           </div>
-           <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-         </div>
-       `).join('')}
-     </div>
-   </div>
-
-   <div class="card-ui rounded-2xl p-3.5 bg-slate-900 text-white space-y-2 border border-slate-700">
-     <div class="flex items-center justify-between">
-       <span class="font-extrabold text-xs text-amber-300">Bikin Partai Politik Sendiri</span>
-       <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-mono-id text-[8.5px] font-bold">LOCKED</span>
-     </div>
-     <p class="text-[10.5px] text-slate-300 leading-relaxed">Fitur pendirian partai (nama, logo, ideologi, struktur pengurus, koalisi, dan kampanye pemilu) akan hadir di pembaruan berikutnya.</p>
-     <button type="button" disabled class="w-full py-2 rounded-xl bg-white/10 text-slate-400 text-[10.5px] font-bold cursor-not-allowed">Segera Hadir (Coming Soon)</button>
-   </div>
- `;
+ body = renderPolitikKerjaBody();
         } else {
  body = `
             <div class="card-ui rounded-2xl p-4 bg-white space-y-3 text-xs">
@@ -10897,7 +10847,7 @@ function renderPolitik() {
         </div>
 
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[10.5px] text-amber-900 flex items-center justify-between gap-2">
-          <span>Jalur <strong>Karir Politik &amp; Parpol</strong> ada di tab <strong>Pekerjaan &rarr; Politik</strong> (Coming Soon).</span>
+          <span>Jalur <strong>Karir Politik &amp; Parpol</strong> sudah aktif — gabung partai, blusukan, dan ikut Pemilu di <strong>Pekerjaan &rarr; Politik</strong>.</span>
           <button type="button" onclick="openApp('kerja');if(typeof setKerjaSubTab==='function')setKerjaSubTab('politik');" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[9.5px] cursor-pointer">Lihat</button>
         </div>
       </div>
@@ -12375,6 +12325,9 @@ function ensureMigrationState() {
   if (!Array.isArray(dp.travelHistory)) dp.travelHistory = [];
   if (!dp.housing) dp.housing = { active: false, type: '', rentLocal: 0, depositLocal: 0, utilityLocal: 0, cur: '' };
   if (!dp.employment) dp.employment = { active: false, role: '', salaryLocal: 0, taxPct: 0, cur: '', sponsor: '' };
+  if (typeof dp.employment.monthsLeft !== 'number') dp.employment.monthsLeft = 0;
+  if (typeof dp.employment.monthsTotal !== 'number') dp.employment.monthsTotal = 0;
+  if (!Array.isArray(dp.employment.history)) dp.employment.history = [];
   if (!dp.finance) dp.finance = { totalSpentIdr: 0, totalEarnedIdr: 0, localBankBalance: 0, cur: '' };
   if (!dp.familyMigration) dp.familyMigration = { partnerMoved: false, childrenMoved: false };
   if (!Array.isArray(dp.notifications)) dp.notifications = [];
@@ -12386,7 +12339,7 @@ function ensureMigrationState() {
   if (state.hasPassport && !dp.documents.paspor.owned) { dp.documents.paspor.owned = true; dp.documents.paspor.expAge = (state.age || 17) + 10; }
   if (dp.active && !dp.permit.countryId && dp.country) {
     const c = getMigCountry(dp.countryCode || dp.country);
-    if (c) { dp.permit.countryId = c.id; dp.countryId = c.id; dp.permit.active = true; dp.permit.type = c.visaName; dp.permit.expiryAge = (state.age || 25) + 4; }
+    if (c) { dp.permit.countryId = c.id; dp.countryId = c.id; dp.permit.active = true; dp.permit.type = c.visaName; dp.permit.expiryAge = (state.age || 25) + 4; if (!dp.permit.workRights) dp.permit.workRights = 'Sesuai izin tinggal'; }
   }
   return dp;
 }
@@ -12569,6 +12522,7 @@ function migApplyPr() {
   const prFeeIdr = Math.round(c.feeLocal * c.fx * 1.15);
   migSpend(`Pengajuan PR ${c.name}`, prFeeIdr, () => {
     dp.pr = { active: true, countryId: c.id, achievedAge: state.age, renewalDueAge: state.age + 5 };
+    if (dp.permit) { dp.permit.active = true; dp.permit.workRights = 'Penuh (PR)'; }
     dp.status = 'Permanent Resident (PR)';
     dp.prAchievedAge = state.age;
     dp.prCountryName = `${c.city}, ${c.name}`;
@@ -12610,7 +12564,7 @@ function migTakeLocalJob() {
   const c = getMigCountry(dp.countryId);
   if (!c) return showToast('Belum tinggal di luar negeri.');
   const monthlyLocal = Math.round(((state.city?.ump || 5000000) * c.salaryMult) / c.fx);
-  dp.employment = { active: true, role: state.job ? state.job.title : 'Spesialis Profesional', salaryLocal: monthlyLocal, taxPct: c.taxRate, cur: c.cur, sponsor: `Corp ${c.city}` };
+  Object.assign(dp.employment, { active: true, jobId: 'local', role: state.job ? state.job.title : 'Spesialis Profesional', salaryLocal: monthlyLocal, taxPct: c.taxRate, cur: c.cur, sponsor: `Corp ${c.city}`, monthsLeft: 0, monthsTotal: 0, contractDone: false });
   const netIdr = Math.round(monthlyLocal * (1 - c.taxRate / 100) * c.fx);
   dp.finance.localBankBalance += Math.round(monthlyLocal * (1 - c.taxRate / 100));
   dp.finance.totalEarnedIdr += netIdr;
@@ -12671,6 +12625,132 @@ function migPermanentReturn() {
   renderDiasporaApp();
 }
 
+// ==================== KERJA LUAR NEGERI (PMI / DIASPORA) ====================
+const OVERSEAS_JOBS = [
+  { id:'art', name:'Asisten Rumah Tangga / Caregiver', sector:'Domestik & Keluarga', minAge:21, edu:'SMA', minSkill:0, skillId:null, mult:0.95, baseIdr:5200000, months:24, feeMult:1.0, reqDocs:['paspor','mcu','skck'], desc:'Kontrak 2 tahun dengan sponsor keluarga.' },
+  { id:'operator', name:'Operator Pabrik / Manufaktur', sector:'Industri', minAge:19, edu:'SMA', minSkill:1, skillId:'eng', mult:1.15, baseIdr:6500000, months:24, feeMult:1.2, reqDocs:['paspor','mcu','skck'], desc:'Operator lini produksi dengan jam lembur.' },
+  { id:'konstruksi', name:'Welder / Pekerja Konstruksi', sector:'Proyek', minAge:20, edu:'SMA', minSkill:1, skillId:'eng', mult:1.25, baseIdr:7200000, months:12, feeMult:0.9, reqDocs:['paspor','mcu'], desc:'Proyek infrastruktur; risiko kecelakaan kerja lebih tinggi.' },
+  { id:'agro', name:'Pekerja Perkebunan / Agro', sector:'Agribisnis', minAge:19, edu:'SMA', minSkill:0, skillId:null, mult:1.0, baseIdr:5500000, months:12, feeMult:0.8, reqDocs:['paspor','mcu'], desc:'Perkebunan kelapa sawit / hortikultura.' },
+  { id:'hospitality', name:'Hotel & Cruise Staff', sector:'Pariwisata', minAge:20, edu:'SMA', minSkill:1, skillId:'public', mult:1.2, baseIdr:7000000, months:12, feeMult:1.3, reqDocs:['paspor','mcu','bahasa'], desc:'Resepsionis, F&B, atau kru kapal pesiar.' },
+  { id:'caregiver', name:'Caregiver / Perawat Lansia', sector:'Kesehatan', minAge:21, edu:'SMA', minSkill:2, skillId:'public', mult:1.35, baseIdr:8200000, months:24, feeMult:1.6, reqDocs:['paspor','mcu','skck','bahasa'], desc:'Perawatan lansia; butuh sertifikat kompetensi & bahasa.' },
+  { id:'nurse', name:'Perawat Profesional (S1)', sector:'Kesehatan', minAge:21, edu:'S1', minSkill:2, skillId:null, mult:1.9, baseIdr:13000000, months:24, feeMult:1.8, reqDocs:['paspor','mcu','skck','bahasa'], desc:'Wajib ijazah S1 Keperawatan / STR.' },
+  { id:'engineer', name:'Engineer / Teknisi Industri', sector:'Teknik', minAge:21, edu:'S1', minSkill:2, skillId:'eng', mult:2.2, baseIdr:16000000, months:24, feeMult:1.9, reqDocs:['paspor','mcu','skck','bahasa'], desc:'Proyek teknik & manufaktur.' },
+  { id:'it', name:'Software Engineer / IT Specialist', sector:'Teknologi', minAge:21, edu:'S1', minSkill:3, skillId:'coding', mult:2.6, baseIdr:18000000, months:24, feeMult:2.0, reqDocs:['paspor','mcu','skck','bahasa'], desc:'Coding & IT dengan kontrak global.' },
+  { id:'dokter', name:'Tenaga Medis Spesialis (S2)', sector:'Kesehatan', minAge:25, edu:'S2', minSkill:3, skillId:null, mult:2.8, baseIdr:22000000, months:24, feeMult:2.2, reqDocs:['paspor','mcu','skck','bahasa'], desc:'Dokter spesialis / tenaga kesehatan lanjutan.' }
+];
+
+function migOverseasJobMeta(job, c) {
+  const local = Math.max(300, Math.round((job.baseIdr * (c ? c.salaryMult : 1)) / (c ? c.fx : 1)));
+  const tax = c ? c.taxRate : 15;
+  const net = Math.max(250, Math.round(local * (1 - tax / 100)));
+  const fee = Math.round(job.feeMult * 6000000);
+  return { local, net, fee, tax, cur: c ? c.cur : 'IDR' };
+}
+
+function migWorkCheck(job, c, dp) {
+  const issues = [];
+  if (!dp.active || !c) { issues.push('Belum aktif tinggal di luar negeri (atur visa dulu)'); return { ok: false, issues }; }
+  if ((state.age || 17) < job.minAge) issues.push(`Usia minimal ${job.minAge} thn`);
+  const wr = dp.permit && dp.permit.workRights;
+  const wrStr = String(wr || '');
+  const spouseOk = /tergantung negara/i.test(wrStr) && job.edu === 'SMA' && job.minSkill <= 1;
+  if (wr === false || /tidak/i.test(wrStr)) issues.push('Izin tinggal ini tidak punya hak kerja');
+  else if (/terbatas/i.test(wrStr)) issues.push('Izin tinggal pelajar hanya boleh kerja paruh waktu');
+  else if (!(spouseOk || wr === true || /^(true|ya)$/i.test(wrStr) || /sesuai|penuh|terbuka/i.test(wrStr))) issues.push('Izin tinggal belum punya hak kerja penuh (urus visa kerja dulu)');
+  if (job.edu === 'S1' && !(state.degrees && state.degrees.s1)) issues.push('Wajib gelar S1');
+  if (job.edu === 'S2' && !(state.degrees && state.degrees.s2)) issues.push('Wajib gelar S2');
+  if (job.minSkill > 0) {
+    const lvl = job.skillId ? ((state.skills && state.skills[job.skillId] && state.skills[job.skillId].level) || 1) : (typeof getMaxSkillLevel === 'function' ? getMaxSkillLevel() : 1);
+    if (lvl < job.minSkill) issues.push(`Skill ${job.skillId ? job.skillId.toUpperCase() : 'apa saja'} minimal Lv.${job.minSkill}`);
+  }
+  (job.reqDocs || []).forEach((k) => {
+    if (k === 'ijazah') return;
+    if (!(dp.documents[k] && dp.documents[k].owned)) {
+      const nm = { paspor: 'Paspor RI', mcu: 'Medical Check-Up (MCU)', skck: 'SKCK', bahasa: 'Sertifikat Bahasa' }[k] || k;
+      issues.push(`Dokumen belum ada: ${nm}`);
+    }
+  });
+  return { ok: issues.length === 0, issues };
+}
+
+function migApplyOverseasJob(jobId) {
+  const dp = ensureMigrationState();
+  const job = OVERSEAS_JOBS.find((j) => j.id === jobId);
+  if (!job) return;
+  const c = getMigCountry(dp.countryId || dp.countryCode || dp.country);
+  if (!c) return showToast('Pilih negara & aktifkan visa terlebih dahulu.');
+  if (dp.employment && dp.employment.active && (dp.employment.monthsLeft || 0) > 0) return showToast(`Masih terikat kontrak ${dp.employment.role} (${dp.employment.monthsLeft} bln lagi).`);
+  const chk = migWorkCheck(job, c, dp);
+  if (!chk.ok) return showToast(chk.issues[0]);
+  const meta = migOverseasJobMeta(job, c);
+  migSpend(`Biaya Penempatan ${job.name} (${c.name})`, meta.fee, () => {
+    if (!Array.isArray(dp.employment.history)) dp.employment.history = [];
+    dp.employment.history.unshift({ role: job.name, country: c.name, city: c.city, local: meta.local, cur: meta.cur, months: job.months, age: state.age });
+    if (dp.employment.history.length > 12) dp.employment.history.pop();
+    Object.assign(dp.employment, {
+      active: true, jobId: job.id, role: job.name, sector: job.sector, salaryLocal: meta.local, netLocal: meta.net,
+      taxPct: meta.tax, cur: meta.cur, sponsor: `${c.city} ${job.sector} Corp`, countryId: c.id, countryName: c.name, city: c.city,
+      monthsTotal: job.months, monthsLeft: job.months, startAge: state.age, overtimeKey: '', contractDone: false
+    });
+    addLog('Kerja LN', `Kontrak ${job.name} di ${c.city}, ${c.name} aktif: ${meta.local.toLocaleString('id-ID')} ${c.cur}/bln (${job.months} bln).`);
+    migNotify('Kontrak Kerja LN Aktif', `${job.name} di ${c.city} — gaji ${meta.local.toLocaleString('id-ID')} ${c.cur}/bln. Gaji cair otomatis tiap bulan ke bank lokal.`, 'work');
+    if (typeof pushWaSystemMsg === 'function') {
+      pushWaSystemMsg('imigrasi_kjri', `<strong>Kontrak Kerja Luar Negeri Aktif</strong><br>Posisi: <strong>${job.name}</strong><br>Lokasi: <strong>${c.city}, ${c.name}</strong><br>Gaji bersih: <strong>${meta.local.toLocaleString('id-ID')} ${c.cur}/bln</strong> (setelah pajak ${meta.tax}%).`);
+    }
+    saveState(); showToast(`Kontrak ${job.name} dimulai!`); renderDiasporaApp();
+  });
+}
+
+function migWorkOvertime() {
+  const dp = ensureMigrationState();
+  const emp = dp.employment || {};
+  if (!emp.active || (emp.monthsLeft || 0) <= 0) return showToast('Tidak ada kontrak kerja aktif.');
+  const mk = (state.age || 0) + '_' + (state.month || 1);
+  if (emp.overtimeKey === mk) return showToast('Lembur bulan ini sudah diambil.');
+  const bonus = Math.max(100, Math.round((emp.netLocal || 0) * 0.2));
+  emp.overtimeKey = mk;
+  dp.finance.localBankBalance = (dp.finance.localBankBalance || 0) + bonus;
+  const fx = (getMigCountry(emp.countryId) || {}).fx || 1;
+  dp.finance.totalEarnedIdr = (dp.finance.totalEarnedIdr || 0) + Math.round(bonus * fx);
+  if (state.healthSys && typeof state.healthSys.burnout === 'number') state.healthSys.burnout = Math.min(100, state.healthSys.burnout + 6);
+  addLog('Kerja LN', `Lembur ${emp.role}: +${bonus.toLocaleString('id-ID')} ${emp.cur}.`);
+  saveState(); showToast(`Lembur cair +${bonus.toLocaleString('id-ID')} ${emp.cur}!`); renderDiasporaApp();
+}
+
+function migRenewContract() {
+  const dp = ensureMigrationState();
+  const emp = dp.employment || {};
+  if (!emp.active || (emp.jobId && !OVERSEAS_JOBS.some((j) => j.id === emp.jobId))) return showToast('Tidak ada kontrak yang bisa diperpanjang.');
+  if ((emp.monthsLeft || 0) > 0) return showToast('Kontrak masih berjalan.');
+  const c = getMigCountry(emp.countryId || dp.countryId);
+  const job = OVERSEAS_JOBS.find((j) => j.id === emp.jobId);
+  if (!c || !job) return showToast('Data kontrak tidak ditemukan.');
+  const chk = migWorkCheck(job, c, dp);
+  if (!chk.ok) return showToast(chk.issues[0]);
+  const meta = migOverseasJobMeta(job, c);
+  migSpend(`Perpanjangan Kontrak ${job.name} (${meta.cur})`, Math.round(meta.fee * 0.25), () => {
+    emp.monthsLeft = job.months; emp.monthsTotal = job.months; emp.contractDone = false;
+    emp.salaryLocal = meta.local; emp.netLocal = meta.net; emp.taxPct = meta.tax;
+    dp.finance.cur = c.cur;
+    migNotify('Kontrak Diperpanjang', `${job.name} di ${c.city} diperpanjang ${job.months} bulan.`, 'work');
+    saveState(); showToast('Kontrak diperpanjang!'); renderDiasporaApp();
+  });
+}
+
+function migResignJob() {
+  const dp = ensureMigrationState();
+  const emp = dp.employment || {};
+  if (!emp.active) return showToast('Belum ada kontrak kerja.');
+  emp.monthsLeft = 0; emp.active = false; emp.contractDone = true;
+  addLog('Kerja LN', `Mengakhiri kontrak ${emp.role || 'lokal'}.`);
+  saveState(); showToast('Kontrak diakhiri.'); renderDiasporaApp();
+}
+window.migApplyOverseasJob = migApplyOverseasJob;
+window.migWorkOvertime = migWorkOvertime;
+window.migRenewContract = migRenewContract;
+window.migResignJob = migResignJob;
+
+
 function renderDiasporaApp() {
   const el = document.getElementById('view-diaspora');
   if (!el || !state) return;
@@ -12682,6 +12762,7 @@ function renderDiasporaApp() {
     ['visa', 'Visa'],
     ['docs', 'RI & Dok'],
     ['pr', 'PR/WN'],
+    ['work', 'Kerja LN'],
     ['life', 'Hidup LN'],
     ['travel', 'Terbang']
   ];
@@ -12858,6 +12939,85 @@ function renderDiasporaApp() {
           <button type="button" onclick="migApplyNaturalization()" class="w-full py-2 rounded-xl bg-rose-700 text-white font-extrabold text-[11px] cursor-pointer">Ajukan Naturalisasi &amp; Sumpah</button>
         ` : `<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[10px]">Naturalisasi selesai pada usia ${dp.citizenship.naturalizationAge} thn.</div>`}
       </div>`;
+  } else if (__migRt.tab === 'work') {
+    const c = activeCountry;
+    const emp = dp.employment || {};
+    if (!dp.active || !c) {
+      body = `<div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-500 border border-slate-200 space-y-2">
+        <div class="font-extrabold text-sm text-slate-800">Kerja Luar Negeri (PMI / Diaspora)</div>
+        <div>Aktifkan visa &amp; izin tinggal di negara tujuan terlebih dahulu di tab <strong>Visa</strong>.</div>
+        <button type="button" onclick="migSetTab('visa')" class="px-3 py-2 rounded-xl bg-[#0f2942] text-white font-extrabold text-[10.5px] cursor-pointer">Buka Tab Visa</button>
+      </div>`;
+    } else {
+      const active = emp.active && (emp.monthsLeft || 0) > 0;
+      let statusCard = '';
+      if (active) {
+        statusCard = `
+        <div class="bg-gradient-to-br from-[#064e3b] to-[#0f2942] text-white rounded-2xl p-3.5 space-y-2 border border-emerald-400/30">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[8.5px] font-mono-id uppercase text-emerald-300">Kontrak Kerja Aktif • ${emp.sector || 'PMI'}</div>
+              <div class="font-extrabold text-sm truncate">${emp.role}</div>
+              <div class="text-[9.5px] text-emerald-100 truncate">${emp.sponsor || '-'} • ${emp.city || c.city}, ${emp.countryName || c.name}</div>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-mono-id text-[8.5px] font-extrabold">${emp.monthsLeft}/${emp.monthsTotal || '?'} BLN</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[9.5px] font-mono-id">
+            <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-200">Gaji kotor/bln</div><strong>${(emp.salaryLocal || 0).toLocaleString('id-ID')} ${emp.cur}</strong></div>
+            <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-200">Gaji bersih/bln</div><strong class="text-amber-300">${(emp.netLocal || 0).toLocaleString('id-ID')} ${emp.cur}</strong></div>
+            <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-200">Pajak</div><strong>${emp.taxPct || 0}%</strong></div>
+            <div class="bg-white/10 rounded-xl p-2"><div class="text-emerald-200">Bank lokal</div><strong>${(dp.finance.localBankBalance || 0).toLocaleString('id-ID')} ${c.cur}</strong></div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="migWorkOvertime()" class="py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-[10px] cursor-pointer">Ambil Lembur (+20%)</button>
+            <button type="button" onclick="migSetTab('life')" class="py-2 rounded-xl bg-white/15 text-white font-extrabold text-[10px] cursor-pointer">Kirim Remitansi &rarr;</button>
+          </div>
+          <button type="button" onclick="migResignJob()" class="w-full py-1.5 rounded-lg bg-white/10 text-rose-200 font-bold text-[9.5px] cursor-pointer">Akhiri Kontrak</button>
+          <div class="text-[9px] text-emerald-100/80">Gaji bersih cair otomatis tiap ganti bulan ke bank lokal (${c.cur}). Tukar ke rupiah lewat tab Hidup LN → Kirim Remitansi.</div>
+        </div>`;
+      } else if (emp.active && emp.contractDone) {
+        statusCard = `
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2 text-amber-950">
+          <div class="font-extrabold text-xs">Kontrak ${emp.role} selesai</div>
+          <div class="text-[10px]">Kontrak di ${emp.city || c.city} sudah habis. Perpanjang kontrak atau pilih lowongan baru di bawah.</div>
+          <button type="button" onclick="migRenewContract()" class="w-full py-2 rounded-xl bg-[#0f2942] text-white font-extrabold text-[10px] cursor-pointer">Perpanjang Kontrak (25% biaya penempatan)</button>
+        </div>`;
+      } else {
+        statusCard = `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 text-[10px] text-slate-600 leading-relaxed">
+          Pilih lowongan di bawah untuk mulai kontrak kerja di <strong>${c.city}, ${c.name}</strong>. Gaji dibayar dalam <strong>${c.cur}</strong> ke bank lokal; kirim ke Indonesia lewat fitur remitansi.
+        </div>`;
+      }
+      const cards = OVERSEAS_JOBS.map((job) => {
+        const meta = migOverseasJobMeta(job, c);
+        const chk = migWorkCheck(job, c, dp);
+        const locked = !chk.ok;
+        const docBadges = (job.reqDocs || []).map((k) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono-id text-[8px]">${k.toUpperCase()}</span>`).join('');
+        return `<div class="bg-white rounded-2xl p-3 border ${locked ? 'border-slate-200' : 'border-emerald-300'} space-y-1.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-[12px] text-slate-900 truncate">${job.name}</div>
+              <div class="text-[9.5px] text-slate-500">${job.sector} • ${job.edu} • Skill min. Lv.${job.minSkill}${job.skillId ? ' (' + job.skillId + ')' : ''} • ${job.months} bln</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono-id font-extrabold text-[11px] text-emerald-700">${meta.local.toLocaleString('id-ID')} ${c.cur}</div>
+              <div class="text-[8.5px] text-slate-500 font-mono-id">≈ ${formatRp(Math.round(meta.local * c.fx))}/bln kotor</div>
+            </div>
+          </div>
+          <div class="text-[9.5px] text-slate-600">${job.desc} • Pajak ${meta.tax}% → bersih ${meta.net.toLocaleString('id-ID')} ${c.cur}/bln • Biaya penempatan ${formatRp(meta.fee)}.</div>
+          <div class="flex flex-wrap gap-1 items-center">${docBadges}<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono-id text-[8px]">USIA ${job.minAge}+</span></div>
+          ${locked ? `<div class="text-[9.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 leading-snug">Syarat belum lengkap: ${chk.issues.join('; ')}</div>` : ''}
+          <button type="button" onclick="migApplyOverseasJob('${job.id}')" class="${locked || active ? 'bg-slate-200 text-slate-500' : 'bg-[#0f2942] text-amber-300'} w-full py-2 rounded-xl font-extrabold text-[10px] cursor-pointer">${active ? 'Kontrak sedang berjalan' : locked ? 'Belum Memenuhi Syarat' : `Lamar & Tanda Tangan Kontrak (${formatRp(meta.fee)})`}</button>
+        </div>`;
+      }).join('');
+      const hist = Array.isArray(emp.history) && emp.history.length ? `
+        <div class="space-y-1.5">
+          <div class="text-xs font-black text-slate-800">Riwayat Kontrak Kerja LN</div>
+          ${emp.history.map((h) => `<div class="bg-white rounded-xl p-2.5 border border-slate-200 text-[10px] flex justify-between gap-2"><span class="font-bold text-slate-800">${h.role} • ${h.city}, ${h.country}</span><span class="font-mono-id text-slate-500 shrink-0">${h.local.toLocaleString('id-ID')} ${h.cur}/bln • ${h.months} bln</span></div>`).join('')}
+        </div>` : '';
+      body = `${statusCard}<div class="space-y-2"><div class="text-xs font-black text-slate-800">Lowongan Kerja Luar Negeri — ${c.city}, ${c.name} (${c.cur})</div>${cards}</div>${hist}`;
+    }
+
   } else if (__migRt.tab === 'life') {
     const c = activeCountry;
     body = !dp.active || !c
@@ -12869,7 +13029,7 @@ function renderDiasporaApp() {
           <div class="bg-slate-50 p-2 rounded-xl border border-slate-200"><div class="text-slate-500">Bank Lokal</div><strong>${(dp.finance.localBankBalance||0).toLocaleString('id-ID')} ${c.cur}</strong></div>
           <div class="bg-slate-50 p-2 rounded-xl border border-slate-200"><div class="text-slate-500">Kurs 1 ${c.cur}</div><strong>Rp${c.fx.toLocaleString('id-ID')}</strong></div>
         </div>
-        <button type="button" onclick="migTakeLocalJob()" class="w-full py-2 rounded-xl bg-[#0f2942] text-white font-extrabold text-[10.5px] cursor-pointer">${dp.employment.active ? 'Terima Gaji Bulanan LN' : 'Ambil Kontrak Kerja Lokal'}</button>
+        <button type="button" onclick="migSetTab('work')" class="w-full py-2 rounded-xl bg-[#0f2942] text-white font-extrabold text-[10.5px] cursor-pointer">${dp.employment.active && (dp.employment.monthsLeft || 0) > 0 ? `Kontrak Aktif: ${dp.employment.role} (${dp.employment.monthsLeft} bln) → Kelola` : 'Cari Kerja Luar Negeri (PMI / Profesional) →'}</button>
         <button type="button" onclick="migRentHousing()" class="w-full py-2 rounded-xl bg-sky-700 text-white font-extrabold text-[10.5px] cursor-pointer">${dp.housing.active ? `Perpanjang Sewa (${dp.housing.rentLocal} ${c.cur})` : 'Sewa Apartemen + Deposit'}</button>
         <button type="button" onclick="migRemitToId()" class="w-full py-2 rounded-xl bg-emerald-700 text-white font-extrabold text-[10.5px] cursor-pointer">Kirim Remitansi ke myBCA (Pot. 1,5%)</button>
       </div>`;
@@ -17424,62 +17584,229 @@ window.__stopLegacyBgm = stopBgm;
       ];
 
  function ensurePolState() {
- if (!state) return;
+ if (!state) return null;
  if (!state.polSim) {
  state.polSim = { party: null, rankIdx: -1, elect: 10, integrity: 75, coalition: 20, fund: 0 };
         }
+ const ps = state.polSim;
+ if (typeof ps.rankIdx !== 'number') ps.rankIdx = -1;
+ if (typeof ps.elect !== 'number') ps.elect = 10;
+ if (typeof ps.integrity !== 'number') ps.integrity = 75;
+ if (typeof ps.coalition !== 'number') ps.coalition = 20;
+ if (typeof ps.fund !== 'number') ps.fund = 0;
+ if (!ps.actions || typeof ps.actions !== 'object') ps.actions = { blusukan: 0, debat: 0, fund: 0, koalisi: 0 };
+ if (typeof ps.actionsKey !== 'string') ps.actionsKey = '';
+ if (!('customParty' in ps)) ps.customParty = null;
+ return ps;
       }
  function joinPolParty(partyId) {
  ensurePolState();
  const p = POL_PARTIES.find((x) => x.id === partyId); if (!p) return;
- state.polSim.party = p;
+ if (state.polSim.party && state.polSim.party.id === p.id) return showToast(`Sudah tergabung di ${p.name}.`);
+ state.polSim.party = { id: p.id, name: p.name, color: p.color, ideology: p.ideology };
  state.polSim.elect = Math.max(state.polSim.elect, 18);
- state.polSim.coalition = Math.min(100, state.polSim.coalition + 15);
+ state.polSim.coalition = Math.min(100, (state.polSim.coalition || 0) + 10);
+ state.politics = { level: POL_LADDER[state.polSim.rankIdx] ? POL_LADDER[state.polSim.rankIdx].title : 'Kader Partai', elect: state.polSim.elect, party: p.name };
  addLog('Politik', `Resmi bergabung dengan ${p.name} (${p.ideology}).`);
- saveState(); renderPolitik(); showToast(`️ Gabung ${p.name}!`);
+ saveState(); renderPolitik();
+ if (typeof renderKerja === 'function') renderKerja();
+ showToast(`Gabung ${p.name}!`);
       }
  function polAction(act) {
  ensurePolState();
  const ps = state.polSim;
+ if (!ps.party) return showToast('Gabung atau dirikan partai politik terlebih dahulu!');
+ const mk = (state.age || 0) + '_' + (state.month || 1);
+ if (ps.actionsKey !== mk) { ps.actionsKey = mk; ps.actions = { blusukan: 0, debat: 0, fund: 0, koalisi: 0 }; }
+ const act_ = ps.actions;
+ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
  if (act === 'blusukan') {
+ if ((act_.blusukan || 0) >= 3) return showToast('Kuota blusukan bulan ini habis (maks 3x/bln).');
  if (state.balance < 5000000) return showToast('Butuh Rp5jt untuk blusukan!');
- state.balance -= 5000000; ps.elect = clamp(ps.elect + randInt(5, 11)); ps.integrity = clamp(ps.integrity + 3);
+ state.balance -= 5000000; act_.blusukan = (act_.blusukan || 0) + 1;
+ ps.elect = clamp(ps.elect + rnd(5, 11)); ps.integrity = clamp(ps.integrity + 3);
  addLog('Politik', 'Blusukan menyapa warga — elektabilitas naik!');
         } else if (act === 'debat') {
- ps.elect = clamp(ps.elect + (state.stats.smart >= 65 ? randInt(7, 13) : randInt(2, 6)));
+ if ((act_.debat || 0) >= 1) return showToast('Debat publik hanya 1x per bulan.');
+ act_.debat = (act_.debat || 0) + 1;
+ ps.elect = clamp(ps.elect + (state.stats.smart >= 65 ? rnd(7, 13) : rnd(2, 6)));
  addLog('Politik', 'Tampil di debat publik nasional.');
         } else if (act === 'fund') {
+ if ((act_.fund || 0) >= 1) return showToast('Galang dana kampanye hanya 1x per bulan.');
  if (state.balance < 20000000) return showToast('Butuh Rp20jt!');
- state.balance -= 20000000; ps.fund += 35000000;
+ state.balance -= 20000000; ps.fund += 35000000; act_.fund = 1;
  addLog('Politik', 'Menghimpun dana kampanye + sponsor partai.');
         } else if (act === 'koalisi') {
+ if ((act_.koalisi || 0) >= 2) return showToast('Lobi koalisi maksimal 2x per bulan.');
  if (ps.fund < 15000000) return showToast('Butuh dana kampanye Rp15jt!');
- ps.fund -= 15000000; ps.coalition = clamp(ps.coalition + 18);
+ ps.fund -= 15000000; act_.koalisi = (act_.koalisi || 0) + 1;
+ ps.coalition = clamp(ps.coalition + 18);
  addLog('Politik', 'Membangun koalisi lintas fraksi di parlemen.');
         } else if (act === 'pemilu') {
  const next = POL_LADDER[ps.rankIdx + 1];
- if (!next) return showToast(' Sudah di puncak (Presiden RI)!');
+ if (!next) return showToast('Sudah di puncak (Presiden RI)!');
  if (ps.elect < next.minElect) return showToast(`Elektabilitas kurang! Butuh min ${next.minElect}% untuk maju ${next.title}.`);
  if (ps.fund < next.fee && state.balance < next.fee) return showToast(`Dana kampanye/saldo butuh ${formatRp(next.fee)}!`);
  if (ps.fund >= next.fee) ps.fund -= next.fee; else state.balance -= next.fee;
- const winChance = 0.55 + (ps.coalition / 250) + (ps.integrity / 400);
+ const winChance = Math.min(0.92, 0.55 + (ps.coalition / 250) + (ps.integrity / 400));
  if (Math.random() <= winChance) {
  ps.rankIdx += 1;
- state.politics = { level: next.title, elect: ps.elect };
+ state.politics = { level: next.title, elect: ps.elect, party: ps.party ? ps.party.name : '' };
  addFateCard('pol_' + next.id, `Dilantik Jadi ${next.title}!`, `Menang Pemilu bersama ${ps.party?.name || 'Koalisi'}.`, 'emerald');
  captureBranch(`Dilantik ${next.title}`);
- addLog('Pemilu', ` MENANG! Resmi dilantik sebagai ${next.title}!`);
- showToast(` Selamat! Kamu kini ${next.title}!`);
+ addLog('Pemilu', `MENANG! Resmi dilantik sebagai ${next.title}!`);
+ showToast(`Selamat! Kamu kini ${next.title}!`);
           } else {
  ps.elect = clamp(ps.elect - 8);
  addLog('Pemilu', `Kalah tipis dalam pemilihan ${next.title}. Siapkan koalisi & blusukan lagi!`);
- showToast(' Belum menang Pemilu kali ini.');
+ showToast('Belum menang Pemilu kali ini.');
           }
         }
  saveState(); renderPolitik();
+ if (typeof renderKerja === 'function') renderKerja();
       }
  window.joinPolParty = joinPolParty;
  window.polAction = polAction;
+
+      // ==================== KARIER POLITIK: PARTAI KUSTOM, JABATAN & GAJI ====================
+ const POL_SALARY = [12000000, 25000000, 45000000, 55000000, 85000000, 150000000];
+ const POL_IDEOLOGIES = ['Nasionalis & Infrastruktur', 'Ekonomi Kerakyatan & UMKM', 'Teknologi & Energi Bersih', 'Kedaulatan & Hilirisasi', 'Reformasi Birokrasi & Anti-Korupsi', 'Lingkungan & Agraria'];
+ function polCreateCustomParty() {
+ ensurePolState();
+ const ps = state.polSim;
+ const nameEl = document.getElementById('polCustomName');
+ const ideoEl = document.getElementById('polCustomIdeo');
+ const rawName = nameEl ? nameEl.value : '';
+ const name = (typeof wniSanitizeName === 'function' ? wniSanitizeName(rawName) : String(rawName || '').replace(/[<>"']/g, '')).slice(0, 32).trim();
+ if (name.length < 3) return showToast('Nama partai minimal 3 karakter!');
+ if (state.balance < 25000000) return showToast('Butuh Rp25jt untuk mendirikan partai.');
+ if (ps.elect < 15) return showToast('Butuh elektabilitas minimal 15% untuk mendirikan partai.');
+ state.balance -= 25000000;
+ const p = { id: 'custom_' + Date.now(), name, ideology: (ideoEl && ideoEl.value) || POL_IDEOLOGIES[4], color: 'bg-indigo-700', custom: true };
+ ps.customParty = p;
+ ps.party = p;
+ ps.coalition = Math.min(100, (ps.coalition || 0) + 8);
+ ps.elect = Math.max(ps.elect, 18);
+ state.politics = { level: POL_LADDER[ps.rankIdx] ? POL_LADDER[ps.rankIdx].title : 'Ketua Umum Partai', elect: ps.elect, party: p.name };
+ addLog('Politik', `Mendirikan partai baru: ${p.name} (${p.ideology}).`);
+ addFateCard('pol_custom_party', `Mendirikan ${p.name}`, 'Partai politik baru resmi terdaftar di KPU (simulasi).', 'emerald');
+ saveState(); renderPolitik(); if (typeof renderKerja === 'function') renderKerja();
+ showToast(`Partai ${p.name} resmi berdiri!`);
+      }
+ function polLeaveParty() {
+ ensurePolState();
+ const ps = state.polSim;
+ if (!ps.party) return showToast('Belum tergabung di partai.');
+ const nm = ps.party.name;
+ ps.party = null;
+ ps.coalition = Math.max(0, (ps.coalition || 0) - 15);
+ addLog('Politik', `Keluar dari ${nm}.`);
+ saveState(); renderPolitik(); if (typeof renderKerja === 'function') renderKerja();
+ showToast(`Keluar dari ${nm}.`);
+      }
+ function renderPolitikKerjaBody() {
+ ensurePolState();
+ const ps = state.polSim;
+ const ladder = POL_LADDER;
+ const nextIdx = ps.rankIdx + 1;
+ const next = ladder[nextIdx];
+ const curTitle = ps.rankIdx >= 0 ? ladder[ps.rankIdx].title : (ps.party ? 'Kader Partai' : 'Warga Biasa');
+ const salary = ps.rankIdx >= 0 ? POL_SALARY[ps.rankIdx] : 0;
+ const mk = (state.age || 0) + '_' + (state.month || 1);
+ if (ps.actionsKey !== mk) { ps.actionsKey = mk; ps.actions = { blusukan: 0, debat: 0, fund: 0, koalisi: 0 }; }
+ const act_ = ps.actions || {};
+ const statBox = (label, val, color) => `<div class="rounded-xl p-2.5 bg-white border border-slate-200 min-w-0"><div class="text-[9px] font-bold uppercase text-slate-500">${label}</div><div class="text-[13px] font-black ${color || 'text-slate-900'}">${val}</div></div>`;
+ const ladderHtml = ladder.map((st, i) => {
+ const done = i <= ps.rankIdx;
+ const isNext = i === ps.rankIdx + 1;
+ return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${done ? 'bg-emerald-50 border-emerald-300' : isNext ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-80'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg ${done ? 'bg-emerald-600 text-white' : isNext ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-600'} font-mono-id font-extrabold text-[10px] flex items-center justify-center shrink-0">${done ? 'OK' : i + 1}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-[11px] ${done ? 'text-emerald-900' : 'text-slate-800'} truncate">${st.title}</div>
+                <div class="text-[9.5px] text-slate-500 truncate">Min. elektabilitas ${st.minElect}% • Biaya kampanye ${formatRp(st.fee)}</div>
+              </div>
+            </div>
+            <span class="shrink-0 text-[9px] font-mono-id font-extrabold ${done ? 'text-emerald-700' : 'text-slate-500'}">${done ? 'MENJABAT' : isNext ? 'BERIKUTNYA' : 'TERKUNCI'}</span>
+          </div>`;
+ }).join('');
+ let partySection = '';
+ if (!ps.party) {
+ partySection = `
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2.5 border border-slate-200">
+              <div class="font-extrabold text-xs text-slate-900">1. Gabung Partai Politik</div>
+              <div class="space-y-1.5">
+                ${POL_PARTIES.map((p) => `<button type="button" onclick="joinPolParty('${p.id}')" class="w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-slate-400 bg-slate-50 flex items-center justify-between gap-2 cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-3 h-3 rounded-full ${p.color} shrink-0"></span>
+                    <div class="min-w-0"><div class="font-bold text-[11px] text-slate-900 truncate">${p.name}</div><div class="text-[9.5px] text-slate-500 truncate">${p.ideology}</div></div>
+                  </div>
+                  <span class="shrink-0 text-[9.5px] font-bold text-[#0f2942]">Gabung &rarr;</span>
+                </button>`).join('')}
+              </div>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-slate-900 text-white space-y-2 border border-slate-700">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-xs text-amber-300">2. Bikin Partai Politik Sendiri</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-mono-id text-[8.5px] font-bold">Rp25jt</span>
+              </div>
+              <input id="polCustomName" type="text" maxlength="32" placeholder="Nama partai (min. 3 huruf)..." class="w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-[11px] text-white placeholder-slate-400" />
+              <select id="polCustomIdeo" class="w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-[11px] text-white">
+                ${POL_IDEOLOGIES.map((id) => `<option value="${id}" class="text-slate-900">${id}</option>`).join('')}
+              </select>
+              <button type="button" onclick="polCreateCustomParty()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] cursor-pointer">Dirikan Partai (Butuh Elektabilitas 15% &amp; Rp25jt)</button>
+              <div class="text-[9.5px] text-slate-400 leading-relaxed">Partai kustom akan tersimpan di profil dan bisa dipakai untuk seluruh jenjang Pemilu.</div>
+            </div>`;
+        } else {
+ partySection = `
+            <div class="card-ui rounded-2xl p-3.5 bg-gradient-to-br from-[#7f1d1d] to-[#450a0a] text-white space-y-2 shadow-md border border-amber-400/30">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[8.5px] font-mono-id uppercase tracking-wider text-rose-200">Partai Politik Aktif</div>
+                  <div class="font-extrabold text-sm truncate">${ps.party.name}</div>
+                  <div class="text-[9.5px] text-rose-100 truncate">${ps.party.ideology}${ps.party.custom ? ' • Partai Kustom' : ''}</div>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-mono-id text-[8.5px] font-extrabold uppercase">${curTitle}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[9.5px] font-mono-id">
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-rose-200">Tunjangan/bln</div><strong class="text-amber-300 text-[11px]">${salary ? formatRp(salary) : '-'}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-rose-200">Dana Kampanye</div><strong class="text-emerald-300 text-[11px]">${formatRp(ps.fund || 0)}</strong></div>
+              </div>
+              <button type="button" onclick="polLeaveParty()" class="text-[9.5px] text-rose-200 underline cursor-pointer">Keluar dari partai</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${statBox('Elektabilitas', ps.elect + '%', 'text-red-700')}
+              ${statBox('Integritas', ps.integrity + '/100', 'text-emerald-700')}
+              ${statBox('Koalisi', ps.coalition + '%', 'text-sky-700')}
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 border border-slate-200">
+              <div class="flex items-center justify-between">
+                <div class="font-extrabold text-xs text-slate-900">Aksi Politik (Bulan Ini)</div>
+                <span class="text-[9px] font-mono-id text-slate-400">Usia ${state.age} • Bln ${state.month || 1}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="polAction('blusukan')" class="btn-ui px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[10px] font-extrabold text-slate-800 text-left">Blusukan Warga<br><span class="text-[9px] font-mono-id text-slate-500">Rp5jt • Elektabilitas +5-11 • ${3 - (act_.blusukan || 0)}/3 sisa</span></button>
+                <button type="button" onclick="polAction('debat')" class="btn-ui px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[10px] font-extrabold text-slate-800 text-left">Debat Publik<br><span class="text-[9px] font-mono-id text-slate-500">Gratis • Ikut MD/Smart • ${1 - (act_.debat || 0)}/1 sisa</span></button>
+                <button type="button" onclick="polAction('fund')" class="btn-ui px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[10px] font-extrabold text-slate-800 text-left">Galang Dana Kampanye<br><span class="text-[9px] font-mono-id text-slate-500">Rp20jt → Dana +Rp35jt • ${1 - (act_.fund || 0)}/1 sisa</span></button>
+                <button type="button" onclick="polAction('koalisi')" class="btn-ui px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[10px] font-extrabold text-slate-800 text-left">Lobi Koalisi<br><span class="text-[9px] font-mono-id text-slate-500">Dana Rp15jt • Koalisi +18% • ${2 - (act_.koalisi || 0)}/2 sisa</span></button>
+              </div>
+              ${next ? `<button type="button" onclick="polAction('pemilu')" class="w-full py-2.5 rounded-xl ${ps.elect >= next.minElect && (ps.fund >= next.fee || state.balance >= next.fee) ? 'bg-red-700 text-white' : 'bg-slate-200 text-slate-500'} font-extrabold text-[11px] cursor-pointer">Maju Pemilu: ${next.title} (Min. ${next.minElect}% • ${formatRp(next.fee)})</button>` : `<div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-[11px] text-center">Kamu sudah menjabat Presiden RI (puncak karier politik)!</div>`}
+              <div class="text-[9.5px] text-slate-500 leading-relaxed">Peluang menang = 55% + koalisi + integritas. Kalah akan mengurangi elektabilitas 8%. Gaji jabatan cair otomatis tiap bulan.</div>
+            </div>`;
+        }
+ return `
+          ${partySection}
+          <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 border border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-xs text-slate-900">Jenjang Jabatan Politik RI</span>
+              <span class="text-[9px] font-mono-id text-slate-400">${Math.max(0, ps.rankIdx + 1)}/6 menjabat</span>
+            </div>
+            <div class="space-y-1.5">${ladderHtml}</div>
+          </div>
+          <button type="button" onclick="openApp('politik')" class="btn-ui w-full py-2 rounded-xl bg-[#0f2942] text-amber-300 font-extrabold text-[10.5px] cursor-pointer">Buka Portal Berita Politik &rarr;</button>`;
+      }
+ window.polCreateCustomParty = polCreateCustomParty;
+ window.polLeaveParty = polLeaveParty;
 
       // ==================== 30 UNIVERSITAS LUAR NEGERI ASLI + 12 JURUSAN + WAWANCARA LPDP S2 ====================
  const FOREIGN_UNIS_30 = [
@@ -20602,6 +20929,16 @@ function ageUp() {
           if (state.corpTeam.strikeActive && state.stats) state.stats.happy = Math.max(5, state.stats.happy - 4);
         }
 
+        // 6b. Tunjangan / Gaji Jabatan Politik (bulanan)
+        if (state.polSim && typeof state.polSim.rankIdx === 'number' && state.polSim.rankIdx >= 0) {
+          const __polSalary = [12000000, 25000000, 45000000, 55000000, 85000000, 150000000][state.polSim.rankIdx] || 0;
+          if (__polSalary > 0) {
+            const __polInc = __polSalary * months;
+            state.balance += __polInc;
+            addMutasi('Tunjangan Jabatan Politik', __polInc, 'credit');
+          }
+        }
+
         // 7. Random e-TLE jika mengemudi tanpa SIM
         if (state.age >= 17 && (state.vehicles || []).length > 0 && !state.simC && !state.simA && Math.random() < 0.22) {
           state.legal.etleTickets += 1;
@@ -20627,6 +20964,29 @@ function ageUp() {
             }
           }
         }
+
+        // 8b. Gaji Kontrak Kerja Luar Negeri (PMI / Diaspora)
+        try {
+          const __dep = state.diaspora;
+          const __emp = __dep && __dep.employment;
+          if (__dep && __dep.active && __emp && __emp.active && (__emp.monthsLeft || 0) > 0) {
+            const __depC = (typeof getMigCountry === 'function') ? getMigCountry(__emp.countryId || __dep.countryId || __dep.countryCode || __dep.country) : null;
+            const __depMonths = Math.min(months, __emp.monthsLeft);
+            const __depNet = Math.round((__emp.netLocal || 0) * __depMonths);
+            if (__depNet > 0) {
+              if (!__dep.finance) __dep.finance = { totalSpentIdr: 0, totalEarnedIdr: 0, localBankBalance: 0, cur: '' };
+              __dep.finance.localBankBalance = (__dep.finance.localBankBalance || 0) + __depNet;
+              __dep.finance.totalEarnedIdr = (__dep.finance.totalEarnedIdr || 0) + Math.round(__depNet * (__depC ? __depC.fx : 1));
+              addLog('Kerja LN', `Gaji ${__emp.role}: ${__depNet.toLocaleString('id-ID')} ${__emp.cur} masuk bank lokal.`);
+            }
+            __emp.monthsLeft -= __depMonths;
+            if (__emp.monthsLeft <= 0) {
+              __emp.monthsLeft = 0;
+              __emp.contractDone = true;
+              if (typeof migNotify === 'function') migNotify('Kontrak Kerja Selesai', `Kontrak ${__emp.role} di ${__emp.city || __dep.city || __dep.country} selesai. Perpanjang atau cari kerja baru di tab Kerja LN.`, 'work');
+            }
+          }
+        } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); }
 
         // 9. Milestones
         if (state.age === 7) addTimelineMilestone('Masuk SD', `Memulai pendidikan dasar di ${getDomLabel()}.`);
