@@ -2219,6 +2219,109 @@ window.setWniPlusTab = (t) => { wniPlusTab = t; renderWniPlus(); };
 
 let kprShowAll = false;
 window.toggleKprShowAll = (v) => { kprShowAll = v; renderWniPlus(); };
+
+// ==================== KPR CATALOG PER KOTA (dinamis & random) ====================
+let __kprCatalogCache = { key: '', list: [] };
+const KPR_CITY_TOPONYMS = {
+  Jakarta: {
+    'Jakarta Pusat': ['Menteng','Kemayoran','Cempaka Putih','Tanah Abang','Senen','Gambir','Johar Baru','Sawah Besar'],
+    'Jakarta Utara': ['Kelapa Gading','Sunter','Pluit','Koja','Cilincing','Pademangan','Penjaringan','Tanjung Priok'],
+    'Jakarta Barat': ['Cengkareng','Kalideres','Kebon Jeruk','Grogol','Palmerah','Taman Sari','Tambora','Kembangan'],
+    'Jakarta Selatan': ['Kemang','Senopati','Pondok Indah','Tebet','Cilandak','Jagakarsa','Pasar Minggu','Kebayoran'],
+    'Jakarta Timur': ['Cibubur','Duren Sawit','Jatinegara','Cakung','Rawamangun','Matraman','Kramat Jati','Pulo Gadung'],
+    'Kepulauan Seribu': ['Pulau Pramuka','Pulau Tidung','Pulau Untung Jawa','Pulau Harapan','Pulau Pari']
+  },
+  Bandung: {
+    'Bandung Tengah': ['Braga','Asia Afrika','Lengkong','Regol','Cikapundung'],
+    'Bandung Utara': ['Dago','Coblong','Cidadap','Setiabudi','Ledeng'],
+    'Bandung Barat': ['Pasteur','Sukajadi','Cicendo','Andir','Sukajadi'],
+    'Bandung Selatan': ['Buahbatu','Kiaracondong','Batununggal','Bojongsoang','Manggahang'],
+    'Bandung Timur': ['Antapani','Arcamanik','Ujungberung','Cibiru','Gedebage']
+  },
+  Surabaya: {
+    'Surabaya Pusat': ['Darmo','Tegalsari','Genteng','Embong Malang','Bubutan'],
+    'Surabaya Utara': ['Kenjeran','Semampir','Tanjung Perak','Bulak','Krembangan'],
+    'Surabaya Timur': ['Rungkut','Sukolilo','MERR','Gunung Anyar','Gubeng','Mulyorejo'],
+    'Surabaya Selatan': ['Wonokromo','Wiyung','Karang Pilang','Gayungan','Sawahan'],
+    'Surabaya Barat': ['Tandes','Sambikerep','Lakarsantri','Benowo','Sukomanunggal']
+  },
+  Medan: {
+    'Medan Pusat': ['Kesawan','Medan Baru','Polonia','Petisah','Medan Maimun'],
+    'Medan Utara': ['Marelan','Labuhan','Belawan','Medan Deli'],
+    'Medan Timur': ['Medan Denai','Tembung','Amplas','Medan Perjuangan'],
+    'Medan Selatan': ['Johor','Selayang','Tuntungan','Polonia'],
+    'Medan Barat': ['Helvetia','Sunggal','Setiabudi','Medan Barat']
+  },
+  Makassar: {
+    'Makassar Pusat': ['Panakkukang','Mariso','Mamajang','Losari','Karebosi'],
+    'Makassar Utara': ['Tallo','Biringkanaya','Sudiang','Daya'],
+    'Makassar Timur': ['Antang','Tamalanrea','Kassar','Biringkanaya'],
+    'Makassar Selatan': ['Rappocini','Bontoala','Ballaparang','Manggala'],
+    'Makassar Barat': ['Sungguminasa','Daya','Barombong','Tamalate']
+  },
+  Balikpapan: {
+    'Balikpapan Kota': ['Damai','Gunung Bahagia','Klandasan','Sepinggan'],
+    'Balikpapan Selatan': ['Sepinggan','Damai','Gunung Bahagia','Sungai Nangka'],
+    'Balikpapan Utara': ['Batu Ampar','Muara Rapak','Karang Joang','Gunung Samarinda'],
+    'Balikpapan Tengah': ['Gunung Sari','Sumber Rejo','Mekar Sari','Karang Rejo'],
+    'Balikpapan Barat': ['Baru Ulu','Baru Tengah','Kariangau','Margomulyo'],
+    'Balikpapan Timur': ['Manggar','Lamaru','Teritip','Manggar Baru']
+  },
+  Kupang: {
+    'Kupang Pusat': ['Kelapa Lima','Oebobo','Kuanino','Kota Raja','Naikolan'],
+    'Kupang Utara': ['Oesapa','Lasiana','Naioni','Alak'],
+    'Kupang Selatan': ['Maulafa','Kolhua','Penfui','Undana'],
+    'Kupang Timur': ['Oebelo','Baun','Pukdale','Naibonat'],
+    'Kupang Barat': ['Tablolong','Batuplat','Tarus','Manulai']
+  }
+};
+function kprStrHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function kprRng(seed) { let s = seed >>> 0; return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function getKprCatalog() {
+  const cityName = (state && state.city && state.city.name) || 'Jakarta';
+  const cfg = (typeof getCityDomisiliConfig === 'function') ? getCityDomisiliConfig(cityName) : null;
+  const domWil = (state && state.domisili && state.domisili.wilayah) || '';
+  const key = [cityName, domWil, (state && state.generation) || 1, (state && state.startYear) || 2026].join('|');
+  if (__kprCatalogCache.key === key && __kprCatalogCache.list.length) return __kprCatalogCache.list;
+  const cityInfo = (typeof CITIES !== 'undefined' ? CITIES : []).find((c) => c.name === cityName) || { priv: 60 };
+  const pool = KPR_CITY_TOPONYMS[cityName] || null;
+  const cfgRegionKeys = (cfg && cfg.regions) ? Object.keys(cfg.regions) : [];
+  const regionKeys = (pool || cfgRegionKeys.length > 1) ? cfgRegionKeys : [domWil || cityName];
+  const orderedRegions = regionKeys.slice();
+  if (domWil && orderedRegions.includes(domWil)) orderedRegions.sort((a, b) => (a === domWil ? -1 : b === domWil ? 1 : 0));
+  const rnd = kprRng(kprStrHash(key + '|kpr-v1'));
+  const prefixes = ['Rusunami', 'Cluster', 'Perumahan', 'Griya', 'Taman', 'Residence', 'Komp.', 'Apartemen'];
+  const suffixes = ['Asri', 'Permai', 'Indah', 'Harmoni', 'Sejahtera', 'Regency', 'Hunian', 'Estate', 'Court', 'Pratama', 'View', 'Lestari'];
+  const tiers = [
+    { name: 'Ekonomis', mult: 0.45, dp: 0.05, rate: 5.0, tenor: 20 },
+    { name: 'Menengah', mult: 0.95, dp: 0.1, rate: 6.4, tenor: 15 },
+    { name: 'Premium', mult: 1.8, dp: 0.15, rate: 7.0, tenor: 15 },
+    { name: 'Eksklusif', mult: 3.4, dp: 0.25, rate: 7.8, tenor: 20 },
+    { name: 'Super Eksklusif', mult: 5.8, dp: 0.3, rate: 8.1, tenor: 20 }
+  ];
+  const basePrice = Math.max(120000000, Math.round((cityInfo.priv || 60) * 5000000));
+  const list = []; const used = new Set(); let guard = 0;
+  while (list.length < 20 && guard < 400) {
+    guard++;
+    const wil = orderedRegions[list.length % Math.max(1, orderedRegions.length)];
+    const localPool = (pool && pool[wil]) ? pool[wil] : ((cfg && cfg.regions && cfg.regions[wil]) ? cfg.regions[wil] : [wil, cityName]);
+    const topo = localPool[Math.floor(rnd() * localPool.length)];
+    const pref = prefixes[Math.floor(rnd() * prefixes.length)];
+    const suf = suffixes[Math.floor(rnd() * suffixes.length)];
+    let name = rnd() < 0.35 ? (pref + ' ' + topo) : (pref + ' ' + topo + ' ' + suf);
+    if (used.has(name)) continue;
+    used.add(name);
+    const tier = tiers[Math.min(tiers.length - 1, Math.floor(Math.pow(rnd(), 1.35) * tiers.length))];
+    const jitter = 0.88 + rnd() * 0.28;
+    const price = Math.max(95000000, Math.round((basePrice * tier.mult * jitter) / 5000000) * 5000000);
+    const rate = Math.max(4.5, Math.round((tier.rate + (rnd() - 0.5) * 0.5) * 10) / 10);
+    list.push({ id: 'kpr_' + cityName.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + list.length + '_' + Math.floor(rnd() * 9999), wilayah: wil, name, price, dpPct: tier.dp, fixedRate: rate, tenorYears: tier.tenor, tier: tier.name });
+  }
+  __kprCatalogCache = { key, list };
+  return list;
+}
+window.getKprCatalog = getKprCatalog;
+
 const KPR_CATALOG = [{"id": "jp1", "wilayah": "Jakarta Pusat", "name": "Rusunami Kemayoran", "price": 265000000, "dpPct": 0.1, "fixedRate": 5.5, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "jp2", "wilayah": "Jakarta Pusat", "name": "Cempaka Putih Tengah", "price": 1150000000, "dpPct": 0.2, "fixedRate": 7.0, "tenorYears": 15, "tier": "Menengah"}, {"id": "jp3", "wilayah": "Jakarta Pusat", "name": "Rawasari Residence", "price": 920000000, "dpPct": 0.15, "fixedRate": 6.8, "tenorYears": 15, "tier": "Menengah"}, {"id": "jp4", "wilayah": "Jakarta Pusat", "name": "Johar Baru Townhouse", "price": 590000000, "dpPct": 0.15, "fixedRate": 6.5, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "jp5", "wilayah": "Jakarta Pusat", "name": "Bendungan Hilir (Benhil)", "price": 1450000000, "dpPct": 0.2, "fixedRate": 7.2, "tenorYears": 15, "tier": "Premium"}, {"id": "jp6", "wilayah": "Jakarta Pusat", "name": "Kramat Sentiong", "price": 780000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "jp7", "wilayah": "Jakarta Pusat", "name": "Cikini Heritage Cluster", "price": 2350000000, "dpPct": 0.25, "fixedRate": 7.5, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "jp8", "wilayah": "Jakarta Pusat", "name": "Menteng Dalam Garden", "price": 3800000000, "dpPct": 0.25, "fixedRate": 7.9, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "jp9", "wilayah": "Jakarta Pusat", "name": "Sawah Besar Living", "price": 680000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "ju1", "wilayah": "Jakarta Utara", "name": "Rusun Marunda Cilincing", "price": 195000000, "dpPct": 0.05, "fixedRate": 5.0, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "ju2", "wilayah": "Jakarta Utara", "name": "Koja Tugu Utara", "price": 540000000, "dpPct": 0.15, "fixedRate": 6.5, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "ju3", "wilayah": "Jakarta Utara", "name": "Sunter Agung Residence", "price": 1350000000, "dpPct": 0.2, "fixedRate": 7.1, "tenorYears": 15, "tier": "Premium"}, {"id": "ju4", "wilayah": "Jakarta Utara", "name": "Kelapa Gading Boulevard", "price": 2150000000, "dpPct": 0.2, "fixedRate": 7.4, "tenorYears": 20, "tier": "Premium"}, {"id": "ju5", "wilayah": "Jakarta Utara", "name": "Pluit Karang Ayu", "price": 1950000000, "dpPct": 0.2, "fixedRate": 7.3, "tenorYears": 15, "tier": "Premium"}, {"id": "ju6", "wilayah": "Jakarta Utara", "name": "Pantai Indah Kapuk (PIK 1)", "price": 3400000000, "dpPct": 0.25, "fixedRate": 7.8, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "ju7", "wilayah": "Jakarta Utara", "name": "Pademangan Barat", "price": 620000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "ju8", "wilayah": "Jakarta Utara", "name": "Ancol Marina Townhouse", "price": 1750000000, "dpPct": 0.2, "fixedRate": 7.2, "tenorYears": 15, "tier": "Premium"}, {"id": "jb1", "wilayah": "Jakarta Barat", "name": "Cengkareng Timur Residence", "price": 490000000, "dpPct": 0.15, "fixedRate": 6.4, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "jb2", "wilayah": "Jakarta Barat", "name": "Kalideres Permai", "price": 420000000, "dpPct": 0.1, "fixedRate": 6.2, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "jb3", "wilayah": "Jakarta Barat", "name": "Taman Palem Lestari", "price": 1180000000, "dpPct": 0.2, "fixedRate": 7.0, "tenorYears": 15, "tier": "Menengah"}, {"id": "jb4", "wilayah": "Jakarta Barat", "name": "Kebon Jeruk Intercon", "price": 1580000000, "dpPct": 0.2, "fixedRate": 7.2, "tenorYears": 15, "tier": "Premium"}, {"id": "jb5", "wilayah": "Jakarta Barat", "name": "Puri Indah Kembangan", "price": 2650000000, "dpPct": 0.25, "fixedRate": 7.6, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "jb6", "wilayah": "Jakarta Barat", "name": "Green Lake City", "price": 1720000000, "dpPct": 0.2, "fixedRate": 7.3, "tenorYears": 15, "tier": "Premium"}, {"id": "jb7", "wilayah": "Jakarta Barat", "name": "Grogol Petamburan", "price": 890000000, "dpPct": 0.15, "fixedRate": 6.8, "tenorYears": 15, "tier": "Menengah"}, {"id": "jb8", "wilayah": "Jakarta Barat", "name": "Palmerah Kemanggisan", "price": 960000000, "dpPct": 0.15, "fixedRate": 6.9, "tenorYears": 15, "tier": "Menengah"}, {"id": "jb9", "wilayah": "Jakarta Barat", "name": "Meruya Utara Cluster", "price": 1290000000, "dpPct": 0.2, "fixedRate": 7.1, "tenorYears": 15, "tier": "Menengah"}, {"id": "js1", "wilayah": "Jakarta Selatan", "name": "Jagakarsa Asri", "price": 740000000, "dpPct": 0.15, "fixedRate": 6.7, "tenorYears": 15, "tier": "Menengah"}, {"id": "js2", "wilayah": "Jakarta Selatan", "name": "Pasar Minggu Pejaten", "price": 1180000000, "dpPct": 0.2, "fixedRate": 7.0, "tenorYears": 15, "tier": "Menengah"}, {"id": "js3", "wilayah": "Jakarta Selatan", "name": "Tebet Timur Dalam", "price": 1650000000, "dpPct": 0.2, "fixedRate": 7.2, "tenorYears": 15, "tier": "Premium"}, {"id": "js4", "wilayah": "Jakarta Selatan", "name": "Kalibata City Apartment", "price": 420000000, "dpPct": 0.1, "fixedRate": 6.3, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "js5", "wilayah": "Jakarta Selatan", "name": "Cilandak Barat Residence", "price": 2200000000, "dpPct": 0.2, "fixedRate": 7.4, "tenorYears": 20, "tier": "Premium"}, {"id": "js6", "wilayah": "Jakarta Selatan", "name": "Kemang Timur Villa", "price": 2750000000, "dpPct": 0.25, "fixedRate": 7.6, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "js7", "wilayah": "Jakarta Selatan", "name": "Kebayoran Baru Senopati", "price": 4200000000, "dpPct": 0.25, "fixedRate": 8.0, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "js8", "wilayah": "Jakarta Selatan", "name": "Pondok Indah Golf", "price": 4900000000, "dpPct": 0.3, "fixedRate": 8.1, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "js9", "wilayah": "Jakarta Selatan", "name": "Pesanggrahan Bintaro Jaya", "price": 1480000000, "dpPct": 0.2, "fixedRate": 7.1, "tenorYears": 15, "tier": "Premium"}, {"id": "js10", "wilayah": "Jakarta Selatan", "name": "Setiabudi Kuningan", "price": 2450000000, "dpPct": 0.25, "fixedRate": 7.5, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "jt1", "wilayah": "Jakarta Timur", "name": "Rusun Pulogebang", "price": 175000000, "dpPct": 0.05, "fixedRate": 5.0, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "jt2", "wilayah": "Jakarta Timur", "name": "Cakung Jakarta Garden City", "price": 950000000, "dpPct": 0.15, "fixedRate": 6.8, "tenorYears": 15, "tier": "Menengah"}, {"id": "jt3", "wilayah": "Jakarta Timur", "name": "Duren Sawit Klender", "price": 720000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "jt4", "wilayah": "Jakarta Timur", "name": "Rawamangun Pulogadung", "price": 1280000000, "dpPct": 0.2, "fixedRate": 7.0, "tenorYears": 15, "tier": "Premium"}, {"id": "jt5", "wilayah": "Jakarta Timur", "name": "Jatinegara Kampung Melayu", "price": 640000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "jt6", "wilayah": "Jakarta Timur", "name": "Cipayung Setu Residence", "price": 560000000, "dpPct": 0.15, "fixedRate": 6.4, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "jt7", "wilayah": "Jakarta Timur", "name": "Cibubur Ciracas Townhouse", "price": 690000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "jt8", "wilayah": "Jakarta Timur", "name": "Kramat Jati Condet", "price": 610000000, "dpPct": 0.15, "fixedRate": 6.5, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "jt9", "wilayah": "Jakarta Timur", "name": "Matraman Utan Kayu", "price": 990000000, "dpPct": 0.15, "fixedRate": 6.9, "tenorYears": 15, "tier": "Menengah"}, {"id": "ks1", "wilayah": "Kepulauan Seribu", "name": "Pulau Pramuka Residence", "price": 380000000, "dpPct": 0.1, "fixedRate": 6.0, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "ks2", "wilayah": "Kepulauan Seribu", "name": "Pulau Tidung Bahari", "price": 320000000, "dpPct": 0.1, "fixedRate": 5.8, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "ks3", "wilayah": "Kepulauan Seribu", "name": "Pulau Harapan Coastal", "price": 410000000, "dpPct": 0.15, "fixedRate": 6.2, "tenorYears": 15, "tier": "Menengah"}, {"id": "ks4", "wilayah": "Kepulauan Seribu", "name": "Pulau Untung Jawa", "price": 450000000, "dpPct": 0.15, "fixedRate": 6.3, "tenorYears": 15, "tier": "Menengah"}, {"id": "ks5", "wilayah": "Kepulauan Seribu", "name": "Pulau Pari Homestay Villa", "price": 590000000, "dpPct": 0.15, "fixedRate": 6.5, "tenorYears": 15, "tier": "Menengah"}];
 
 const ADAT_LIST = ['Jawa', 'Sunda', 'Minang', 'Batak', 'Betawi', 'Bali', 'Modern Nasional'];
@@ -2436,7 +2539,7 @@ window.applyKpr = (id) => {
   if (!state.hasKtp || state.age < 21) return showToast('Syarat KPR: usia minimal 21 tahun & punya e-KTP!');
   if (!state.job && !state.company) return showToast('Bank menolak: wajib punya penghasilan tetap / usaha aktif!');
   if ((state.slikScore || 700) < 650) return showToast(`BI Checking / SLIK OJK (${state.slikScore || 700}) kurang! Minimal 650 (Kol 1).`);
-  const item = KPR_CATALOG.find((x) => x.id === id);
+  const item = getKprCatalog().find((x) => x.id === id);
   if (!item) return;
   const dp = Math.round(item.price * item.dpPct);
   const fee = Math.round(item.price * 0.05); // BPHTB + Notaris + Provisi
@@ -2831,15 +2934,15 @@ function renderWniPlus() {
       ` : `
         <div class="space-y-2">
           <div class="flex items-center justify-between text-[10px] mb-1">
-          <span class="font-bold text-slate-700">${(() => { const _hasWil = Boolean(state.domisili?.wilayah && KPR_CATALOG.some((x) => x.wilayah === state.domisili.wilayah)); return (kprShowAll || !_hasWil) ? `Menampilkan 50 Lokasi (Domisili: ${state.city?.name || 'Jakarta'})` : `Wilayah: ${state.domisili.wilayah}`; })()}</span>
-          <button type="button" onclick="toggleKprShowAll(!kprShowAll)" class="font-bold text-sky-700 underline cursor-pointer">${kprShowAll ? 'Filter Wilayah Saya' : 'Lihat Semua 50'}</button>
+          <span class="font-bold text-slate-700">${(() => { const __cat = getKprCatalog(); const _hasWil = Boolean(state.domisili?.wilayah && __cat.some((x) => x.wilayah === state.domisili.wilayah)); return (kprShowAll || !_hasWil) ? `Menampilkan ${__cat.length} Lokasi (Kota: ${state.city?.name || 'Jakarta'})` : `Wilayah: ${state.domisili.wilayah} • Kota ${state.city?.name || 'Jakarta'}`; })()}</span>
+          <button type="button" onclick="toggleKprShowAll(!kprShowAll)" class="font-bold text-sky-700 underline cursor-pointer">${kprShowAll ? 'Filter Wilayah Saya' : `Lihat Semua ${getKprCatalog().length}`}</button>
         </div>
-        ${(() => { const _hasWil = Boolean(state.domisili?.wilayah && KPR_CATALOG.some((x) => x.wilayah === state.domisili.wilayah)); return KPR_CATALOG.filter((p) => kprShowAll || !_hasWil || p.wilayah === state.domisili.wilayah); })().map((p) => {
+        ${(() => { const __cat = getKprCatalog(); const _hasWil = Boolean(state.domisili?.wilayah && __cat.some((x) => x.wilayah === state.domisili.wilayah)); return __cat.filter((p) => kprShowAll || !_hasWil || p.wilayah === state.domisili.wilayah); })().map((p) => {
             const dp = Math.round(p.price * p.dpPct);
             const fee = Math.round(p.price * 0.05);
             return `<div class="card-ui rounded-xl p-3 bg-white space-y-1 text-xs">
               <div class="flex justify-between"><span class="font-extrabold">${p.name}</span><span class="font-mono-id text-[9px] bg-slate-100 px-1.5 py-0.5 rounded">${p.tier}</span></div>
-              <div class="text-[9.5px] font-bold text-sky-800">${p.wilayah}</div><div class="text-[10px] text-slate-600">Harga ${formatRp(p.price)} • DP ${Math.round(p.dpPct*100)}% (${formatRp(dp)}) + BPHTB/Notaris ${formatRp(fee)}</div>
+              <div class="text-[9.5px] font-bold text-sky-800">${p.wilayah} • Kota ${state.city?.name || 'Jakarta'}</div><div class="text-[10px] text-slate-600">Harga ${formatRp(p.price)} • DP ${Math.round(p.dpPct*100)}% (${formatRp(dp)}) + BPHTB/Notaris ${formatRp(fee)}</div>
               <div class="text-[10px] text-slate-500">Fixed ${p.fixedRate}% (24 bln), tenor ${p.tenorYears} thn.</div>
               <button type="button" onclick="applyKpr('${p.id}')" class="btn-ui w-full bg-[#0f2942] text-amber-300 font-bold py-1.5 rounded-lg text-[10px]">Ajukan KPR (${formatRp(dp+fee)} di muka)</button>
             </div>`;

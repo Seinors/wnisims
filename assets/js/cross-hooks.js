@@ -110,3 +110,85 @@
 
 
 
+
+/* TEMP selftest kpr */
+(function() {
+  if (!/[?&]selftest=1/.test(location.search)) return;
+  const LOCK = 'wni_kpr_sel_lock'; const SAVE_KEY = 'wni_sim_2027_complete_v2';
+  const now = Date.now();
+  try { if (now - (Number(localStorage.getItem(LOCK)) || 0) < 25000) return; localStorage.setItem(LOCK, String(now)); } catch (e) { return; }
+  const out = []; let rawSave = null, st = null, backup = null;
+  const ok = (name, cond, extra) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+  try { rawSave = localStorage.getItem(SAVE_KEY); } catch (e) {}
+  const pre = document.createElement('pre');
+  pre.textContent = 'SELFTEST KPR berjalan...';
+  pre.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#0f0;font:700 18px monospace;padding:14px;white-space:pre-wrap;overflow:auto;margin:0;';
+  setTimeout(() => { (document.body || document.documentElement).appendChild(pre); }, 50);
+  setTimeout(async () => {
+    try {
+      st = window.state; if (!st) throw new Error('state belum siap');
+      backup = JSON.stringify(st);
+      if (typeof window.getKprCatalog !== 'function') throw new Error('getKprCatalog belum ada');
+      st.age = 25; st.month = 1; st.hasKtp = true; st.slikScore = 750; st.balance = 5000000000;
+      st.job = { id: 'testjob', title: 'Karyawan', company: 'PT Test', sector: 'Swasta', mult: 1.2 };
+      st.company = null; st.kpr = null; st.realEstate = []; st.generation = 1; st.startYear = 2026;
+      // Bandung
+      st.city = { name: 'Bandung', tier: 'Tier 2 • Jawa Barat', ump: 4482914, priv: 74 };
+      st.domisili = { wilayah: 'Bandung Utara', kecamatan: 'Coblong' };
+      const catB = window.getKprCatalog();
+      const bWil = ['Bandung Tengah','Bandung Utara','Bandung Barat','Bandung Selatan','Bandung Timur'];
+      const bTopo = ['Braga','Asia Afrika','Lengkong','Regol','Cikapundung','Dago','Coblong','Cidadap','Setiabudi','Ledeng','Pasteur','Sukajadi','Cicendo','Andir','Buahbatu','Kiaracondong','Batununggal','Bojongsoang','Manggahang','Antapani','Arcamanik','Ujungberung','Cibiru','Gedebage'];
+      ok('bandung-jumlah-20', catB.length === 20, 'n=' + catB.length);
+      ok('bandung-wilayah-semua-bandung', catB.every((p) => bWil.includes(p.wilayah)), catB.map((p) => p.wilayah).filter((v, i, a) => a.indexOf(v) === i).join(','));
+      ok('bandung-nama-lokal', catB.every((p) => p.name && bTopo.some((t) => p.name.includes(t)) && !/Jakarta|Kemayoran|Sudirman|Senopati|Pluit/i.test(p.name)), catB[0].name + ' | ' + catB[5].name);
+      ok('bandung-domisili-prioritas', catB[0].wilayah === 'Bandung Utara' && catB.filter((p) => p.wilayah === 'Bandung Utara').length >= 4, catB.slice(0, 6).map((p) => p.wilayah).join(','));
+      ok('bandung-id-unik', new Set(catB.map((p) => p.id)).size === 20 && catB.every((p) => p.id.startsWith('kpr_bandung_')) && catB.every((p) => p.price >= 95000000 && p.fixedRate >= 4.5 && p.tenorYears >= 15));
+      const catB2 = window.getKprCatalog();
+      ok('katalog-stabil', catB === catB2 && catB.map((p) => p.id + p.name).join('|') === catB2.map((p) => p.id + p.name).join('|'));
+      window.openApp('wniplus'); window.setWniPlusTab('kpr');
+      const vp = document.getElementById('view-wniplus');
+      ok('ui-bandung', vp.innerHTML.includes(catB[0].name) && /Kota Bandung/.test(vp.innerHTML) && /Bandung Utara/.test(vp.innerHTML) && /Lihat Semua 20/.test(vp.innerHTML) && !/Rusunami Kemayoran/.test(vp.innerHTML) && !/Jakarta Pusat/.test(vp.innerHTML));
+      const first = catB[0];
+      window.applyKpr(first.id);
+      ok('apply-kpr-bandung', !!(st.kpr && st.kpr.name === first.name && (st.realEstate || []).some((re) => re.name === first.name && re.city === 'Bandung')), st.kpr && st.kpr.name);
+      st.kpr = null; st.realEstate = [];
+      // Surabaya
+      st.city = { name: 'Surabaya', tier: 'Tier 2 • Jawa Timur', ump: 4961753, priv: 78 };
+      st.domisili = { wilayah: 'Surabaya Timur', kecamatan: 'Rungkut' };
+      const catS = window.getKprCatalog();
+      const sTopo = ['Darmo','Tegalsari','Genteng','Embong Malang','Bubutan','Kenjeran','Semampir','Tanjung Perak','Bulak','Krembangan','Rungkut','Sukolilo','MERR','Gunung Anyar','Gubeng','Mulyorejo','Wonokromo','Wiyung','Karang Pilang','Gayungan','Sawahan','Tandes','Sambikerep','Lakarsantri','Benowo','Sukomanunggal'];
+      ok('surabaya-katalog', catS.length === 20 && catS.every((p) => p.wilayah.startsWith('Surabaya ') && p.id.startsWith('kpr_surabaya_')) && catS.every((p) => sTopo.some((t) => p.name.includes(t))) && catS[0].id !== catB[0].id, catS[0].name + ' | ' + catS[0].wilayah);
+      window.openApp('wniplus'); window.setWniPlusTab('kpr');
+      ok('ui-surabaya', vp.innerHTML.includes(catS[0].name) && /Kota Surabaya/.test(vp.innerHTML) && /Surabaya Timur/.test(vp.innerHTML), 'render');
+      // semua kota
+      let allOk = true; const details = [];
+      (window.CITIES || st.city ? [] : []);
+      const cities = ['Jakarta','Bandung','Surabaya','Medan','Makassar','Balikpapan','Kupang'];
+      for (const cname of cities) {
+        const info = (window.state && typeof CITIES !== 'undefined') ? null : null;
+        st.city = { name: cname, tier: 'Tier', ump: 4000000, priv: 60 };
+        const cfg = window.getCityDomisiliConfig ? window.getCityDomisiliConfig(cname) : null;
+        const rkeys = cfg && cfg.regions ? Object.keys(cfg.regions) : [];
+        if (!rkeys.length) { allOk = false; details.push(cname + ':no-dom-config'); continue; }
+        st.domisili = { wilayah: rkeys[0], kecamatan: (cfg.regions[rkeys[0]] || ['-'])[0] };
+        const cat = window.getKprCatalog();
+        const okCity = cat.length === 20 && cat.every((p) => rkeys.includes(p.wilayah)) && cat.every((p) => p.id.startsWith('kpr_' + cname.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_')) && new Set(cat.map((p) => p.name)).size === 20;
+        if (!okCity) { allOk = false; details.push(cname + ':fail'); }
+        else details.push(cname + ':' + cat[0].name);
+      }
+      ok('semua-kota-terdaftar', allOk, details.join(' | '));
+      // fallback kota asing
+      st.city = { name: 'Malang', tier: 'Tier 2', ump: 3000000, priv: 65 };
+      st.domisili = { wilayah: 'Klojen', kecamatan: 'Klojen' };
+      const catM = window.getKprCatalog();
+      ok('kota-asing-fallback', catM.length === 20 && catM.every((p) => p.wilayah === 'Klojen') && catM.every((p) => p.id.startsWith('kpr_malang_')), catM[0].name + ' | ' + catM[0].wilayah);
+    } catch (e) { out.push('ERROR ' + (e && (e.stack || e.message || e))); }
+    try {
+      if (st && backup) { const clean = JSON.parse(backup); Object.keys(st).forEach((k) => { if (!(k in clean)) delete st[k]; }); Object.assign(st, clean); }
+      if (rawSave !== null) localStorage.setItem(SAVE_KEY, rawSave);
+      if (typeof window.closeModal === 'function') window.closeModal();
+    } catch (e) { out.push('restore-err ' + e); }
+    try { localStorage.removeItem(LOCK); } catch (e) {}
+    pre.textContent = 'SELFTEST KPR\n' + out.join('\n') + '\nSILENT_ERR=' + JSON.stringify(window.__wniSilentErrors || []).slice(0, 300);
+  }, 2500);
+})();
