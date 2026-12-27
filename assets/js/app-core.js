@@ -2023,7 +2023,7 @@ window.addEventListener('unhandledrejection', (ev) => {
 
  window.openApp = (appName) => {
  activeApp = appName;
- ['home', 'gojek', 'shopee', 'spotify', 'ytmusic', 'netflix', 'wa', 'bank', 'idx', 'garage', 'aset', 'fbmarket', 'karir', 'kerja', 'politik', 'dokumen', 'pajak', 'signal', 'diaspora', 'relasi', 'arsip', 'profil', 'kehidupan', 'ekspansi', 'medis', 'wniplus'].forEach((v) => {
+ ['home', 'gojek', 'shopee', 'spotify', 'ytmusic', 'netflix', 'wa', 'bank', 'idx', 'garage', 'aset', 'fbmarket', 'karir', 'kerja', 'politik', 'dokumen', 'pajak', 'signal', 'diaspora', 'relasi', 'arsip', 'profil', 'kehidupan', 'ekspansi', 'medis', 'wniplus', 'worklife', 'drama', 'tetangga'].forEach((v) => {
  const el = document.getElementById(`view-${v}`);
  if (el) el.classList.toggle('hidden', v !== appName);
         });
@@ -13684,6 +13684,9 @@ function renderPajak() {
  if (activeApp === 'ekspansi') return renderEkspansi();
  if (activeApp === 'medis') return renderMedis();
  if (activeApp === 'wniplus') return renderWniPlus();
+ if (activeApp === 'worklife') return renderWorklife();
+ if (activeApp === 'drama') return renderDrama();
+ if (activeApp === 'tetangga') return renderTetangga();
         } catch (err) {
  showErrorBanner(err && err.message ? err.message : 'Renderer error');
  const el = document.getElementById(`view-${activeApp}`);
@@ -19646,6 +19649,7 @@ window.decMenuItemFromCart = (id) => {
       if (Math.random() <= acceptChance) {
         state.job = j;
         state.jobTask = null;
+        try { worklifeSyncJob(true); state.worklife.pendingEvent = null; } catch (e) {}
         addLog('Karier', `Selamat! Diterima sebagai ${j.title} di ${j.company} (Tes ${score}/${total}).`);
         saveState();
         renderKerja();
@@ -19660,7 +19664,7 @@ window.decMenuItemFromCart = (id) => {
     }
   });
 };
- window.resignJob = () => { state.job = null; state.jobTask = null; saveState(); renderKerja(); };
+ window.resignJob = () => { if (state.job) { try { return window.worklifeResignFlow(); } catch (e) {} } state.job = null; state.jobTask = null; saveState(); renderKerja(); };
  window.completeJobTask = (idx) => { const t = ensureMonthlyJobTask(); if (t) { t.done = true; if (idx===0) state.stats.smart = clamp(state.stats.smart+2); saveState(); if (activeApp === 'kerja') renderKerja(); else renderActiveApp(); showToast('Tugas selesai!'); } };
  window.openJobTaskModal = () => { const t = ensureMonthlyJobTask(); if (!t) return; openModal('Tugas Bulanan Wajib', `<div class="space-y-2 text-xs"><div class="font-bold">${t.title}</div>${t.options.map((o,i)=>`<button onclick="completeJobTask(${i});closeModal();" class="btn-ui w-full bg-[#00aa13] text-white py-2 rounded-xl font-bold text-left px-3">${o}</button>`).join('')}</div>`); };
  window.startCollege = (id) => { if (state.age < 18) return showToast('Kuliah baru terbuka di usia 18 tahun!'); const u = UNIVERSITIES.find((x)=>x.id===id); const m = COLLEGE_MAJORS.find((x)=>x.id===selectedMajorId)||COLLEGE_MAJORS[0]; if (!u||!m) return; enrollCollege(u, m, 'SNBT', 0); showToast(`Masuk ${u.name}!`); };
@@ -20988,12 +20992,906 @@ function ageUp() {
           }
         } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); }
 
+        // 8c. Dunia Kerja: kontrak, event kantor & bonus kinerja
+        try {
+          ensureNewLifeState();
+          const __wl = state.worklife;
+          if (state.job && isUnlocked()) {
+            worklifeSyncJob();
+            if (__wl.active) {
+              __wl.monthsWorked = (__wl.monthsWorked || 0) + months;
+              if (__wl.status !== 'tetap') {
+                __wl.monthsLeft = Math.max(0, (__wl.monthsLeft || 0) - months);
+                if (__wl.monthsLeft <= 0 && !__wl.pendingEvent) {
+                  __wl.pendingEvent = 'kontrak_habis';
+                  addLog('Kantor', 'Kontrak kerja habis — segera urus perpanjangan di Dunia Kerja.');
+                }
+              }
+              __wl.performance = clamp((__wl.performance || 60) - (months >= 12 ? 3 : 1), 0, 100);
+              if (state.healthSys) __wl.burnout = clamp(state.healthSys.burnout || 0, 0, 100);
+              if ((__wl.performance || 0) >= 80) {
+                const __g = worklifeGross();
+                const __bonus = Math.round(__g * 0.1);
+                if (__bonus > 0) { state.balance += __bonus; addMutasi(`Bonus Kinerja ${state.job.company || ''}`, __bonus, 'credit'); }
+              }
+              if (!__wl.pendingEvent && Math.random() < (months >= 12 ? 0.65 : 0.25)) worklifeQueueRandomEvent();
+            }
+          } else if (__wl.active) { __wl.active = false; __wl.jobId = ''; }
+        } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); }
+
+        // 8d. Drama WNI otomatis muncul tiap ganti bulan
+        try {
+          const __dr = ensureDramaState();
+          if (!__dr.active && (state.age || 17) >= 15 && Math.random() < (months >= 12 ? 0.5 : 0.15)) {
+            const __pool = DRAMA_WNI_EVENTS.filter((e) => e.id !== __dr.lastAutoEventId);
+            const __ev = rand(__pool);
+            if (__ev) {
+              __dr.lastAutoEventId = __ev.id;
+              __dr.active = { id: __ev.id, title: __ev.title, tag: __ev.tag, desc: __ev.desc, startedAge: state.age, startedMonth: state.month || 1 };
+              addLog('Drama WNI', `Drama baru muncul: ${__ev.title}.`);
+            }
+          }
+        } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); }
+
+        // 8e. Sosial Tetangga: kerukunan & kejadian warga
+        try {
+          const __tg = ensureTetanggaState();
+          __tg.harmony = Math.round(__tg.neighbors.reduce((s, n) => s + (n.trust || 0), 0) / Math.max(1, __tg.neighbors.length));
+          if (!__tg.pendingEvent && Math.random() < (months >= 12 ? 0.55 : 0.2)) {
+            const __pool = TETANGGA_EVENTS.filter((e) => e.id !== __tg.lastEventId);
+            const __ev = rand(__pool);
+            if (__ev) { __tg.lastEventId = __ev.id; __tg.pendingEvent = __ev.id; addLog('Tetangga', `Kejadian warga: ${__ev.title}.`); }
+          }
+        } catch (e) { if (window.__wniRecordSilentErr) window.__wniRecordSilentErr(e); }
+
         // 9. Milestones
         if (state.age === 7) addTimelineMilestone('Masuk SD', `Memulai pendidikan dasar di ${getDomLabel()}.`);
         if (state.age === 17) addTimelineMilestone('Dewasa & e-KTP', 'Berhak mengurus e-KTP, BCA, dan IDX.');
         if (calcNetWorth() >= 1000000000) addTimelineMilestone('Miliarder Pertama', 'Total kekayaan bersih menembus Rp1 Miliar.');
         if (state.legal.jailedMonths > 0) state.legal.jailedMonths = Math.max(0, state.legal.jailedMonths - months);
       }
+
+      // ==================== DUNIA KERJA, DRAMA WNI & SOSIAL TETANGGA ====================
+      function ensureNewLifeState() {
+        if (!state) return null;
+        return { wl: ensureWorklifeState(), dr: ensureDramaState(), tg: ensureTetanggaState() };
+      }
+
+      // ==================== DUNIA KERJA (KANTOR, KONTRAK, LEMBUR, RESIGN) ====================
+      const WORK_STATUS_META = {
+        magang: { label: 'Magang / OJT', short: 'MAGANG', color: 'bg-sky-200 text-sky-900', unit: 0, contractMonths: 6, note: 'Kontrak pelatihan; belum dapat pesangon.' },
+        pkwt: { label: 'PKWT (Kontrak)', short: 'PKWT', color: 'bg-amber-300 text-slate-950', unit: 0.5, contractMonths: 12, note: 'Kontrak waktu tertentu; maksimal 2x perpanjangan.' },
+        outsourcing: { label: 'Outsourcing', short: 'OUTSOURCING', color: 'bg-slate-200 text-slate-800', unit: 0.25, contractMonths: 12, note: 'Alih daya; tunjangan minim & rawan PHK.' },
+        tetap: { label: 'Karyawan Tetap (PKWTT)', short: 'TETAP', color: 'bg-emerald-300 text-emerald-950', unit: 1.5, contractMonths: 0, note: 'Status paling aman; pesangon & tunjangan penuh.' }
+      };
+      const WORK_BOSSES = [
+        { name: 'Pak Budi Santoso', title: 'Kepala Divisi', trait: 'Suka Meeting' },
+        { name: 'Bu Ratna Dewi', title: 'Manajer HRD', trait: 'Detail & Kaku' },
+        { name: 'Pak Hendra Wijaya', title: 'VP Operations', trait: 'Keras & Target-oriented' },
+        { name: 'Bu Maya Lestari', title: 'Team Lead', trait: 'Suportif' },
+        { name: 'Pak Andi Prasetyo', title: 'Direktur', trait: 'Visi Jauh' },
+        { name: 'Bu Sinta Maharani', title: 'Kepala Cabang', trait: 'Suka Kopi' }
+      ];
+      const OFFICE_EVENTS = [
+        { id: 'revisi', title: 'Revisi Mendadak Jam 16.30', desc: 'Bos minta revisi laporan padahal besok pagi presentasi.', opts: [
+          { label: 'Lembur sampai selesai', perf: 8, burn: 12, happy: -4, msg: 'Laporan beres, bos cuma bilang "lumayan".' },
+          { label: 'Kirim apa adanya', perf: -5, burn: 2, happy: 2, msg: 'Bos manyun tapi tidak berkomentar.' }
+        ] },
+        { id: 'klaim', title: 'Rekan Tim Klaim Kerjaanmu', desc: 'Di depan bos, rekan tim mengaku dia yang menyelesaikan proyekmu.', opts: [
+          { label: 'Bela diri dengan bukti chat', perf: 6, happy: 2, burn: 4, bossMood: 'Baik', msg: 'Bos melihat bukti dan menegur rekanmu.' },
+          { label: 'Diam & ikhlas', perf: -3, happy: -5, burn: 2, msg: 'Kamu menelan emosi sendiri.' },
+          { label: 'Konfrontasi di grup kantor', perf: -4, happy: 3, burn: 6, msg: 'Suasana tim canggung seminggu.' }
+        ] },
+        { id: 'gaji_telat', title: 'Gaji Telat 5 Hari', desc: 'HRD bilang "sedang ada kendala sistem payroll".', opts: [
+          { label: 'Tanya baik-baik ke HRD', happy: -1, perf: 1, msg: 'HRD janji minggu depan cair. Kamu pinjam uang makan dulu.' },
+          { label: 'Posting keluhan di media sosial', happy: 3, perf: -6, bossMood: 'Cuek', msg: 'Viral di grup kampus! HRD menelepon kamu minta hapus.' }
+        ] },
+        { id: 'meeting', title: 'Rapat 2 Jam Tanpa Keputusan', desc: 'Semua orang setuju "kita lanjutkan minggu depan".', opts: [
+          { label: 'Ikut diam & main HP', happy: 2, perf: -2, msg: 'Kamu berhasil bertahan hidup.' },
+          { label: 'Usul solusi konkret', perf: 5, burn: 3, happy: -1, msg: 'Bos mengangguk-angguk dan mencatat namamu.' }
+        ] },
+        { id: 'lembur_gratis', title: 'Bos Bilang "Kita Keluarga"', desc: 'Diminta lembur Sabtu tanpa upah karena "dedikasi tim".', opts: [
+          { label: 'Terima dengan senyum', perf: 4, burn: 10, happy: -5, bossMood: 'Baik', msg: 'Bos senang, dompetmu tidak.' },
+          { label: 'Tolak halus ada acara keluarga', perf: -3, burn: -2, happy: 4, msg: 'Bos sedikit kecewa tapi kamu weekend dengan tenang.' },
+          { label: 'Minta ganti rugi tertulis', perf: -5, happy: 1, msg: 'Bagian keuangan pura-pura tidak dengar.' }
+        ] },
+        { id: 'mutasi', title: 'Tawaran Mutasi ke Cabang Jauh', desc: 'Bos menawarkan mutasi ke cabang luar kota dengan tunjangan Rp1,5jt.', opts: [
+          { label: 'Terima mutasi', perf: 7, happy: -5, burn: 5, money: 1500000, msg: 'Kamu pindah kota dan dapat uang pindahan Rp1,5jt.' },
+          { label: 'Tolak dengan sopan', perf: -2, happy: 2, bossMood: 'Netral', msg: 'Bos menghargai kejujuranmu.' }
+        ] },
+        { id: 'kopi_bos', title: 'Diminta Temani Bos Ngopi', desc: 'Bos mengajak ngopi bareng tim kecil di kafe sebelah kantor.', opts: [
+          { label: 'Ikut & siapkan telinga', cost: 0, perf: 4, bossMood: 'Baik', happy: 2, msg: 'Kamu jadi orang kepercayaan bos.' },
+          { label: 'Pura-pura sibuk', perf: -2, bossMood: 'Netral', msg: 'Bos berangkat tanpa kamu.' }
+        ] },
+        { id: 'phk_isu', title: 'Isu PHK di Kantor', desc: 'Kabar burung katanya perusahaan mau efisiensi bulan depan.', opts: [
+          { label: 'Kerja makin rajin', perf: 7, burn: 9, happy: -5, msg: 'Kamu jadi orang pertama yang datang & terakhir pulang.' },
+          { label: 'Update CV & cari peluang', perf: -1, happy: 2, burn: 2, msg: 'Kamu mulai siap kalau-kalau ada apa-apa.' }
+        ] },
+        { id: 'kontrak_habis', title: 'Kontrak Kerja Akan Habis', desc: 'Masa kontrakmu selesai bulan ini. HRD menunggu keputusanmu.', opts: [
+          { label: 'Ajukan perpanjangan kontrak', special: 'extend', perf: 2, burn: 6, msg: 'Kontrak diperpanjang 12 bulan lagi.' },
+          { label: 'Minta diangkat jadi karyawan tetap', special: 'permanent_try', msg: '' },
+          { label: 'Terima ditawari status outsourcing', special: 'accept_outsource', msg: 'Kamu lanjut kerja sebagai outsourcing. Aman, tapi tunjangan tipis.' }
+        ] }
+      ];
+
+      function ensureWorklifeState() {
+        if (!state.worklife) {
+          state.worklife = {
+            active: false, jobId: '', company: '', role: '', sector: '', status: 'pkwt',
+            joinAge: state.age || 17, monthsWorked: 0, monthsLeft: 12, performance: 62, burnout: 20,
+            boss: 'Pak Budi Santoso', bossTitle: 'Kepala Divisi', bossTrait: 'Suka Meeting', bossMood: 'Netral',
+            overtimeKey: '', lastPerfKey: '', lastCoffeeKey: '', lastLeaveAge: -1, sideKey: '', sideCount: 0, sideTotal: 0,
+            pendingEvent: null, lastEventId: '', history: []
+          };
+        }
+        const wl = state.worklife;
+        if (!Array.isArray(wl.history)) wl.history = [];
+        if (typeof wl.performance !== 'number') wl.performance = 62;
+        if (typeof wl.burnout !== 'number') wl.burnout = 20;
+        if (typeof wl.monthsWorked !== 'number') wl.monthsWorked = 0;
+        if (typeof wl.monthsLeft !== 'number') wl.monthsLeft = 12;
+        return wl;
+      }
+      window.ensureWorklifeState = ensureWorklifeState;
+
+      function worklifeGross() {
+        if (!state.job) return 0;
+        const expMult = 1 + Math.min(0.6, (state.workExp || 0) * 0.04);
+        return Math.round((state.city?.ump || 5000000) * (state.job.mult || 1) * expMult);
+      }
+      function worklifeDeductions() {
+        const g = worklifeGross();
+        const t = Math.round(calcPph21Annual(g * 12) / 12);
+        const bpjsTk = Math.round(g * 0.03);
+        const bpjsKes = Math.min(120000, Math.round(g * 0.01));
+        return { gross: g, tax: t, bpjsTk, bpjsKes, net: Math.max(0, g - t - bpjsTk - bpjsKes) };
+      }
+
+      function worklifeSyncJob(forceNew) {
+        const wl = ensureWorklifeState();
+        if (!state.job) { if (wl.active) { wl.active = false; } return wl; }
+        const job = state.job;
+        const jid = job.id || ((job.title || '') + '@' + (job.company || ''));
+        const isNewHire = forceNew || !wl.active || (wl.jobId !== jid && wl.company !== (job.company || ''));
+        if (isNewHire) {
+          const age = state.age || 17;
+          let status = 'pkwt', monthsLeft = 12;
+          const hasDegree = Boolean(state.degree || (state.degrees && state.degrees.s1));
+          if (age <= 20 && !hasDegree) { status = 'magang'; monthsLeft = 6; }
+          else if (job.sector === 'Informal' || /Admin Olshop|Kasir|Kurir|Barista|Mitra Ojol|Mekanik/.test(job.title || '') || (job.mult || 1) < 1.25) { status = 'outsourcing'; monthsLeft = 12; }
+          else if (['BUMN', 'Pemerintahan', 'Perbankan'].includes(job.sector) && (job.mult || 1) >= 2.2 && age >= 24) { status = 'tetap'; monthsLeft = 0; }
+          const boss = WORK_BOSSES[(String(job.company || 'X').length + String(job.title || '').length) % WORK_BOSSES.length];
+          Object.assign(wl, {
+            active: true, jobId: jid, company: job.company || '-', role: job.title || '-', sector: job.sector || '-',
+            status, joinAge: age, monthsWorked: 0, monthsLeft, performance: 58 + randInt(0, 10),
+            burnout: state.healthSys ? clamp(state.healthSys.burnout || 20, 0, 100) : 20,
+            boss: boss.name, bossTitle: boss.title, bossTrait: boss.trait, bossMood: 'Netral',
+            overtimeKey: '', lastPerfKey: '', lastCoffeeKey: '', lastLeaveAge: -1, pendingEvent: null, lastEventId: ''
+          });
+          wl.history.unshift({ age, month: state.month || 1, type: 'MASUK', text: `Diterima sebagai ${wl.role} (${WORK_STATUS_META[status].label}) di ${wl.company}.` });
+          if (wl.history.length > 20) wl.history.pop();
+        } else if (wl.jobId !== jid) {
+          wl.jobId = jid; wl.role = job.title || wl.role;
+        }
+        return wl;
+      }
+
+      function worklifeQueueRandomEvent() {
+        const wl = ensureWorklifeState();
+        const pool = OFFICE_EVENTS.filter((e) => e.id !== 'kontrak_habis' && e.id !== wl.lastEventId);
+        const ev = rand(pool);
+        if (!ev) return;
+        wl.pendingEvent = ev.id;
+        addLog('Kantor', `Event kantor: ${ev.title}.`);
+      }
+
+      function worklifeEnergySync() {
+        const wl = ensureWorklifeState();
+        if (state.healthSys) {
+          const b = clamp(state.healthSys.burnout || 0, 0, 100);
+          wl.burnout = Math.round((wl.burnout + b) / 2);
+        }
+      }
+
+      window.worklifeOvertime = () => {
+        const wl = ensureWorklifeState(); const k = getCurMonthKey();
+        if (!state.job || !wl.active) return showToast('Belum ada pekerjaan aktif.');
+        if (wl.overtimeKey === k) return showToast('Lembur bulan ini sudah diambil.');
+        wl.overtimeKey = k;
+        const gross = worklifeGross();
+        const pay = Math.max(150000, Math.round(gross / 22 * 1.5 * 3));
+        state.balance += pay; addMutasi(`Lembur ${state.job.company} (3 hari)`, pay, 'credit');
+        wl.performance = clamp(wl.performance + 4, 0, 100);
+        wl.burnout = clamp(wl.burnout + 12, 0, 100);
+        if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) + 8, 0, 100);
+        state.stats.health = clamp((state.stats.health || 50) - 2, 5, 100);
+        state.stats.happy = clamp((state.stats.happy || 50) - 2, 5, 100);
+        addLog('Kantor', `Lembur 3 hari di ${state.job.company}: +${formatRp(pay)}.`);
+        saveState(); renderWorklife(); showToast(`Lembur cair +${formatRp(pay)}!`);
+      };
+      window.worklifeReport = () => {
+        const wl = ensureWorklifeState(); const k = getCurMonthKey();
+        if (!state.job || !wl.active) return showToast('Belum ada pekerjaan aktif.');
+        if (wl.lastPerfKey === k) return showToast('Presentasi/proyek bulan ini sudah dikerjakan.');
+        wl.lastPerfKey = k;
+        wl.performance = clamp(wl.performance + 7, 0, 100);
+        wl.burnout = clamp(wl.burnout + 6, 0, 100);
+        if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) + 4, 0, 100);
+        addLog('Kantor', `Presentasi proyek di ${state.job.company}: kinerja +7.`);
+        saveState(); renderWorklife(); showToast('Presentasi lancar! Kinerja naik.');
+      };
+      window.worklifeBossCoffee = () => {
+        const wl = ensureWorklifeState(); const k = getCurMonthKey();
+        if (!state.job || !wl.active) return showToast('Belum ada pekerjaan aktif.');
+        if (wl.lastCoffeeKey === k) return showToast('Sudah ngopi bareng bos bulan ini.');
+        if (state.balance < 50000) return showToast('Butuh Rp50.000 buat traktir kopi bos.');
+        wl.lastCoffeeKey = k; state.balance -= 50000; addMutasi('Traktir Kopi Bos', 50000, 'debit');
+        wl.performance = clamp(wl.performance + 5, 0, 100);
+        wl.bossMood = Math.random() < 0.75 ? 'Baik' : 'Netral';
+        addLog('Kantor', `Ngopi bareng ${wl.boss}: kinerja +5, mood bos ${wl.bossMood}.`);
+        saveState(); renderWorklife(); showToast(`Mood bos: ${wl.bossMood}. Kinerja naik!`);
+      };
+      window.worklifeTakeLeave = () => {
+        const wl = ensureWorklifeState();
+        if (!state.job || !wl.active) return showToast('Belum ada pekerjaan aktif.');
+        if (wl.lastLeaveAge === state.age) return showToast('Cuti tahunan sudah dipakai tahun ini.');
+        wl.lastLeaveAge = state.age;
+        wl.burnout = clamp(wl.burnout - 22, 0, 100);
+        if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) - 18, 0, 100);
+        state.stats.happy = clamp((state.stats.happy || 50) + 8, 5, 100);
+        state.stats.health = clamp((state.stats.health || 50) + 4, 5, 100);
+        wl.performance = clamp(wl.performance - 2, 0, 100);
+        addLog('Kantor', `Cuti tahunan dari ${state.job.company}: burnout turun, happy naik.`);
+        saveState(); renderWorklife(); showToast('Cuti tahunan: segar lagi!');
+      };
+      window.worklifeSideGig = () => {
+        const wl = ensureWorklifeState(); const k = getCurMonthKey();
+        if (wl.sideKey === k) return showToast('Proyek sampingan bulan ini sudah selesai.');
+        if (wl.burnout >= 82) return showToast('Burnout terlalu tinggi — istirahat dulu sebelum ambil proyek.');
+        wl.sideKey = k;
+        const skills = state.skills || {};
+        const bestLvl = Math.max(1, ...['coding', 'design', 'finance', 'eng', 'nego', 'public'].map((id) => (skills[id] && skills[id].level) || 1));
+        const fee = 1200000 + bestLvl * 450000 + ((state.stats.smart || 50) >= 70 ? 300000 : 0);
+        state.balance += fee; addMutasi('Proyek Freelance / Remote', fee, 'credit');
+        wl.sideCount = (wl.sideCount || 0) + 1; wl.sideTotal = (wl.sideTotal || 0) + fee;
+        wl.burnout = clamp(wl.burnout + 8, 0, 100);
+        if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) + 5, 0, 100);
+        if (wl.sideCount === 1) addFateCard('worklife_freelance', 'Proyek Freelance Pertama', `Dapat klien remote ${formatRp(fee)}.`, 'amber');
+        addLog('Kantor', `Proyek freelance/remote selesai: +${formatRp(fee)} (skill terbaik Lv.${bestLvl}).`);
+        saveState(); renderWorklife(); showToast(`Proyek remote cair +${formatRp(fee)}!`);
+      };
+      function worklifeTryPermanent() {
+        const wl = ensureWorklifeState();
+        if (wl.status === 'tetap') { showToast('Sudah karyawan tetap!'); return true; }
+        if (wl.performance >= 72 || wl.bossMood === 'Baik') {
+          wl.status = 'tetap'; wl.monthsLeft = 0;
+          wl.performance = clamp(wl.performance + 6, 0, 100);
+          state.stats.happy = clamp((state.stats.happy || 50) + 8, 5, 100);
+          addFateCard('worklife_tetap_' + (wl.company || '').replace(/\W+/g, '').slice(0, 12), 'Diangkat Jadi Karyawan Tetap', `${wl.role} di ${wl.company}.`, 'emerald');
+          wl.history.unshift({ age: state.age, month: state.month || 1, type: 'TETAP', text: `Resmi diangkat menjadi karyawan tetap di ${wl.company}.` });
+          addLog('Kantor', `PROMOSI STATUS: Karyawan tetap di ${wl.company}!`);
+          return true;
+        }
+        wl.performance = clamp(wl.performance - 6, 0, 100);
+        state.stats.happy = clamp((state.stats.happy || 50) - 6, 5, 100);
+        wl.history.unshift({ age: state.age, month: state.month || 1, type: 'TOLAK', text: 'Pengajuan karyawan tetap ditolak — kinerja belum memenuhi.' });
+        return false;
+      }
+      window.worklifeAskPermanent = () => {
+        const wl = ensureWorklifeState();
+        if (!state.job || !wl.active) return showToast('Belum ada pekerjaan aktif.');
+        if (wl.status === 'tetap') return showToast('Kamu sudah karyawan tetap.');
+        if (wl.monthsWorked < 6) return showToast(`Minimal 6 bulan kerja (sekarang ${wl.monthsWorked} bln).`);
+        if (wl.performance < 72 && wl.bossMood !== 'Baik') return showToast('Kinerja belum cukup (min 72 atau bos mood Baik).');
+        const ok = worklifeTryPermanent();
+        saveState(); renderWorklife(); showToast(ok ? 'Selamat! Kamu resmi karyawan tetap!' : 'Ditolak! Kinerja turun 6.');
+      };
+      window.worklifeResignFlow = () => {
+        const wl = ensureWorklifeState();
+        if (!state.job) return showToast('Kamu belum punya pekerjaan.');
+        if (!wl.active) worklifeSyncJob();
+        const d = worklifeDeductions();
+        const meta = WORK_STATUS_META[wl.status] || WORK_STATUS_META.pkwt;
+        const months = Math.min(12, Math.max(0, wl.monthsWorked || 0));
+        const pesangon = Math.round(d.gross * (meta.unit || 0) * months / 12);
+        const jht = state.bpjsJhtBalance || 0;
+        openModal('Resign dari ' + (state.job.company || 'Kantor'), `
+          <div class="space-y-2.5 text-xs">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+              <div class="flex justify-between"><span>Jabatan</span><strong>${state.job.title || '-'}</strong></div>
+              <div class="flex justify-between"><span>Status</span><strong>${meta.label}</strong></div>
+              <div class="flex justify-between"><span>Masa kerja</span><strong>${wl.monthsWorked || 0} bulan</strong></div>
+              <div class="flex justify-between"><span>Estimasi pesangon</span><strong class="font-mono-id">${formatRp(pesangon)}</strong></div>
+              <div class="flex justify-between"><span>Saldo BPJS JHT dicairkan</span><strong class="font-mono-id">${formatRp(jht)}</strong></div>
+            </div>
+            <p class="text-[10.5px] text-slate-600">Setelah resign, kamu kehilangan gaji bulanan & tunjangan. Pesangon (${meta.unit}x gaji per tahun, maks 12 bln) dan JHT langsung masuk saldo.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="closeModal()" class="btn-ui bg-slate-100 text-slate-800 py-2.5 rounded-xl font-bold">Batal</button>
+              <button type="button" onclick="worklifeConfirmResign()" class="btn-ui bg-red-600 text-white py-2.5 rounded-xl font-bold">Ya, Resign</button>
+            </div>
+          </div>`);
+      };
+      window.worklifeConfirmResign = () => {
+        const wl = ensureWorklifeState();
+        if (!state.job) { closeModal(); return; }
+        const d = worklifeDeductions();
+        const meta = WORK_STATUS_META[wl.status] || WORK_STATUS_META.pkwt;
+        const months = Math.min(12, Math.max(0, wl.monthsWorked || 0));
+        const pesangon = Math.round(d.gross * (meta.unit || 0) * months / 12);
+        const jht = state.bpjsJhtBalance || 0;
+        const co = state.job.company || 'Kantor'; const role = state.job.title || '-';
+        if (pesangon > 0) { state.balance += pesangon; addMutasi(`Pesangon Resign ${co}`, pesangon, 'credit'); }
+        if (jht > 0) { state.balance += jht; addMutasi('Pencairan BPJS JHT', jht, 'credit'); state.bpjsJhtBalance = 0; }
+        wl.history.unshift({ age: state.age, month: state.month || 1, type: 'RESIGN', text: `Resign dari ${co} (${role}). Pesangon ${formatRp(pesangon)}, JHT ${formatRp(jht)}.` });
+        wl.active = false; wl.jobId = ''; wl.pendingEvent = null;
+        state.job = null; state.jobTask = null;
+        addLog('Karier', `Resign dari ${co} (${role}). Pesangon ${formatRp(pesangon)} + JHT ${formatRp(jht)}.`);
+        closeModal(); saveState(); renderWorklife(); showToast(`Resign! Total cair ${formatRp(pesangon + jht)}.`);
+      };
+      window.worklifeResolveEvent = (idx) => {
+        const wl = ensureWorklifeState();
+        const ev = OFFICE_EVENTS.find((e) => e.id === wl.pendingEvent);
+        if (!ev || !ev.opts || !ev.opts[idx]) return showToast('Tidak ada event aktif.');
+        const opt = ev.opts[idx];
+        if (opt.cost && (state.balance || 0) < opt.cost) return showToast('Saldo tidak cukup untuk pilihan ini.');
+        let msg = opt.msg || '';
+        if (opt.cost) { state.balance -= opt.cost; addMutasi('Kantor: ' + ev.title, opt.cost, 'debit'); }
+        if (opt.special === 'extend') {
+          wl.monthsLeft = 12;
+          if (typeof opt.perf === 'number') wl.performance = clamp(wl.performance + opt.perf, 0, 100);
+          if (typeof opt.burn === 'number') wl.burnout = clamp(wl.burnout + opt.burn, 0, 100);
+        } else if (opt.special === 'permanent_try') {
+          const ok = worklifeTryPermanent();
+          msg = ok ? 'Bos setuju! Kamu resmi diangkat jadi karyawan tetap.' : 'Ditolak! "Tunggu kontrak berikutnya ya." Kontrak diperpanjang 3 bulan.';
+          if (!ok) wl.monthsLeft = 3;
+        } else if (opt.special === 'accept_outsource') {
+          wl.status = 'outsourcing'; wl.monthsLeft = 12;
+          wl.performance = clamp(wl.performance - 3, 0, 100);
+          state.stats.happy = clamp((state.stats.happy || 50) - 3, 5, 100);
+        } else {
+          if (typeof opt.perf === 'number') wl.performance = clamp(wl.performance + opt.perf, 0, 100);
+          if (typeof opt.burn === 'number') wl.burnout = clamp(wl.burnout + opt.burn, 0, 100);
+          if (typeof opt.happy === 'number') state.stats.happy = clamp((state.stats.happy || 50) + opt.happy, 5, 100);
+        }
+        if (opt.bossMood) wl.bossMood = opt.bossMood;
+        if (typeof opt.money === 'number') { state.balance += opt.money; addMutasi('Kantor: ' + ev.title, opt.money, 'credit'); }
+        wl.lastEventId = ev.id; wl.pendingEvent = null;
+        wl.history.unshift({ age: state.age, month: state.month || 1, type: 'EVENT', text: `${ev.title}: ${msg}` });
+        if (wl.history.length > 20) wl.history.pop();
+        addLog('Kantor', `${ev.title}: ${msg}`);
+        saveState(); renderWorklife(); showToast(msg || 'Event selesai.');
+      };
+
+      function renderWorklife() {
+        const el = document.getElementById('view-worklife');
+        if (!el || !state) return;
+        ensureNewLifeState();
+        ensureImmersiveState();
+        const wl = state.worklife;
+        const curK = getCurMonthKey();
+        let body = '';
+        if (!state.job) {
+          body = `
+            <div class="card-ui rounded-2xl p-5 bg-white text-center space-y-2 text-xs">
+              <div class="font-display text-base font-bold text-slate-900">Belum Ada Pekerjaan Tetap</div>
+              <p class="text-slate-600">${state.company ? `Kamu sedang menjalankan usaha <strong>${state.company.name}</strong> — pengusaha belum digaji kantor.` : 'Dunia Kerja aktif begitu kamu diterima kerja di menu Pekerjaan. Sementara itu kamu tetap bisa ambil proyek freelance/remote.'}</p>
+              <button type="button" onclick="openApp('kerja')" class="btn-ui w-full bg-[#0f2942] text-amber-300 py-2.5 rounded-xl font-extrabold cursor-pointer">Buka Lowongan Pekerjaan &rarr;</button>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">Proyek Freelance / Remote</div>
+              <p class="text-[10.5px] text-slate-600">Pasangan kantor atau job seeker: ambil 1 proyek sampingan per bulan. Bayaran tergantung skill terbaik & skor cerdas, menambah burnout.</p>
+              <div class="font-mono-id text-[10px] text-slate-500">Total proyek: ${wl.sideCount || 0}x • Total penghasilan: ${formatRp(wl.sideTotal || 0)}</div>
+              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${wl.sideKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : 'Ambil Proyek Freelance Bulan Ini'}</button>
+            </div>`;
+        } else {
+          worklifeSyncJob();
+          const d = worklifeDeductions();
+          const meta = WORK_STATUS_META[wl.status] || WORK_STATUS_META.pkwt;
+          const ev = OFFICE_EVENTS.find((e) => e.id === wl.pendingEvent);
+          const perf = Math.round(wl.performance || 0);
+          const burn = Math.round(wl.burnout || 0);
+          const evHtml = ev ? `
+            <div class="card-ui rounded-2xl p-3.5 bg-amber-50 border-2 border-amber-300 space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">${ev.title}</div>
+              <p class="text-[11px] text-slate-700">${ev.desc}</p>
+              <div class="space-y-1.5">${ev.opts.map((o, i) => `<button type="button" onclick="worklifeResolveEvent(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2 rounded-xl font-bold text-[11px] cursor-pointer">${o.label}</button>`).join('')}</div>
+            </div>` : '';
+          body = `
+            <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-[#0f2942] to-[#1e3a8a] text-white space-y-2.5 shadow-md">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[9px] font-mono-id uppercase tracking-wider text-amber-300">${wl.sector || 'Kantor'} • ${wl.company}</div>
+                  <div class="font-extrabold text-base leading-tight truncate">${state.job.title || wl.role}</div>
+                  <div class="text-[10px] text-slate-200">Atasan: ${wl.boss} (${wl.bossTitle}) • ${wl.bossTrait}</div>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded-full ${meta.color} font-mono-id text-[8.5px] font-extrabold uppercase">${meta.short}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono-id">
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-300">Masa kerja</div><strong>${wl.monthsWorked} bln</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-300">Mood Bos</div><strong class="${wl.bossMood === 'Baik' ? 'text-emerald-300' : wl.bossMood === 'Cuek' ? 'text-rose-300' : 'text-amber-300'}">${wl.bossMood}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-300">Sisa kontrak</div><strong>${wl.status === 'tetap' ? 'Permanen' : (wl.monthsLeft || 0) + ' bln'}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-300">Burnout</div><strong class="${burn >= 70 ? 'text-rose-300' : 'text-emerald-300'}">${burn}/100</strong></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[9.5px] font-mono-id text-slate-200"><span>Kinerja</span><span>${perf}/100</span></div>
+                <div class="h-2 bg-white/15 rounded-full overflow-hidden mt-1"><div class="h-full ${perf >= 80 ? 'bg-emerald-400' : perf >= 60 ? 'bg-amber-400' : 'bg-rose-400'}" style="width:${perf}%"></div></div>
+              </div>
+            </div>
+            ${evHtml}
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">Rincian Gaji Bulanan</span><span class="font-mono-id text-[9px] text-slate-500">UMR ${formatRp(state.city?.ump || 0)}</span></div>
+              <div class="space-y-1 font-mono-id text-[10.5px]">
+                <div class="flex justify-between"><span>Gaji kotor</span><strong>${formatRp(d.gross)}</strong></div>
+                <div class="flex justify-between text-slate-500"><span>PPh 21</span><span>-${formatRp(d.tax)}</span></div>
+                <div class="flex justify-between text-slate-500"><span>BPJS Ketenagakerjaan (3%)</span><span>-${formatRp(d.bpjsTk)}</span></div>
+                <div class="flex justify-between text-slate-500"><span>BPJS Kesehatan (1%, maks 120rb)</span><span>-${formatRp(d.bpjsKes)}</span></div>
+                <div class="flex justify-between border-t border-slate-200 pt-1 text-emerald-700"><span class="font-bold">Gaji bersih (est.)</span><strong>${formatRp(d.net)}</strong></div>
+              </div>
+              <div class="text-[9.5px] text-slate-500">${meta.note} Bonus kinerja 10% gaji kotor bila kinerja ≥ 80 saat ganti bulan.</div>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">Aksi Kantor (Bulan Ini)</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" onclick="worklifeOvertime()" class="btn-ui ${wl.overtimeKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-white border border-slate-200'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Lembur 3 Hari<br><span class="text-[9px] font-mono-id text-slate-500">+${formatRp(Math.max(150000, Math.round(d.gross / 22 * 1.5 * 3)))} • Burnout +12</span></button>
+                <button type="button" onclick="worklifeReport()" class="btn-ui ${wl.lastPerfKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-white border border-slate-200'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Presentasi Proyek<br><span class="text-[9px] font-mono-id text-slate-500">Kinerja +7 • Burnout +6</span></button>
+                <button type="button" onclick="worklifeBossCoffee()" class="btn-ui ${wl.lastCoffeeKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-white border border-slate-200'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Ngopi Bareng Bos<br><span class="text-[9px] font-mono-id text-slate-500">Rp50rb • Kinerja +5 • Mood Bos</span></button>
+                <button type="button" onclick="worklifeTakeLeave()" class="btn-ui ${wl.lastLeaveAge === state.age ? 'bg-slate-200 text-slate-500' : 'bg-white border border-slate-200'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">Cuti Tahunan<br><span class="text-[9px] font-mono-id text-slate-500">Burnout -22 • Happy +8 (1x/thn)</span></button>
+              </div>
+              ${wl.status !== 'tetap' ? `<button type="button" onclick="worklifeAskPermanent()" class="btn-ui w-full ${(wl.monthsWorked >= 6 && (perf >= 72 || wl.bossMood === 'Baik')) ? 'bg-[#0f2942] text-amber-300' : 'bg-slate-200 text-slate-500'} py-2.5 rounded-xl font-extrabold cursor-pointer">Ajukan Jadi Karyawan Tetap (Min. 6 bln, Kinerja 72+ / Bos Mood Baik)</button>` : `<div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-center">Karyawan Tetap — Status Aman</div>`}
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">Proyek Freelance / Remote</div>
+              <div class="flex justify-between text-[10px] font-mono-id text-slate-500"><span>Total: ${wl.sideCount || 0}x</span><span>${formatRp(wl.sideTotal || 0)}</span></div>
+              <button type="button" onclick="worklifeSideGig()" class="btn-ui w-full ${wl.sideKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-emerald-600 text-white'} py-2.5 rounded-xl font-extrabold cursor-pointer">${wl.sideKey === curK ? 'Proyek Bulan Ini Selesai' : 'Ambil Proyek Sampingan (1x/bulan)'}</button>
+            </div>
+            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">Kontrak & Resign</div>
+              <p class="text-[10px] text-slate-600">Resign akan mencairkan pesangon (${meta.unit}x gaji per tahun masa kerja, maks 12 bln) + seluruh saldo BPJS JHT ${formatRp(state.bpjsJhtBalance || 0)}.</p>
+              <button type="button" onclick="worklifeResignFlow()" class="btn-ui w-full bg-rose-50 border border-rose-300 text-rose-700 py-2 rounded-xl font-extrabold cursor-pointer">Ajukan Resign…</button>
+            </div>
+            ${wl.history.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-1.5 text-xs"><div class="font-extrabold text-slate-900">Riwayat Karier Kantor</div>${wl.history.slice(0, 6).map((h) => `<div class="flex gap-2 text-[10px] border-b border-slate-100 pb-1.5"><span class="font-mono-id text-slate-400 shrink-0">${h.age}th/${h.month}bln</span><span class="text-slate-700">${h.text}</span></div>`).join('')}</div>` : ''}`;
+        }
+        el.innerHTML = `${stickyHeader('Dunia Kerja', 'bg-[#0f2942] text-white', `<span class="font-mono-id text-[10px] text-amber-300">${state.job ? (state.job.company || '') : 'Job Seeker'}</span>`)}<div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${body}</div>`;
+      }
+      window.renderWorklife = renderWorklife;
+
+      // ==================== DRAMA WNI (EPISODE KEHIDUPAN) ====================
+      function ensureDramaState() {
+        if (!state.drama) state.drama = { active: null, history: [], resolved: 0, manualKey: '', lastAutoEventId: '', totalSpent: 0, totalEarned: 0 };
+        const dr = state.drama;
+        if (!Array.isArray(dr.history)) dr.history = [];
+        if (typeof dr.resolved !== 'number') dr.resolved = 0;
+        if (typeof dr.totalSpent !== 'number') dr.totalSpent = 0;
+        if (typeof dr.totalEarned !== 'number') dr.totalEarned = 0;
+        return dr;
+      }
+      const DRAMA_WNI_EVENTS = [
+        { id: 'pinjol', title: 'Pinjol Ilegal Menelepon', tag: 'Utang & Debt Collector', desc: 'Sebuah nomor tak dikenal mengaku dari pinjol ilegal. Katanya kenalanmu meminjam pakai kontak daruratmu — padahal kamu tidak pernah merasa jadi penjamin.', opts: [
+          { label: 'Blokir nomor & bilang bukan siapa-siapa', happy: -1, smart: 2, msg: 'Nomor diblokir. Masih ada 2 panggilan misterius besoknya, lalu hilang.' },
+          { label: 'Bayar Rp500rb biar damai', cost: 500000, happy: 2, msg: 'Kamu transfer "uang damai". Menyesal sedikit, tapi tenang.' },
+          { label: 'Lapor ke SIGNAL & OJK', smart: 3, happy: 1, msg: 'Laporan diterima. Kamu merasa jadi warga teladan.' }
+        ] },
+        { id: 'apk_nikah', title: 'Undangan Nikah Format .APK', tag: 'WA Keluarga', desc: 'Dari nomor tak dikenal masuk file "Undangan_Pernikahan_Andi.apk". Di grup WA keluarga, tante-tante sudah pada buka duluan.', opts: [
+          { label: 'Abaikan & ingatkan grup', smart: 3, happy: 1, msg: 'Kamu kirim pesan "JANGAN DIBUKA, itu malware!" dan disangka paling pintar.' },
+          { label: 'Install karena penasaran', cost: 1500000, happy: -6, health: -2, msg: 'HP kemasukan iklan judol! Saldo terpotong Rp1,5jt sebelum aplikasi dihapus.' }
+        ] },
+        { id: 'viral', title: 'Kamu Viral di TikTok', tag: 'Medsos', desc: 'Video random kamu (lagi makan bakso sambil kaget) tembus 1,2 juta views. Komennya campur aduk antara "relate" dan "keren banget njir".', opts: [
+          { label: 'Manfaatkan & bikin konten lanjutan', happy: 6, money: 750000, smart: 1, fate: ['drama_viral', 'Viral di TikTok', 'Video bakso kamu 1,2 juta views dan dapat cuan Rp750rb.'], msg: 'Kamu bikin konten lanjutan dan dapat cuan endorse kecil Rp750rb.' },
+          { label: 'Hapus akun & sembunyi', happy: -2, smart: 1, msg: 'Kamu menghapus video. Ketahuan teman kantor dan jadi bahan becandaan.' }
+        ] },
+        { id: 'mertua', title: 'Mertua Datang Tanpa Kabar', tag: 'Keluarga', desc: 'Pintu pagar diketuk. Ternyata mertua datang jauh-jauh naik bus ekonomi membawa dua kardus oleh-oleh dan rencananya nginep tiga hari.', opts: [
+          { label: 'Sambut hangat, belanja lauk Rp350rb', cost: 350000, happy: 7, msg: 'Mertua senang banget. Kamu tidur di kasur, mereka dapat kamar tamu.' },
+          { label: 'Pura-pura tidak di rumah', happy: -5, smart: -1, msg: 'Ketahuan tetangga! Mertua cerita ke seluruh keluarga besar.' },
+          { label: 'Masak sederhana & ngobrol jujur', happy: 3, note: 'Mertua hormat', msg: 'Obrolan panjang tapi hangat. Tidak perlu gengsi.' }
+        ] },
+        { id: 'arisan_kabur', title: 'Ketua Arisan Kabur', tag: 'Uang Warga', desc: 'Ibu bendahara arisan komplek tiba-tiba pindah rumah tanpa pamit. Uang setoran 4 bulan sekalian "ludes" dibawa kabur.', opts: [
+          { label: 'Ikhlas & bikin grup pelacakan', happy: -4, smart: 1, msg: 'Grup pelacakan ramai seminggu, lalu sepakat ikhlas.' },
+          { label: 'Ikut demo ke rumahnya', happy: -2, smart: -1, msg: 'Kamu ikut bikin spanduk "Tante Kembalikan Uang Arisan". Videonya viral lokal.' },
+          { label: 'Somasi lewat LBH Rp150rb', cost: 150000, money: 500000, happy: 3, smart: 2, msg: 'Surat somasi bikin dia panik dan mengembalikan Rp500rb (dari iuran somasi Rp150rb).' }
+        ] },
+        { id: 'warisan', title: 'Rebutan Warisan Tanah', tag: 'Keluarga Besar', desc: 'Om-om berkumpul membahas warisan rumah nenek. Ada yang mau dijual cepat, ada yang mau dipertahankan. Kamu diminta ikut rapat.', opts: [
+          { label: 'Musyawarah kekeluargaan', happy: 4, smart: 1, msg: 'Suasana memanas lalu adem. Semua sepakat menunda keputusan.' },
+          { label: 'Pakai jasa pengacara Rp8jt', cost: 8000000, smart: -1, happy: -3, msg: 'Pengacara kamu bilang surat tanahnya belum lengkap. Uang habis.' },
+          { label: 'Diam saja & pulang duluan', happy: -1, smart: 1, msg: 'Kamu pulang sebelum makan siang. Hemat energi.' }
+        ] },
+        { id: 'pinjam_uang', title: 'Teman Lama Pinjam Uang', tag: 'Pertemanan', desc: 'Rekan SMA yang 4 tahun tak berkabar tiba-tiba chat: "Bro, pinjam Rp500rb dong buat token listrik, besok gue ganti."', opts: [
+          { label: 'Kasih Rp500rb, ikhlas', cost: 500000, happy: 2, fate: ['drama_pinjam', 'Bantu Teman Lama', 'Minjam Rp500rb ke teman lama yang tak berkabar.'], msg: 'Dia bilang "makasih banyak bro, besok gue ganti janji!" (Spoiler: belum tentu.)' },
+          { label: 'Tolak halus, bilang lagi tanggal tua', smart: 2, happy: -1, msg: 'Dia tinggal status WhatsApp. Kamu merasa bersalah sekaligus lega.' },
+          { label: 'Talangi Rp250rb saja', cost: 250000, happy: 1, smart: 1, msg: 'Setengah-setengah. Dia tetap bilang makasih.' }
+        ] },
+        { id: 'hp_hilang', title: 'HP Hilang di Angkot', tag: 'Barang Hilang', desc: 'Kamu baru sadar HP ketinggalan di angkot setelah turun. Sudah 15 menit dan angkotnya sudah jauh.', opts: [
+          { label: 'Lapor SIGNAL & blokir IMEI Rp50rb', cost: 50000, smart: 2, msg: 'Laporan dibuat. HP tidak kembali, tapi data aman.' },
+          { label: 'Kejar angkot sampai terminal', happy: -3, smart: 1, msg: 'Kamu lari-lari pagi-pagi, angkotnya sudah balik arah. Untung ada driver yang jujur lain? Tidak.' },
+          { label: 'Ikhlas & beli HP baru Rp2,5jt', cost: 2500000, happy: -2, smart: 1, msg: 'HP baru, dompet tipis. Setidaknya kamera lebih bagus.' }
+        ] },
+        { id: 'chat_bos', title: 'Bos Chat Jam 22.00', tag: 'Dunia Kerja', desc: 'Notifikasi WhatsApp: "Besok pagi harus ada revisi ya". Dikirim jam 22.00, jelas bukan jam kerja.', opts: [
+          { label: 'Balas "Siap Pak" & kerjakan', happy: -4, money: 400000, msg: 'Bos apresiasi, traktir kamu bonus kecil Rp400rb (kalau ada kantong).' },
+          { label: 'Baru baca besok pagi', happy: 4, smart: 1, msg: 'Pagi harimu tenang. Bos cuma bilang "kok baru dibaca?"' },
+          { label: 'Balas "Mohon maaf Pak, sudah di luar jam kerja"', happy: 2, smart: 2, msg: 'Berani! Bos terdiam, tapi kamu menghargai batasanmu.' }
+        ] },
+        { id: 'gosip_komplek', title: 'Namamu Jadi Bahan Gosip', tag: 'Tetangga', desc: 'Di grup WA komplek beredar cerita kalau kamu "kerja di Jakarta tapi mobilnya jarang ada". Padahal itu mobil tetangga yang parkir sembarangan.', opts: [
+          { label: 'Klarifikasi sopan di grup', happy: 2, smart: 1, msg: 'Kamu klarifikasi dengan bukti foto. Bu Ani langsung ganti topik ke harga cabai.' },
+          { label: 'Bodo amat & hidup terus', happy: 3, msg: 'Kamu mute grup 7 hari. Jiwa tenang.' },
+          { label: 'Balas dengan sindiran pedas', happy: 1, smart: -1, msg: 'Grup langsung ribut. Dua tetangga saling unfriend.' }
+        ] },
+        { id: 'konser', title: 'War Tiket Konser', tag: 'Hiburan', desc: 'Band favoritmu konser di Jakarta. Tiketnya terbang dalam 3 menit — dan kamu beruntung masih dapat satu kursi di antrean.', opts: [
+          { label: 'Beli tiket Rp2,8jt & nonton', cost: 2800000, happy: 12, fate: ['drama_konser', 'Nonton Konser Favorit', 'Berhasil war tiket konser dan nonton dari barisan tengah.'], msg: 'Kamu teriak-teriak bagai disembuhkan. Puas!' },
+          { label: 'Relakan, nonton live streaming', happy: 1, msg: 'Kamu nonton dari HP sambil rebahan. Hemat Rp2,8jt.' }
+        ] },
+        { id: 'om_nikah', title: 'Ditanya "Kapan Nikah?" Saat Kumpul Keluarga', tag: 'Keluarga Besar', desc: 'Acara syukuran keluarga besar. Baru duduk dan ambil gorengan, Om paling bawel sudah membuka interogasi: kapan nikah, gaji berapa, kapan beli rumah?', opts: [
+          { label: 'Jawab sopan: "Doakan saja, Om"', happy: 1, msg: 'Om mengangguk puas lalu balik nanya soal gaji.' },
+          { label: 'Balas julid: "Tunggu warisan dulu, Om"', happy: 4, smart: -1, msg: 'Satu ruangan diam. Ada yang tertawa kecil. Lega!' },
+          { label: 'Kabur ke dapur bantu cuci piring', happy: 2, smart: 1, msg: 'Kamu selamat dari interogasi. Bonus dapat kerupuk.' }
+        ] },
+        { id: 'banjir_kos', title: 'Kamar Kos Kebanjiran', tag: 'Musim Hujan', desc: 'Hujan deras semalaman. Air masuk ke kamar kos sampai mata kaki, menyeret sandal, kabel charger, dan kardus mie instan.', opts: [
+          { label: 'Bersih-bersih sendiri sampai subuh', health: -3, happy: -3, smart: 1, msg: 'Kamar bersih, badan pegal. Kabel charger selamat.' },
+          { label: 'Bayar tukang bersih Rp150rb', cost: 150000, happy: 1, msg: 'Tukang datang dengan sapu ijuk sakti. Beres.' },
+          { label: 'Pindah sementara ke rumah teman', happy: 2, cost: 50000, msg: 'Numpang 2 hari, ngopi-ngopi gratis. Lumayan.' }
+        ] }
+      ];
+
+      window.dramaStart = (id) => {
+        const dr = ensureDramaState();
+        if (dr.active) return showToast('Masih ada drama yang belum selesai!');
+        const k = getCurMonthKey();
+        if (dr.manualKey === k) return showToast('Drama manual bulan ini sudah diambil — tunggu ganti bulan.');
+        const ev = id ? DRAMA_WNI_EVENTS.find((e) => e.id === id) : rand(DRAMA_WNI_EVENTS.filter((e) => e.id !== dr.lastAutoEventId));
+        if (!ev) return;
+        dr.manualKey = k; dr.lastAutoEventId = ev.id;
+        dr.active = { id: ev.id, title: ev.title, tag: ev.tag, desc: ev.desc, startedAge: state.age, startedMonth: state.month || 1 };
+        addLog('Drama WNI', `Drama baru: ${ev.title}.`);
+        saveState(); renderDrama(); showToast(`Drama baru: ${ev.title}!`);
+      };
+      window.dramaResolve = (optIdx) => {
+        const dr = ensureDramaState();
+        if (!dr.active) return showToast('Tidak ada drama aktif.');
+        const ev = DRAMA_WNI_EVENTS.find((e) => e.id === dr.active.id);
+        if (!ev || !ev.opts[optIdx]) return showToast('Pilihan tidak tersedia.');
+        const opt = ev.opts[optIdx];
+        const cost = Number(opt.cost || 0);
+        if (cost > 0 && (state.balance || 0) < cost) return showToast(`Saldo kurang! Butuh ${formatRp(cost)}.`);
+        let deltaMoney = Number(opt.money || 0) - cost;
+        if (deltaMoney < 0) { state.balance = (state.balance || 0) + deltaMoney; addMutasi(`Drama: ${ev.title}`, -deltaMoney, 'debit'); dr.totalSpent += -deltaMoney; }
+        else if (deltaMoney > 0) { state.balance = (state.balance || 0) + deltaMoney; addMutasi(`Drama: ${ev.title}`, deltaMoney, 'credit'); dr.totalEarned += deltaMoney; }
+        if (typeof opt.happy === 'number') state.stats.happy = clamp((state.stats.happy || 50) + opt.happy, 5, 100);
+        if (typeof opt.health === 'number') state.stats.health = clamp((state.stats.health || 50) + opt.health, 5, 100);
+        if (typeof opt.smart === 'number') state.stats.smart = clamp((state.stats.smart || 50) + opt.smart, 5, 100);
+        const msg = opt.msg || 'Drama selesai.';
+        dr.resolved += 1;
+        dr.history.unshift({ id: ev.id, title: ev.title, tag: ev.tag, choice: opt.label, outcome: msg, age: state.age, month: state.month || 1 });
+        if (dr.history.length > 25) dr.history.pop();
+        if (opt.fate) addFateCard(opt.fate[0], opt.fate[1], opt.fate[2], 'amber');
+        if (ev.id === 'viral') captureBranch('Viral di TikTok');
+        addLog('Drama WNI', `${ev.title}: ${opt.label} — ${msg}`);
+        dr.active = null;
+        saveState(); renderDrama(); showToast(msg);
+      };
+
+      function renderDrama() {
+        const el = document.getElementById('view-drama');
+        if (!el || !state) return;
+        const dr = ensureDramaState();
+        const curK = getCurMonthKey();
+        let body = '';
+        if (dr.active) {
+          const ev = DRAMA_WNI_EVENTS.find((e) => e.id === dr.active.id) || dr.active;
+          body = `
+            <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-[#7f1d1d] to-[#450a0a] text-white space-y-2.5 shadow-md border border-amber-400/30">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-mono-id text-[8.5px] font-extrabold uppercase">${ev.tag || 'DRAMA'}</span>
+                <span class="font-mono-id text-[9px] text-rose-200">Usia ${state.age} • Bln ${state.month || 1}</span>
+              </div>
+              <div class="font-display text-xl font-bold leading-tight">${ev.title}</div>
+              <p class="text-[11.5px] text-rose-50 leading-relaxed">${ev.desc}</p>
+            </div>
+            <div class="space-y-2">
+              ${(ev.opts || []).map((o, i) => `<button type="button" onclick="dramaResolve(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2.5 rounded-xl font-extrabold text-[11px] flex items-center justify-between gap-2 cursor-pointer"><span>${o.label}</span>${o.cost ? `<span class="shrink-0 font-mono-id text-[9.5px] text-rose-700">-${formatRp(o.cost)}</span>` : o.money ? `<span class="shrink-0 font-mono-id text-[9.5px] text-emerald-700">+${formatRp(o.money)}</span>` : ''}</button>`).join('')}
+            </div>`;
+        } else {
+          body = `
+            <div class="card-ui rounded-2xl p-4 bg-white space-y-2 text-xs">
+              <div class="font-extrabold text-slate-900">Lagi Tenang, Belum Ada Drama</div>
+              <p class="text-[11px] text-slate-600">Drama WNI datang sendiri tiap ganti bulan (acak) atau kamu bisa cari drama manual 1x per bulan. Setiap pilihan mengubah uang, mood, kesehatan, atau kecerdasan — kadang ninggalin kenangan.</p>
+              <button type="button" onclick="dramaStart()" class="btn-ui w-full ${dr.manualKey === curK ? 'bg-slate-200 text-slate-500' : 'bg-[#7f1d1d] text-amber-300'} py-2.5 rounded-xl font-extrabold cursor-pointer">${dr.manualKey === curK ? 'Drama Manual Bulan Ini Sudah Diambil' : 'Cari Drama Bulan Ini'}</button>
+            </div>`;
+        }
+        const stats = `<div class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-500 uppercase">Tamat</div><div class="font-extrabold text-sm text-slate-900">${dr.resolved}</div></div>
+          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-500 uppercase">Duit Keluar</div><div class="font-extrabold text-[11px] text-rose-700">${formatRp(dr.totalSpent)}</div></div>
+          <div class="card-ui rounded-xl p-2 bg-white"><div class="text-[8.5px] font-mono-id text-slate-500 uppercase">Duit Masuk</div><div class="font-extrabold text-[11px] text-emerald-700">${formatRp(dr.totalEarned)}</div></div>
+        </div>`;
+        const hist = dr.history.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+          <div class="font-extrabold text-slate-900">Catatan Drama Sebelumnya</div>
+          ${dr.history.slice(0, 8).map((h) => `<div class="border-b border-slate-100 pb-2 last:border-b-0 last:pb-0">
+            <div class="flex items-center justify-between gap-2"><span class="font-bold text-[11px] text-slate-800">${h.title}</span><span class="font-mono-id text-[8.5px] text-slate-400 shrink-0">${h.age}th • ${h.month}bln</span></div>
+            <div class="text-[10px] text-slate-500">Pilihan: ${h.choice}</div>
+            <div class="text-[10.5px] text-slate-700">${h.outcome}</div>
+          </div>`).join('')}
+        </div>` : '';
+        el.innerHTML = `${stickyHeader('Drama WNI', 'bg-[#7f1d1d] text-white', `<span class="font-mono-id text-[10px] text-amber-300">${dr.resolved} tamat</span>`)}<div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${body}${stats}${hist}</div>`;
+      }
+      window.renderDrama = renderDrama;
+
+      // ==================== SOSIAL TETANGGA & KOMPLEK ====================
+      const TETANGGA_SEED = [
+        { id: 'suryadi', name: 'Pak Suryadi', role: 'Ketua RT', trait: 'Bijaksana', trust: 62 },
+        { id: 'ani', name: 'Bu Ani', role: 'Juru Gosip Komplek', trait: 'Serba Tahu', trust: 45 },
+        { id: 'joko', name: 'Pak Joko', role: 'Pensiunan', trait: 'Suka Ronda', trust: 55 },
+        { id: 'rina', name: 'Bu Rina', role: 'Bendahara Arisan', trait: 'Teliti', trust: 50 },
+        { id: 'dedi', name: 'Mas Dedi', role: 'Satpam', trait: 'Ramah', trust: 58 },
+        { id: 'sari', name: 'Mbak Sari', role: 'Karyawan', trait: 'Jarang di Rumah', trust: 40 },
+        { id: 'asep', name: 'Kang Asep', role: 'Warung Kelontong', trait: 'Murah Senyum', trust: 65 },
+        { id: 'hendra', name: 'Om Hendra', role: 'Pemilik Mobil Mewah', trait: 'Sombong', trust: 30 }
+      ];
+      const TETANGGA_EVENTS = [
+        { id: 'sakit', title: 'Pak Joko Sakit', desc: 'Pak Joko dirawat di puskesmas karena demam tinggi. Warga berencana jenguk sore ini.', opts: [
+          { label: 'Jenguk bawa buah Rp100rb', cost: 100000, happy: 2, trustId: 'joko', trustDelta: 10, msg: 'Pak Joko terharu. Katanya kamu tetangga paling perhatian.' },
+          { label: 'Titip sumbangan Rp50rb', cost: 50000, allTrust: 2, msg: 'Sumbanganmu dicatat bendahara dengan rapi.' },
+          { label: 'Bodo amat, bukan urusanmu', allTrust: -2, happy: 1, msg: 'Kamu dianggap tetangga yang kurang peduli.' }
+        ] },
+        { id: 'bakti2', title: 'Kerja Bakti Mendadak Minggu Pagi', desc: 'Pak RT mengetuk pintu jam 07.00: "Ayo bersih-bersih saluran air sebelum musim hujan!"', opts: [
+          { label: 'Ikut penuh semangat', allTrust: 4, happy: 1, health: -2, burn: 5, rtrw: 5, msg: 'Kamu pegang cangkul dan jadi pusat perhatian emak-emak.' },
+          { label: 'Titip konsumsi Rp100rb', cost: 100000, allTrust: 2, msg: 'Kamu tidak datang, tapi kue dan kopi kamu diingat warga.' },
+          { label: 'Pura-pura belum bangun', allTrust: -2, happy: 1, msg: 'Jam 09.00 kamu baru bangun. Suasana sudah selesai.' }
+        ] },
+        { id: 'parkir', title: 'Tetangga Minta Numpang Parkir', desc: 'Om Hendra mengetuk pagar: dia butuh tempat parkir mobil 3 hari karena renovasi.', opts: [
+          { label: 'Izinkan dengan senang hati', trustId: 'hendra', trustDelta: 8, happy: -1, msg: 'Om Hendra mengangguk angkuh tapi menyimpan utang budi.' },
+          { label: 'Tolak halus', trustId: 'hendra', trustDelta: -3, happy: 1, msg: 'Dia manyun lalu pergi. Tetangga lain diam-diam setuju.' },
+          { label: 'Sewakan Rp50rb/hari', money: 150000, trustId: 'hendra', trustDelta: -1, msg: 'Kamu dapat Rp150rb, meski Om Hendra sempat menaikkan alis.' }
+        ] },
+        { id: 'hajatan', title: 'Hajatan Anak Bu Rina', desc: 'Bu Rina mengundang satu komplek ke syukuran khitanan anaknya. Ada tenda dan karaoke.', opts: [
+          { label: 'Datang bawa amplop Rp300rb', cost: 300000, happy: 4, allTrust: 2, msg: 'Kamu makan rendang dua piring, pulang membawa goodie bag.' },
+          { label: 'Titip amplop Rp150rb', cost: 150000, allTrust: 1, msg: 'Bu Rina tetap mengirim satu kotak nasi.' },
+          { label: 'Tidak datang & tidak kasih amplop', allTrust: -1, msg: 'Namamu kosong di buku tamu. Bu Ani mencatatnya dengan teliti.' }
+        ] },
+        { id: 'wa_ribut', title: 'Grup WA RT Ribut Soal Sampah', desc: 'Bu Ani menuduh tetangga sebelah buang sampah ke saluran. Grup WA komplek mendadak 87 pesan belum dibaca.', opts: [
+          { label: 'Jadi penengah yang bijak', smart: 2, allTrust: 3, happy: 1, msg: 'Kamu usul jadwal piket sampah dan semua setuju. Pahlawan komplek!' },
+          { label: 'Ikut nyinyir ikut arus', happy: 2, allTrust: -2, msg: 'Huru-hara menambah seru, tapi kamu masuk daftar "tukang ribut".' },
+          { label: 'Mute grup & lanjut hidup', happy: 2, msg: 'Kamu baru buka WA besoknya dan tidak paham apa-apa.' }
+        ] },
+        { id: 'maling', title: 'Motor Tetangga Hilang', desc: 'Motor Pak Joko hilang tadi malam. Warga berencana ronda bergilir dan gotong royong periksa CCTV.', opts: [
+          { label: 'Ikut cari & jaga pos ronda', allTrust: 3, health: -2, burn: 3, happy: 1, msg: 'Kamu ronda sampai subuh. Motor tidak ditemukan, tapi solidaritas naik.' },
+          { label: 'Sumbang kopi & mie instan Rp50rb', cost: 50000, allTrust: 2, msg: 'Pos ronda malam itu penuh kopi dan cerita mistis.' },
+          { label: 'Kunci pintu rapat-rapat', happy: 1, allTrust: -1, msg: 'Kamu pasang kunci ganda. Tetangga menganggapmu kurang guyub.' }
+        ] },
+        { id: 'warung', title: 'Warung Kang Asep Sepi', desc: 'Kang Asep mengeluh warungnya ramai sebelum ada minimarket baru. Dia berharap warga sekitar tetap belanja.', opts: [
+          { label: 'Belanja borongan Rp150rb', cost: 150000, trustId: 'asep', trustDelta: 10, happy: 2, msg: 'Kamu bawa pulang minyak, mie, dan gula. Kang Asep tersenyum lebar.' },
+          { label: 'Promosikan di grup RT', smart: 1, trustId: 'asep', trustDelta: 6, allTrust: 1, msg: 'Beberapa temanmu mulai jajan di tempat Kang Asep lagi.' },
+          { label: 'Lewat saja', trustId: 'asep', trustDelta: -2, msg: 'Warung tetap sepi. Kang Asep menghela napas.' }
+        ] }
+      ];
+
+      function ensureTetanggaState() {
+        if (!state.tetangga) {
+          state.tetangga = {
+            rtName: 'RT 05 / RW 09', harmony: 55, neighbors: [], pendingEvent: null, lastEventId: '', manualKey: '',
+            lastBaktiKey: '', lastRondaKey: '', lastArisanKey: '', lastKondanganKey: '', lastSumbanganKey: '', lastGosipKey: '', lastKasKey: '', history: []
+          };
+        }
+        const tg = state.tetangga;
+        if (!Array.isArray(tg.neighbors) || tg.neighbors.length === 0) {
+          tg.neighbors = TETANGGA_SEED.map((n) => Object.assign({}, n, { lastVisitKey: '', lastAskKey: '', debt: 0 }));
+        }
+        tg.neighbors.forEach((n) => { if (typeof n.trust !== 'number') n.trust = 50; if (typeof n.debt !== 'number') n.debt = 0; });
+        if (!Array.isArray(tg.history)) tg.history = [];
+        tg.harmony = Math.round(tg.neighbors.reduce((s, n) => s + (n.trust || 0), 0) / tg.neighbors.length);
+        return tg;
+      }
+      function tetanggaLog(text) {
+        const tg = ensureTetanggaState();
+        tg.history.unshift({ age: state.age, month: state.month || 1, text });
+        if (tg.history.length > 20) tg.history.pop();
+      }
+      function tetanggaAddAllTrust(delta) {
+        const tg = ensureTetanggaState();
+        tg.neighbors.forEach((n) => { n.trust = clamp((n.trust || 0) + delta, 0, 100); });
+        tg.harmony = Math.round(tg.neighbors.reduce((s, n) => s + n.trust, 0) / tg.neighbors.length);
+      }
+
+      window.tetanggaAction = (act) => {
+        ensureImmersiveState();
+        const tg = ensureTetanggaState();
+        const k = getCurMonthKey();
+        const r = state.rtrw || { support: 25 };
+        const syncRtrw = (d) => { if (state.rtrw) state.rtrw.support = clamp((state.rtrw.support || 0) + d, 0, 100); };
+        if (act === 'bakti') {
+          if (tg.lastBaktiKey === k) return showToast('Kerja bakti bulan ini sudah ikut.');
+          tg.lastBaktiKey = k; tetanggaAddAllTrust(3); syncRtrw(4);
+          if (state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) + 5, 0, 100);
+          state.stats.health = clamp((state.stats.health || 50) - 2, 5, 100);
+          state.stats.happy = clamp((state.stats.happy || 50) + 1, 5, 100);
+          tetanggaLog('Ikut kerja bakti komplek: kepercayaan warga naik.'); saveState(); renderTetangga(); showToast('Kerja bakti: warga makin akrab!');
+        } else if (act === 'ronda') {
+          if (tg.lastRondaKey === k) return showToast('Jadwal ronda bulan ini sudah lewat.');
+          tg.lastRondaKey = k; tetanggaAddAllTrust(2); syncRtrw(2);
+          state.stats.happy = clamp((state.stats.happy || 50) + 2, 5, 100);
+          state.stats.health = clamp((state.stats.health || 50) - 1, 5, 100);
+          tetanggaLog('Ronda malam di pos: ngopi dan cerita hantu komplek.'); saveState(); renderTetangga(); showToast('Ronda malam selesai. Aman terkendali!');
+        } else if (act === 'arisan') {
+          if (tg.lastArisanKey === k) return showToast('Arisan bulan ini sudah disetor.');
+          if (state.balance < 250000) return showToast('Butuh Rp250.000 untuk setoran arisan.');
+          tg.lastArisanKey = k; state.balance -= 250000; addMutasi('Setoran Arisan Komplek', 250000, 'debit');
+          tetanggaAddAllTrust(1);
+          if (Math.random() < 0.3) { state.balance += 2000000; addMutasi('Menang Arisan Komplek', 2000000, 'credit'); tetanggaLog('Ikut arisan komplek dan MENANG Rp2.000.000!'); saveState(); renderTetangga(); showToast('Menang arisan komplek Rp2.000.000!'); }
+          else { tetanggaLog('Ikut arisan komplek: setor Rp250.000.'); saveState(); renderTetangga(); showToast('Setor arisan Rp250.000. Semoga bulan depan menang!'); }
+        } else if (act === 'kondangan') {
+          if (tg.lastKondanganKey === k) return showToast('Sudah kondangan bulan ini.');
+          if (state.balance < 250000) return showToast('Butuh Rp250.000 untuk amplop.');
+          tg.lastKondanganKey = k; state.balance -= 250000; addMutasi('Amplop Kondangan Tetangga', 250000, 'debit');
+          tetanggaAddAllTrust(1);
+          state.stats.happy = clamp((state.stats.happy || 50) + 3, 5, 100);
+          tetanggaLog('Kondangan hajatan tetangga: bawa amplop Rp250.000, makan rendang.'); saveState(); renderTetangga(); showToast('Kondangan: ketemu banyak tetangga!');
+        } else if (act === 'sumbangan') {
+          if (tg.lastSumbanganKey === k) return showToast('Sudah ikut sumbangan bulan ini.');
+          if (state.balance < 150000) return showToast('Butuh Rp150.000 untuk sumbangan warga.');
+          tg.lastSumbanganKey = k; state.balance -= 150000; addMutasi('Sumbangan Warga (Sakit/Takziah)', 150000, 'debit');
+          tetanggaAddAllTrust(2); syncRtrw(2);
+          state.stats.happy = clamp((state.stats.happy || 50) + 1, 5, 100);
+          tetanggaLog('Ikut sumbangan warga komplek Rp150.000.'); saveState(); renderTetangga(); showToast('Sumbangan diterima. Warga makin segan.');
+        } else if (act === 'kas') {
+          if (tg.lastKasKey === k) return showToast('Kas RT bulan ini sudah dibayar.');
+          if (state.balance < 100000) return showToast('Butuh Rp100.000 untuk kas RT.');
+          tg.lastKasKey = k; state.balance -= 100000; addMutasi('Iuran Kas RT', 100000, 'debit');
+          tetanggaAddAllTrust(2); syncRtrw(2);
+          tetanggaLog('Setor iuran kas RT Rp100.000.'); saveState(); renderTetangga(); showToast('Kas RT lunas. Kamu warga teladan!');
+        } else if (act === 'gosip') {
+          if (tg.lastGosipKey === k) return showToast('Gosip bulan ini sudah habis.');
+          tg.lastGosipKey = k;
+          const ani = tg.neighbors.find((n) => n.id === 'ani'); if (ani) ani.trust = clamp(ani.trust + 6, 0, 100);
+          tetanggaAddAllTrust(-1);
+          state.stats.happy = clamp((state.stats.happy || 50) + 2, 5, 100);
+          tetanggaLog('Ikut nongkrong di pos ronda dengar gosip komplek.'); saveState(); renderTetangga(); showToast('Kamu dapat info terbaru (yang belum tentu benar).');
+        } else if (act === 'cari_isu') {
+          if (tg.pendingEvent) return showToast('Masih ada kejadian warga yang belum diurus.');
+          if (tg.manualKey === k) return showToast('Isu warga bulan ini sudah dicari. Tunggu ganti bulan.');
+          const pool = TETANGGA_EVENTS.filter((e) => e.id !== tg.lastEventId);
+          const ev = rand(pool); if (!ev) return;
+          tg.manualKey = k; tg.pendingEvent = ev.id; tg.lastEventId = ev.id;
+          saveState(); renderTetangga(); showToast(`Info komplek: ${ev.title}`);
+        }
+      };
+      window.tetanggaVisit = (id) => {
+        const tg = ensureTetanggaState(); const n = tg.neighbors.find((x) => x.id === id); if (!n) return;
+        const k = getCurMonthKey();
+        if (n.lastVisitKey === k) return showToast(`Sudah sambang ${n.name} bulan ini.`);
+        n.lastVisitKey = k;
+        const gain = randInt(4, 8);
+        n.trust = clamp(n.trust + gain, 0, 100);
+        state.stats.happy = clamp((state.stats.happy || 50) + 1, 5, 100);
+        tg.harmony = Math.round(tg.neighbors.reduce((s, x) => s + x.trust, 0) / tg.neighbors.length);
+        const snacks = ['gorengan hangat', 'teh manis', 'kopi tubruk', 'pisang goreng'];
+        tetanggaLog(`Sambang ${n.name}: ngobrol santai sambil ${rand(snacks)}, kepercayaan +${gain}.`);
+        addLog('Tetangga', `Sambang ${n.name}: trust +${gain}.`);
+        saveState(); renderTetangga(); showToast(`${n.name} makin akrab! (+${gain} kepercayaan)`);
+      };
+      window.tetanggaAsk = (id) => {
+        const tg = ensureTetanggaState(); const n = tg.neighbors.find((x) => x.id === id); if (!n) return;
+        const k = getCurMonthKey();
+        if (n.lastAskKey === k) return showToast(`Sudah minta tolong ${n.name} bulan ini.`);
+        n.lastAskKey = k;
+        if ((n.trust || 0) < 60) {
+          const lose = 1; n.trust = clamp(n.trust - lose, 0, 100);
+          tetanggaLog(`Minta pinjam uang ke ${n.name}: ditolak halus karena belum akrab.`);
+          saveState(); renderTetangga(); showToast(`${n.name} menolak halus (butuh kepercayaan 60+).`);
+          return;
+        }
+        n.debt = (n.debt || 0) + 500000;
+        n.trust = clamp(n.trust - 4, 0, 100);
+        state.balance += 500000; addMutasi(`Pinjam Uang Tetangga (${n.name})`, 500000, 'credit');
+        tetanggaLog(`Pinjam Rp500.000 ke ${n.name} (utang tercatat, trust -4).`);
+        saveState(); renderTetangga(); showToast(`Pinjam Rp500rb ke ${n.name}. Jangan lupa bayar!`);
+      };
+      window.tetanggaPayDebt = (id) => {
+        const tg = ensureTetanggaState(); const n = tg.neighbors.find((x) => x.id === id); if (!n) return;
+        const debt = n.debt || 0;
+        if (debt <= 0) return showToast('Tidak ada utang ke tetangga ini.');
+        if ((state.balance || 0) < debt) return showToast(`Saldo kurang! Butuh ${formatRp(debt)}.`);
+        state.balance -= debt; addMutasi(`Bayar Utang ke ${n.name}`, debt, 'debit');
+        n.debt = 0; n.trust = clamp(n.trust + 6, 0, 100);
+        tg.harmony = Math.round(tg.neighbors.reduce((s, x) => s + x.trust, 0) / tg.neighbors.length);
+        tetanggaLog(`Lunasi utang ${formatRp(debt)} ke ${n.name}: trust +6.`);
+        saveState(); renderTetangga(); showToast(`Utang ke ${n.name} lunas! Kepercayaan naik.`);
+      };
+      window.tetanggaEventResolve = (idx) => {
+        const tg = ensureTetanggaState();
+        const ev = TETANGGA_EVENTS.find((e) => e.id === tg.pendingEvent);
+        if (!ev || !ev.opts[idx]) return showToast('Tidak ada kejadian warga aktif.');
+        const opt = ev.opts[idx];
+        const cost = Number(opt.cost || 0);
+        if (cost > 0 && (state.balance || 0) < cost) return showToast(`Saldo kurang! Butuh ${formatRp(cost)}.`);
+        if (cost > 0) { state.balance -= cost; addMutasi('Warga: ' + ev.title, cost, 'debit'); }
+        if (typeof opt.money === 'number' && opt.money > 0) { state.balance += opt.money; addMutasi('Warga: ' + ev.title, opt.money, 'credit'); }
+        if (typeof opt.happy === 'number') state.stats.happy = clamp((state.stats.happy || 50) + opt.happy, 5, 100);
+        if (typeof opt.health === 'number') state.stats.health = clamp((state.stats.health || 50) + opt.health, 5, 100);
+        if (typeof opt.smart === 'number') state.stats.smart = clamp((state.stats.smart || 50) + opt.smart, 5, 100);
+        if (typeof opt.burn === 'number' && state.healthSys) state.healthSys.burnout = clamp((state.healthSys.burnout || 0) + opt.burn, 0, 100);
+        if (typeof opt.rtrw === 'number' && state.rtrw) state.rtrw.support = clamp((state.rtrw.support || 0) + opt.rtrw, 0, 100);
+        if (typeof opt.allTrust === 'number') tetanggaAddAllTrust(opt.allTrust);
+        if (opt.trustId) { const n = tg.neighbors.find((x) => x.id === opt.trustId); if (n) n.trust = clamp(n.trust + (opt.trustDelta || 0), 0, 100); }
+        tg.harmony = Math.round(tg.neighbors.reduce((s, x) => s + x.trust, 0) / tg.neighbors.length);
+        tg.lastEventId = ev.id; tg.pendingEvent = null;
+        const msg = opt.msg || 'Selesai.';
+        tetanggaLog(`${ev.title}: ${opt.label}`);
+        addLog('Tetangga', `${ev.title}: ${msg}`);
+        saveState(); renderTetangga(); showToast(msg);
+      };
+
+      function renderTetangga() {
+        const el = document.getElementById('view-tetangga');
+        if (!el || !state) return;
+        ensureImmersiveState();
+        const tg = ensureTetanggaState();
+        const k = getCurMonthKey();
+        const ev = TETANGGA_EVENTS.find((e) => e.id === tg.pendingEvent);
+        const harmony = tg.harmony || 0;
+        const hLabel = harmony >= 80 ? 'Kampung Guyub Banget' : harmony >= 60 ? 'Rukun & Akrab' : harmony >= 40 ? 'Biasa Saja' : 'Dingin & Saling Acuh';
+        const evHtml = ev ? `
+          <div class="card-ui rounded-2xl p-3.5 bg-emerald-50 border-2 border-emerald-300 space-y-2 text-xs">
+            <div class="font-extrabold text-slate-900">${ev.title}</div>
+            <p class="text-[11px] text-slate-700">${ev.desc}</p>
+            <div class="space-y-1.5">${ev.opts.map((o, i) => `<button type="button" onclick="tetanggaEventResolve(${i})" class="btn-ui w-full text-left bg-white border border-slate-200 hover:border-slate-400 px-3 py-2 rounded-xl font-bold text-[11px] flex justify-between gap-2 cursor-pointer"><span>${o.label}</span>${o.cost ? `<span class="shrink-0 font-mono-id text-[9.5px] text-rose-700">-${formatRp(o.cost)}</span>` : o.money ? `<span class="shrink-0 font-mono-id text-[9.5px] text-emerald-700">+${formatRp(o.money)}</span>` : ''}</button>`).join('')}</div>
+          </div>` : '';
+        const btn = (act, keyName, title, sub, icon, cls) => `<button type="button" onclick="tetanggaAction('${act}')" class="btn-ui ${tg[keyName] === k ? 'bg-slate-200 text-slate-500' : cls} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">${icon} ${title}<br><span class="text-[9px] font-mono-id text-slate-600">${tg[keyName] === k ? 'Sudah bulan ini' : sub}</span></button>`;
+        const wargaHtml = tg.neighbors.map((n) => {
+          const tr = Math.round(n.trust || 0);
+          const visitDone = n.lastVisitKey === k, askDone = n.lastAskKey === k;
+          return `<div class="card-ui rounded-2xl p-3 bg-white space-y-1.5 text-xs">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-sm flex items-center justify-center shrink-0">${(n.name || '?').replace(/^(Pak|Bu|Mas|Mbak|Kang|Om)\s+/, '').slice(0, 1)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="font-extrabold text-[12px] text-slate-900 truncate">${n.name}</div>
+                <div class="text-[9.5px] text-slate-500 truncate">${n.role} • ${n.trait}${n.debt ? ` • Utang ${formatRp(n.debt)}` : ''}</div>
+              </div>
+              <span class="font-mono-id text-[10px] font-extrabold ${tr >= 70 ? 'text-emerald-700' : tr >= 45 ? 'text-amber-700' : 'text-rose-700'}">${tr}</span>
+            </div>
+            <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${tr >= 70 ? 'bg-emerald-500' : tr >= 45 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${tr}%"></div></div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="tetanggaVisit('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg ${visitDone ? 'bg-slate-200 text-slate-500' : 'bg-emerald-600 text-white'} font-extrabold text-[9.5px] cursor-pointer">${visitDone ? 'Sudah Sambang' : 'Sambang / Ngobrol'}</button>
+              ${n.debt > 0 ? `<button type="button" onclick="tetanggaPayDebt('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[9.5px] cursor-pointer">Bayar Utang ${formatRp(n.debt)}</button>` : `<button type="button" onclick="tetanggaAsk('${n.id}')" class="btn-ui flex-1 py-1.5 rounded-lg ${askDone ? 'bg-slate-200 text-slate-500' : 'bg-slate-100 text-slate-800'} font-extrabold text-[9.5px] cursor-pointer">${askDone ? 'Sudah Minta' : 'Pinjam Rp500rb'}</button>`}
+            </div>
+          </div>`;
+        }).join('');
+        const histHtml = tg.history.length ? `<div class="card-ui rounded-2xl p-3.5 bg-white space-y-1.5 text-xs">
+          <div class="font-extrabold text-slate-900">Catatan Warga</div>
+          ${tg.history.slice(0, 6).map((h) => `<div class="text-[10px] border-b border-slate-100 pb-1.5 last:border-b-0 last:pb-0"><span class="font-mono-id text-slate-400">${h.age}th/${h.month}bln</span> — <span class="text-slate-700">${h.text}</span></div>`).join('')}
+        </div>` : '';
+        const body = `
+          <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-emerald-900 to-[#0f2942] text-white space-y-2.5 shadow-md">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[9px] font-mono-id uppercase text-emerald-300">${tg.rtName} • ${state.city?.name || 'Jakarta'}</div>
+                <div class="font-extrabold text-base">Sosial Tetangga & Komplek</div>
+                <div class="text-[10px] text-emerald-100">Jabatan warga: ${state.rtrw?.rank || 'Warga Biasa'} • Dukungan RT: ${state.rtrw?.support || 0}/100</div>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-300 text-emerald-950 font-mono-id text-[9px] font-extrabold">${harmony}/100</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-[9.5px] font-mono-id text-emerald-100"><span>Kerukunan Warga: ${hLabel}</span><span>${tg.neighbors.length} tetangga</span></div>
+              <div class="h-2 bg-white/15 rounded-full overflow-hidden mt-1"><div class="h-full ${harmony >= 70 ? 'bg-emerald-400' : harmony >= 45 ? 'bg-amber-300' : 'bg-rose-400'}" style="width:${harmony}%"></div></div>
+            </div>
+          </div>
+          ${evHtml}
+          <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
+            <div class="flex items-center justify-between"><span class="font-extrabold text-slate-900">Kegiatan Warga (Bulan Ini)</span><span class="font-mono-id text-[9px] text-slate-400">1x/bulan masing-masing</span></div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${btn('bakti', 'lastBaktiKey', 'Kerja Bakti', 'Trust +3 • RT +4 • Burnout +5', '🧹', 'bg-white border border-slate-200 text-slate-800')}
+              ${btn('ronda', 'lastRondaKey', 'Ronda Malam', 'Trust +2 • Happy +2', '🌙', 'bg-white border border-slate-200 text-slate-800')}
+              ${btn('arisan', 'lastArisanKey', 'Arisan RT', 'Rp250rb • Peluang menang Rp2jt', '🎲', 'bg-amber-50 border border-amber-300 text-amber-950')}
+              ${btn('kondangan', 'lastKondanganKey', 'Kondangan', 'Amplop Rp250rb • Happy +3', '🎉', 'bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-900')}
+              ${btn('sumbangan', 'lastSumbanganKey', 'Sumbangan Warga', 'Rp150rb • Trust +2 • RT +2', '🤝', 'bg-white border border-slate-200 text-slate-800')}
+              ${btn('kas', 'lastKasKey', 'Iuran Kas RT', 'Rp100rb • Trust +2', '💵', 'bg-white border border-slate-200 text-slate-800')}
+              ${btn('gosip', 'lastGosipKey', 'Nongkrong & Gosip', 'Happy +2 • Trust -1 • Bu Ani +6', '☕', 'bg-white border border-slate-200 text-slate-800')}
+              <button type="button" onclick="tetanggaAction('cari_isu')" class="btn-ui ${tg.pendingEvent ? 'bg-slate-200 text-slate-500' : tg.manualKey === k ? 'bg-slate-200 text-slate-500' : 'bg-[#0f2942] text-amber-300'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">📰 Cari Isu Warga<br><span class="text-[9px] font-mono-id text-slate-300/80">${tg.pendingEvent ? 'Selesaikan kejadian aktif' : tg.manualKey === k ? 'Sudah bulan ini' : '1x/bulan • Acak'}</span></button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1"><span class="text-xs font-black text-slate-800">Warga & Tetangga</span><span class="text-[9px] font-mono-id text-slate-400">Kepercayaan 0–100</span></div>
+            ${wargaHtml}
+          </div>
+          ${histHtml}`;
+        el.innerHTML = `${stickyHeader('Tetangga & Komplek', 'bg-emerald-900 text-white', `<span class="font-mono-id text-[10px] text-emerald-200">${harmony}/100 rukun</span>`)}<div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${body}</div>`;
+      }
+      window.renderTetangga = renderTetangga;
 
       // ---- RENDER HUB 1: KEHIDUPAN RI ----
       function renderKehidupan() {

@@ -613,6 +613,21 @@
                 <span class="tile-icon-box w-10 h-10 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
                 <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">Pekerjaan</span>
               </button>
+<button onclick="openApp('worklife')" class="app-tile py-2.5 px-1 flex flex-col items-center relative">
+                <span class="absolute top-1 right-1 bg-indigo-600 text-white font-mono-id text-[7px] font-bold px-1 rounded-full">NEW</span>
+                <span class="tile-icon-box w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M15 9h4a2 2 0 0 1 2 2v10"/><path d="M8 7h4M8 11h4M8 15h4"/></svg></span>
+                <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">Dunia Kerja</span>
+              </button>
+<button onclick="openApp('drama')" class="app-tile py-2.5 px-1 flex flex-col items-center relative">
+                <span class="absolute top-1 right-1 bg-rose-600 text-white font-mono-id text-[7px] font-bold px-1 rounded-full">NEW</span>
+                <span class="tile-icon-box w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24"><path d="M4 4h7v7a3.5 3.5 0 0 1-7 0z"/><path d="M13 4h7v7a3.5 3.5 0 0 1-7 0z"/><path d="M7.5 8h.01M16.5 8h.01M8 15c2 2.5 6 2.5 8 0"/></svg></span>
+                <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">Drama WNI</span>
+              </button>
+<button onclick="openApp('tetangga')" class="app-tile py-2.5 px-1 flex flex-col items-center relative">
+                <span class="absolute top-1 right-1 bg-emerald-600 text-white font-mono-id text-[7px] font-bold px-1 rounded-full">NEW</span>
+                <span class="tile-icon-box w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></span>
+                <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">Tetangga</span>
+              </button>
 <button onclick="openApp('politik')" class="app-tile py-2.5 px-1 flex flex-col items-center">
                 <span class="tile-icon-box w-10 h-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24"><path d="M3 21h18M4 18h16M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/></svg></span>
                 <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">Politik RI</span>
@@ -738,6 +753,9 @@
       <div id="view-ekspansi" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3f0e8]"></div>
       <div id="view-medis" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3f0e8]"></div>
       <div id="view-wniplus" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3f0e8]"></div>
+      <div id="view-worklife" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3efe6]"></div>
+      <div id="view-drama" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3efe6]"></div>
+      <div id="view-tetangga" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3efe6]"></div>
       <nav id="subAppDock" class="hidden shrink-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2 z-40">
         <button type="button" onclick="returnHome()" class="btn-ui flex-1 bg-slate-900 text-white rounded-xl py-2 text-xs font-extrabold flex items-center justify-center gap-1.5">&larr; Kembali ke Beranda</button>
         <button type="button" onclick="if(typeof window.openBgmPickerModal==='function'){window.openBgmPickerModal();}else{toggleBgm();}" class="bgm-toggle-btn btn-ui bg-slate-100 text-slate-800 rounded-xl px-2.5 py-2 text-[10px] font-mono-id font-bold shrink-0 inline-flex items-center gap-1"><span class="eq-bars"><i></i><i></i><i></i></span><span>BGM</span></button>
