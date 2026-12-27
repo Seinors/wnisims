@@ -21531,7 +21531,7 @@ function ageUp() {
               </div>
               ${wl.status !== 'tetap' ? `<button type="button" onclick="worklifeAskPermanent()" class="btn-ui w-full ${(wl.monthsWorked >= 6 && (perf >= 72 || wl.bossMood === 'Baik')) ? 'bg-[#0f2942] text-amber-300' : 'bg-slate-100 border border-slate-200 text-slate-700'} py-2.5 rounded-xl font-extrabold cursor-pointer">Ajukan Jadi Karyawan Tetap (Min. 6 bln, Kinerja 72+ / Bos Mood Baik)</button>` : `<div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-center">Karyawan Tetap — Status Aman</div>`}
             </div>
-            <button type="button" onclick="openApp('kehidupan'); if (typeof setKehidupanTab === 'function') setKehidupanTab('kesehatan');" class="btn-ui w-full bg-sky-50 border border-sky-200 text-sky-900 py-2 rounded-xl font-extrabold text-[10.5px] cursor-pointer">Butuh Istirahat? Buka Istirahat &amp; Healing di Kehidupan RI &rarr;</button>
+            <button type="button" onclick="openApp('kehidupan'); if (typeof setKehidupanTab === 'function') setKehidupanTab('istirahat');" class="btn-ui w-full bg-sky-50 border border-sky-200 text-sky-900 py-2 rounded-xl font-extrabold text-[10.5px] cursor-pointer">Butuh Istirahat? Buka Istirahat &amp; Healing di Kehidupan RI &rarr;</button>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="font-extrabold text-slate-900">Proyek Freelance / Remote</div>
               <div class="flex justify-between text-[10px] font-mono-id text-slate-700"><span>Total: ${wl.sideCount || 0}x • Burnout: ${burn}/100</span><span>${formatRp(wl.sideTotal || 0)}</span></div>
@@ -21991,7 +21991,7 @@ function ageUp() {
         const el = document.getElementById('view-kehidupan');
         if (!el || !state) return;
         ensureImmersiveState();
-        const tabs = [['cuaca','Cuaca'],['kesehatan','BPJS'],['slik','SLIK'],['hukum','Hukum'],['rtrw','RT/RW'],['mudik','Mudik'],['timeline','Album']];
+        const tabs = [['cuaca','Cuaca'],['kesehatan','BPJS'],['istirahat','Istirahat'],['slik','SLIK'],['hukum','Hukum'],['rtrw','RT/RW'],['mudik','Mudik'],['timeline','Album']];
         const tabBar = `<div class="flex gap-1 overflow-x-auto pb-1">${tabs.map(([id,lbl])=>`<button type="button" onclick="setKehidupanTab('${id}')" class="btn-ui px-2.5 py-1.5 rounded-xl text-[10px] font-bold shrink-0 ${kehidupanTab===id?'bg-[#0b1220] text-amber-300':'bg-white text-slate-700'}">${lbl}</button>`).join('')}</div>`;
         let body = '';
 
@@ -22038,9 +22038,20 @@ function ageUp() {
               <button type="button" onclick="visitHospital('swasta')" class="btn-ui bg-sky-700 text-white py-2.5 rounded-xl font-bold">RS Swasta (${formatRp(Math.round(1800000*(1-curPlan.cover/100)))})</button>
               <button type="button" onclick="doStressTherapy()" class="btn-ui col-span-2 bg-emerald-600 text-white py-2.5 rounded-xl font-bold">Terapi Stres &amp; Check-Up (Rp750rb)</button>
             </div>
+`;
+        } else if (kehidupanTab === 'istirahat') {
+          const h = state.healthSys;
+          const curK = getCurMonthKey();
+          if (!h.recoveryKeys || typeof h.recoveryKeys !== 'object') h.recoveryKeys = {};
+          worklifeEnergySync();
+          body = `
+            <div class="card-ui rounded-2xl p-3.5 bg-gradient-to-br from-teal-800 to-emerald-900 text-white space-y-1.5 text-xs shadow-md">
+              <div class="flex items-center justify-between gap-2"><span class="font-extrabold">Istirahat &amp; Healing</span><span class="font-mono-id text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-emerald-50">Burnout ${h.burnout}/100</span></div>
+              <p class="text-[10.5px] text-emerald-50 leading-relaxed">Alternatif selain terapi &amp; RS: pilih yang sesuai dompet dan tenaga. Tiap aksi 1x per bulan; olahraga butuh burnout di bawah 80.</p>
+              <div class="text-[10px] font-mono-id text-emerald-100">Status: ${h.condition}</div>
+            </div>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
-              <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Istirahat &amp; Healing</span><span class="font-mono-id text-[9px] text-slate-600">1x/bulan per aksi</span></div>
-              <p class="text-[10.5px] text-slate-700">Alternatif selain terapi: pilih yang sesuai dompet &amp; tenaga. Olahraga butuh burnout di bawah 80.</p>
+              <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Pilih Aktivitas Pemulihan</span><span class="font-mono-id text-[9px] text-slate-600">1x/bulan per aksi</span></div>
               <div class="grid grid-cols-2 gap-1.5">
                 ${RECOVERY_ACTIONS.map((a) => {
                   const done = h.recoveryKeys[a.id] === curK;
@@ -22049,6 +22060,7 @@ function ageUp() {
                   return `<button type="button" onclick="doRecovery('${a.id}')" class="btn-ui ${blocked ? 'bg-slate-100 border border-slate-200 text-slate-700' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold text-left cursor-pointer">${a.icon} ${a.label}<br><span class="text-[9px] font-mono-id text-slate-700">${done ? 'Sudah bulan ini' : (a.cost ? formatRp(a.cost) + ' • ' : 'Gratis • ')}Burnout ${a.burn}${a.hp ? ' • HP +' + a.hp : ''}${a.happy ? ' • Happy +' + a.happy : ''}</span></button>`;
                 }).join('')}
               </div>
+              <div class="text-[9.5px] text-slate-600">Butuh bantuan medis? Terapi &amp; RS ada di tab <button type="button" onclick="setKehidupanTab('kesehatan')" class="font-extrabold text-[#0f2942] underline cursor-pointer">BPJS</button>.</div>
             </div>`;
         } else if (kehidupanTab === 'slik') {
           const sl = state.slik;
