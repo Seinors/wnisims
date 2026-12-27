@@ -195,10 +195,12 @@
     try {
       if (st && backup) {
         const clean = JSON.parse(backup);
+        delete clean.polSim; delete clean.politics;
+        if (clean.diaspora) { clean.diaspora.active = false; clean.diaspora.countryId = ''; clean.diaspora.countryCode = ''; clean.diaspora.country = ''; clean.diaspora.city = ''; clean.diaspora.permit = { active: false, type: '', countryId: '', expiryAge: null, workRights: '', familyRights: '' }; clean.diaspora.employment = { active: false, role: '', salaryLocal: 0, taxPct: 0, cur: '', sponsor: '', monthsLeft: 0, monthsTotal: 0, history: [] }; if (clean.diaspora.finance) clean.diaspora.finance.localBankBalance = 0; }
         Object.keys(st).forEach((k) => { if (!(k in clean)) delete st[k]; });
         Object.assign(st, clean);
       }
-      if (rawSave !== null) localStorage.setItem(SAVE_KEY, rawSave);
+      if (typeof window.saveState === 'function') window.saveState();
       if (typeof window.closeModal === 'function') window.closeModal();
     } catch (e) { dbg.push('restore-err=' + e); }
     try { localStorage.removeItem(LOCK); } catch (e) {}
