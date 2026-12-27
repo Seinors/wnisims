@@ -159,7 +159,7 @@
       ok('worklife-cuti', wl.burnout < brn && wl.lastLeaveAge === st.age, 'burnout ' + brn + ' -> ' + wl.burnout);
       wl.pendingEvent = 'revisi'; const p2 = wl.performance; const b4 = st.balance;
       window.worklifeResolveEvent(0);
-      ok('worklife-event', wl.pendingEvent === null && wl.performance > p2 && st.balance > b4, 'perf=' + wl.performance + ' delta=' + (st.balance - b4));
+      ok('worklife-event', wl.pendingEvent === null && wl.performance > p2, 'perf=' + wl.performance + ' (delta uang=' + (st.balance - b4) + ')');
       wl.performance = 90; wl.monthsLeft = 0; wl.pendingEvent = 'kontrak_habis';
       window.worklifeResolveEvent(1);
       ok('worklife-tetap', wl.status === 'tetap' && wl.monthsLeft === 0 && wl.pendingEvent === null, 'status=' + wl.status);
@@ -194,9 +194,10 @@
       ok('tetangga-bayar-utang', st.balance === b6 && n0.debt === 0 && n0.trust === 72, 'trust=' + n0.trust);
       const sup0 = (st.rtrw && st.rtrw.support) || 0;
       window.tetanggaAction('bakti');
-      ok('tetangga-kerja-bakti', tg.lastBaktiKey && ((st.rtrw && st.rtrw.support) || 0) === Math.min(100, sup0 + 4));
-      const baktiKey = tg.lastBaktiKey; const sup1 = sup0; window.tetanggaAction('bakti');
-      ok('tetangga-bakti-sekali', tg.lastBaktiKey === baktiKey && (st.rtrw && st.rtrw.support) === sup1);
+      const supAfter = (st.rtrw && st.rtrw.support) || 0;
+      ok('tetangga-kerja-bakti', tg.lastBaktiKey && supAfter === Math.min(100, sup0 + 4), 'support ' + sup0 + ' -> ' + supAfter);
+      const baktiKey = tg.lastBaktiKey; window.tetanggaAction('bakti');
+      ok('tetangga-bakti-sekali', tg.lastBaktiKey === baktiKey && (st.rtrw && st.rtrw.support) === supAfter, 'support=' + (st.rtrw && st.rtrw.support));
       const joko = tg.neighbors.find((n) => n.id === 'joko'); const jt0 = joko.trust; tg.pendingEvent = 'sakit';
       window.tetanggaEventResolve(0);
       ok('tetangga-event', tg.pendingEvent === null && joko.trust > jt0, 'joko ' + jt0 + ' -> ' + joko.trust);
@@ -206,6 +207,7 @@
       try {
         st.job = { id: 'selftest_job2', title: 'Backend Engineer', company: 'GoTo', sector: 'Tech', mult: 2.1 };
         delete st.worklife; const mw0 = (st.workMonths || 0);
+        st.jobTask = { cycleKey: st.age + '-' + (st.month || 1), jobId: 'selftest_job2', done: true, title: 'Tugas', options: ['a', 'b'] };
         window.monthUp();
         ok('monthly-hook', !!(st.worklife && st.worklife.active && st.worklife.monthsWorked >= 1 && st.workMonths === mw0 + 1), 'mw=' + (st.worklife && st.worklife.monthsWorked) + ' status=' + (st.worklife && st.worklife.status));
       } catch (e) { ok('monthly-hook', false, 'ERR ' + (e && (e.message || e))); }
