@@ -1340,6 +1340,145 @@
  });
  return out;
       })();
+ // ==================== PENDIDIKAN & LOWONGAN KERJA REALISTIS ====================
+ function getPlayerEduFlags() {
+   if (!state) return { SMA: false, SMK: false, S1: false, S2: false, S3: false };
+   const edu = state.edu || {};
+   const deg = state.degrees || {};
+   const s1 = Boolean(state.degree || deg.s1);
+   const s2 = Boolean(deg.s2);
+   const s3 = Boolean(deg.s3);
+   const lulusSMA = Boolean((edu.gradScores && edu.gradScores.sma12) || (state.examsPassed && state.examsPassed.sma12) || s1 || ((state.age || 17) >= 18));
+   return { SMA: lulusSMA, SMK: lulusSMA, S1: s1, S2: s2, S3: s3 };
+ }
+ function meetsEduRequirement(req) {
+   if (!req || req === 'SMA/SMK') return getPlayerEduFlags().SMA;
+   return Boolean(getPlayerEduFlags()[req]);
+ }
+ function eduReqToast(req) {
+   if (req === 'S2') return 'Wajib gelar S2 (Magister)!';
+   if (req === 'S3') return 'Wajib gelar S3 (Doktor)!';
+   if (req === 'S1') return 'Wajib lulus S1 / punya Ijazah!';
+   return 'Wajib pendidikan minimal SMA/SMK/sederajat!';
+ }
+ window.getPlayerEduFlags = getPlayerEduFlags;
+ window.meetsEduRequirement = meetsEduRequirement;
+
+ const JOBS_EXTRA = [
+   // ---- SMA/SMK ----
+   { sector:'Retail', title:'Store Crew / Kasir', company:'PT Indomarco Prismatama (Indomaret)', eduReq:'SMA/SMK', mult:0.95, minAge:17, minSmart:24 },
+   { sector:'Retail', title:'Pramuniaga / Beauty Advisor', company:'PT Sumber Alfaria Trijaya (Alfamart)', eduReq:'SMA/SMK', mult:0.98, minAge:17, minSmart:26 },
+   { sector:'Retail', title:'Sales Assistant', company:'PT Matahari Department Store', eduReq:'SMA/SMK', mult:1.0, minAge:17, minSmart:28 },
+   { sector:'F&B', title:'Barista', company:'PT Sari Coffee Indonesia (Starbucks)', eduReq:'SMA/SMK', mult:1.0, minAge:17, minSmart:28 },
+   { sector:'F&B', title:'Crew Restoran', company:'PT Fast Food Indonesia (KFC)', eduReq:'SMA/SMK', mult:0.92, minAge:17, minSmart:22 },
+   { sector:'F&B', title:'Barista / Crew Kopi', company:'PT Kopi Kenangan', eduReq:'SMA/SMK', mult:0.98, minAge:17, minSmart:26 },
+   { sector:'Logistik', title:'Kurir Pengantaran', company:'PT Jalur Nugraha Ekakurir (JNE)', eduReq:'SMA/SMK', mult:1.0, minAge:18, minSmart:26, reqSimC:true },
+   { sector:'Logistik', title:'Sorting / Gudang', company:'PT Eka Surya Khatulistiwa (J&T Express)', eduReq:'SMA/SMK', mult:0.95, minAge:18, minSmart:24 },
+   { sector:'Logistik', title:'Petugas Loket / Kurir', company:'PT Pos Indonesia (Persero)', eduReq:'SMA/SMK', mult:0.95, minAge:18, minSmart:28 },
+   { sector:'Manufaktur', title:'Operator Produksi', company:'PT Astra Honda Motor', eduReq:'SMA/SMK', mult:1.22, minAge:18, minSmart:32 },
+   { sector:'Manufaktur', title:'Operator Produksi', company:'PT Toyota Motor Manufacturing Indonesia', eduReq:'SMA/SMK', mult:1.24, minAge:18, minSmart:34 },
+   { sector:'Manufaktur', title:'Operator Produksi', company:'PT Unilever Indonesia Tbk', eduReq:'SMA/SMK', mult:1.18, minAge:18, minSmart:32 },
+   { sector:'Manufaktur', title:'QC Produksi', company:'PT Kalbe Farma Tbk', eduReq:'SMA/SMK', mult:1.12, minAge:18, minSmart:36 },
+   { sector:'Manufaktur', title:'QC Produksi', company:'PT Bio Farma (Persero)', eduReq:'SMA/SMK', mult:1.15, minAge:18, minSmart:38 },
+   { sector:'Otomotif', title:'Teknisi Otomotif', company:'PT Astra International Tbk', eduReq:'SMA/SMK', mult:1.15, minAge:18, minSmart:36, reqSimC:true },
+   { sector:'Otomotif', title:'Teknisi Sepeda Motor', company:'PT Suzuki Indomobil Sales', eduReq:'SMA/SMK', mult:1.08, minAge:18, minSmart:34, reqSimC:true },
+   { sector:'Teknik', title:'Teknisi Kelistrikan', company:'PT PLN (Persero)', eduReq:'SMA/SMK', mult:1.28, minAge:19, minSmart:38 },
+   { sector:'Teknisi', title:'Teknisi Jaringan / Fiber', company:'PT Telkom Akses', eduReq:'SMA/SMK', mult:1.2, minAge:18, minSmart:36, reqSimC:true },
+   { sector:'Keamanan', title:'Satpam / Security', company:'PT Bank Central Asia Tbk', eduReq:'SMA/SMK', mult:0.95, minAge:18, minSmart:26 },
+   { sector:'Transportasi', title:'Driver Operasional', company:'PT Blue Bird Tbk', eduReq:'SMA/SMK', mult:1.0, minAge:19, minSmart:28, reqSimC:true },
+   { sector:'Sales', title:'Sales Lapangan', company:'PT Mayora Indah Tbk', eduReq:'SMA/SMK', mult:1.15, minAge:18, minSmart:32 },
+   { sector:'Sales', title:'Sales Distribusi', company:'PT Wings Group', eduReq:'SMA/SMK', mult:1.12, minAge:18, minSmart:30 },
+   { sector:'Asuransi', title:'Agen Asuransi', company:'PT Prudential Life Assurance', eduReq:'SMA/SMK', mult:1.2, minAge:18, minSmart:34 },
+   { sector:'Perhotelan', title:'Room Attendant / Housekeeping', company:'PT Hotel Indonesia Natour (Inna)', eduReq:'SMA/SMK', mult:0.9, minAge:18, minSmart:24 },
+   // ---- S1 ----
+   { sector:'Keuangan', title:'Finance & Accounting Staff', company:'PT Unilever Indonesia Tbk', eduReq:'S1', mult:1.85, minAge:21, minSmart:56 },
+   { sector:'Keuangan', title:'Accounting Staff', company:'PT Indofood Sukses Makmur Tbk', eduReq:'S1', mult:1.8, minAge:21, minSmart:55 },
+   { sector:'HR', title:'HR Officer', company:'PT Bank Mandiri (Persero) Tbk', eduReq:'S1', mult:1.85, minAge:21, minSmart:56 },
+   { sector:'HR', title:'Recruitment Specialist', company:'PT Telkom Indonesia (Persero) Tbk', eduReq:'S1', mult:1.9, minAge:22, minSmart:58 },
+   { sector:'Supply Chain', title:'Supply Chain Analyst', company:'PT Nestlé Indonesia', eduReq:'S1', mult:2.0, minAge:22, minSmart:60 },
+   { sector:'Konstruksi', title:'Civil Engineer', company:'PT Hutama Karya (Persero)', eduReq:'S1', mult:2.15, minAge:22, minSmart:62 },
+   { sector:'Konstruksi', title:'Site Engineer', company:'PT Wijaya Karya (Persero) Tbk', eduReq:'S1', mult:2.05, minAge:21, minSmart:60 },
+   { sector:'Energi', title:'Mechanical Engineer', company:'PT Pertamina (Persero)', eduReq:'S1', mult:2.35, minAge:22, minSmart:64 },
+   { sector:'Pertambangan', title:'Mining Engineer', company:'PT Adaro Energy Indonesia Tbk', eduReq:'S1', mult:2.4, minAge:22, minSmart:64 },
+   { sector:'Tech', title:'Data Analyst', company:'PT GoTo Gojek Tokopedia Tbk', eduReq:'S1', mult:2.15, minAge:21, minSmart:62 },
+   { sector:'Tech', title:'Data Analyst', company:'PT Traveloka', eduReq:'S1', mult:2.1, minAge:21, minSmart:62 },
+   { sector:'Tech', title:'Software Engineer', company:'PT Shopee Indonesia', eduReq:'S1', mult:2.5, minAge:21, minSmart:66 },
+   { sector:'Tech', title:'Software Engineer', company:'PT Grab Indonesia', eduReq:'S1', mult:2.45, minAge:21, minSmart:66 },
+   { sector:'Marketing', title:'Digital Marketing Specialist', company:'PT Mayora Indah Tbk', eduReq:'S1', mult:1.85, minAge:21, minSmart:56 },
+   { sector:'Hukum', title:'Legal Officer', company:'PT Bank Central Asia Tbk', eduReq:'S1', mult:2.05, minAge:22, minSmart:60 },
+   { sector:'Hukum', title:'Legal Counsel', company:'PT Pertamina (Persero)', eduReq:'S1', mult:2.3, minAge:23, minSmart:64 },
+   { sector:'Medis', title:'Apoteker', company:'PT Kimia Farma Tbk', eduReq:'S1', mult:2.0, minAge:22, minSmart:62 },
+   { sector:'Medis', title:'Perawat', company:'RS Siloam Hospitals', eduReq:'S1', mult:1.75, minAge:21, minSmart:56 },
+   { sector:'Medis', title:'Perawat', company:'RS Hermina', eduReq:'S1', mult:1.7, minAge:21, minSmart:55 },
+   { sector:'Pendidikan', title:'Guru SMA', company:'SMA Labschool Jakarta', eduReq:'S1', mult:1.65, minAge:22, minSmart:58 },
+   { sector:'Pendidikan', title:'Guru SMA', company:'Sekolah Pelita Harapan', eduReq:'S1', mult:1.8, minAge:22, minSmart:60 },
+   { sector:'Perbankan', title:'Relationship Manager', company:'PT Bank Rakyat Indonesia (Persero) Tbk', eduReq:'S1', mult:2.25, minAge:22, minSmart:62 },
+   { sector:'Pengadaan', title:'Procurement Staff', company:'PT PLN (Persero)', eduReq:'S1', mult:1.95, minAge:21, minSmart:58 },
+   { sector:'Media', title:'Jurnalis', company:'PT Kompas Media Nusantara', eduReq:'S1', mult:1.55, minAge:21, minSmart:56 },
+   { sector:'Media', title:'Reporter', company:'PT Tempo Inti Media Tbk', eduReq:'S1', mult:1.55, minAge:21, minSmart:58 },
+   { sector:'Kreatif', title:'3D Artist', company:'PT Visinema Pictures', eduReq:'S1', mult:1.75, minAge:21, minSmart:56 },
+   { sector:'Kreatif', title:'Video Producer', company:'PT Narasi Citra Sahwahita', eduReq:'S1', mult:1.7, minAge:21, minSmart:54 },
+   // ---- S2 ----
+   { sector:'Pendidikan', title:'Dosen / Lecturer', company:'Universitas Indonesia', eduReq:'S2', mult:3.0, minAge:24, minSmart:68 },
+   { sector:'Pendidikan', title:'Dosen / Lecturer', company:'Institut Teknologi Bandung', eduReq:'S2', mult:3.1, minAge:24, minSmart:70 },
+   { sector:'Riset', title:'Peneliti / Research Associate', company:'Badan Riset dan Inovasi Nasional (BRIN)', eduReq:'S2', mult:2.9, minAge:24, minSmart:68 },
+   { sector:'Manajemen', title:'Manajer Operasional', company:'PT Pertamina (Persero)', eduReq:'S2', mult:3.3, minAge:25, minSmart:66, minExp:2 },
+   { sector:'Manajemen', title:'Manajer Operasional', company:'PT Telkom Indonesia (Persero) Tbk', eduReq:'S2', mult:3.2, minAge:25, minSmart:66, minExp:2 },
+   { sector:'Pemerintahan', title:'Analis Kebijakan / Policy Analyst', company:'Kementerian Keuangan RI', eduReq:'S2', mult:2.9, minAge:24, minSmart:68 },
+   { sector:'Pemerintahan', title:'Analis Kebijakan', company:'Kementerian Perhubungan RI', eduReq:'S2', mult:2.85, minAge:24, minSmart:66 },
+   { sector:'Medis', title:'Psikolog Klinis', company:'RS Siloam Hospitals', eduReq:'S2', mult:3.0, minAge:24, minSmart:66 },
+   { sector:'Medis', title:'Psikolog Klinis', company:'RS Pondok Indah', eduReq:'S2', mult:3.1, minAge:24, minSmart:68 },
+   { sector:'Hukum', title:'Notaris / PPAT', company:'Kantor Notaris & PPAT Jakarta', eduReq:'S2', mult:3.8, minAge:25, minSmart:68 },
+   { sector:'Medis', title:'Dokter Spesialis', company:'RSUPN Dr. Cipto Mangunkusumo', eduReq:'S2', mult:3.7, minAge:27, minSmart:72 },
+   { sector:'Farmasi', title:'Manajer Produksi Farmasi', company:'PT Kalbe Farma Tbk', eduReq:'S2', mult:3.1, minAge:25, minSmart:66 },
+   { sector:'Keuangan', title:'Senior Credit Analyst', company:'PT Bank Mandiri (Persero) Tbk', eduReq:'S2', mult:3.2, minAge:25, minSmart:68 },
+   // ---- S3 ----
+   { sector:'Pendidikan', title:'Guru Besar / Dosen S3', company:'Universitas Gadjah Mada', eduReq:'S3', mult:4.9, minAge:30, minSmart:78 },
+   { sector:'Pendidikan', title:'Dosen Pascasarjana', company:'IPB University', eduReq:'S3', mult:4.6, minAge:29, minSmart:76 },
+   { sector:'Riset', title:'Direktur Riset', company:'Badan Riset dan Inovasi Nasional (BRIN)', eduReq:'S3', mult:4.7, minAge:30, minSmart:78 },
+   { sector:'Konsultan', title:'Principal Consultant', company:'McKinsey & Company Indonesia', eduReq:'S3', mult:5.4, minAge:30, minSmart:80 },
+   { sector:'Farmasi', title:'Principal Scientist', company:'PT Bio Farma (Persero)', eduReq:'S3', mult:4.6, minAge:29, minSmart:76 },
+   { sector:'Farmasi', title:'Senior Research Scientist', company:'PT Kalbe Farma Tbk', eduReq:'S3', mult:4.5, minAge:29, minSmart:76 },
+   { sector:'Pendidikan', title:'Kepala Pusat Penelitian', company:'Universitas Indonesia', eduReq:'S3', mult:4.5, minAge:30, minSmart:76 },
+   { sector:'Energi', title:'Subject Matter Expert / Advisor', company:'PT Pertamina (Persero)', eduReq:'S3', mult:5.1, minAge:30, minSmart:78 }
+ ].map((j, i) => Object.assign({
+   id: 'jb_' + i + '_' + j.title.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+   eduReq: j.eduReq || 'SMA/SMK',
+   reqSimC: Boolean(j.reqSimC),
+   minExp: 0,
+   reqUni: (j.eduReq || 'SMA/SMK') !== 'SMA/SMK'
+ }, j));
+
+ JOBS.forEach((j) => { if (!j.eduReq) j.eduReq = j.reqUni ? 'S1' : 'SMA/SMK'; });
+ JOBS.push(...JOBS_EXTRA);
+
+ function getJobBoardSeedText() {
+   const age = (state && state.age) || 0;
+   const month = (state && state.month) || 1;
+   return age + '_' + month;
+ }
+ function jobBoardHash(str) {
+   let h = 2166136261;
+   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+   return h >>> 0;
+ }
+ function getActiveJobs() {
+   const seed = jobBoardHash(getJobBoardSeedText());
+   const ranked = JOBS.map((j) => ({ j, h: jobBoardHash(j.id + ':' + seed) })).sort((a, b) => (a.h - b.h) || (a.j.id < b.j.id ? -1 : 1));
+   const picked = [];
+   const seenSectors = new Set();
+   ranked.forEach((x) => {
+     if (picked.length < 14 && !seenSectors.has(x.j.sector)) { picked.push(x.j); seenSectors.add(x.j.sector); }
+   });
+   const want = Math.min(JOBS.length, 32 + (seed % 6));
+   for (const x of ranked) {
+     if (picked.length >= want) break;
+     if (!picked.includes(x.j)) picked.push(x.j);
+   }
+   return picked;
+ }
+ window.getActiveJobs = getActiveJobs;
+
 
  const IDX_ASSETS_RAW = [{"ticker": "BBCA", "name": "Bank Central Asia Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 5950, "mult": 100, "lev": 5}, {"ticker": "BBRI", "name": "Bank Rakyat Indonesia Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 2990, "mult": 100, "lev": 5}, {"ticker": "BMRI", "name": "Bank Mandiri Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 5400, "mult": 100, "lev": 5}, {"ticker": "BBNI", "name": "Bank Negara Indonesia Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 4620, "mult": 100, "lev": 4}, {"ticker": "BRIS", "name": "Bank Syariah Indonesia Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 2840, "mult": 100, "lev": 3}, {"ticker": "BBTN", "name": "Bank Tabungan Negara Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 1260, "mult": 100, "lev": 3}, {"ticker": "BDMN", "name": "Bank Danamon Indonesia Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 2510, "mult": 100, "lev": 3}, {"ticker": "BNGA", "name": "Bank CIMB Niaga Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 1780, "mult": 100, "lev": 3}, {"ticker": "NISP", "name": "Bank OCBC NISP Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 1340, "mult": 100, "lev": 3}, {"ticker": "PNBN", "name": "Bank Pan Indonesia Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 1420, "mult": 100, "lev": 3}, {"ticker": "MEGA", "name": "Bank Mega Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 4890, "mult": 100, "lev": 2}, {"ticker": "BNLI", "name": "Bank Permata Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 1050, "mult": 100, "lev": 2}, {"ticker": "ARTO", "name": "Bank Jago Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 2640, "mult": 100, "lev": 3}, {"ticker": "BBYB", "name": "Bank Neo Commerce Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 248, "mult": 100, "lev": 2}, {"ticker": "BJBR", "name": "Bank BJB Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 945, "mult": 100, "lev": 3}, {"ticker": "BJTM", "name": "Bank Jatim Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 565, "mult": 100, "lev": 3}, {"ticker": "BFIN", "name": "BFI Finance Indonesia Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 930, "mult": 100, "lev": 3}, {"ticker": "ADMF", "name": "Adira Dinamika Multi Finance", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 9850, "mult": 100, "lev": 3}, {"ticker": "PNLF", "name": "Panin Financial Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 382, "mult": 100, "lev": 2}, {"ticker": "TUGU", "name": "Asuransi Tugu Pratama Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 1070, "mult": 100, "lev": 2}, {"ticker": "BMTP", "name": "Bank Mestika Dharma Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 1390, "mult": 100, "lev": 2}, {"ticker": "BTPN", "name": "Bank BTPN Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 2310, "mult": 100, "lev": 2}, {"ticker": "BTPS", "name": "Bank BTPN Syariah Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 1020, "mult": 100, "lev": 3}, {"ticker": "AGRO", "name": "Bank Raya Indonesia Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 246, "mult": 100, "lev": 2}, {"ticker": "BABP", "name": "Bank MNC Internasional Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 52, "mult": 100, "lev": 2}, {"ticker": "BINA", "name": "Bank Ina Perdana Tbk", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 3910, "mult": 100, "lev": 2}, {"ticker": "ICBP", "name": "Indofood CBP Sukses Makmur", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 6925, "mult": 100, "lev": 3}, {"ticker": "INDF", "name": "Indofood Sukses Makmur Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 7250, "mult": 100, "lev": 4}, {"ticker": "UNVR", "name": "Unilever Indonesia Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1820, "mult": 100, "lev": 4}, {"ticker": "MYOR", "name": "Mayora Indah Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 2430, "mult": 100, "lev": 3}, {"ticker": "GGRM", "name": "Gudang Garam Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 16650, "mult": 100, "lev": 3}, {"ticker": "HMSP", "name": "HM Sampoerna Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 680, "mult": 100, "lev": 4}, {"ticker": "WIIM", "name": "Wismilak Inti Makmur Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 890, "mult": 100, "lev": 2}, {"ticker": "KLBF", "name": "Kalbe Farma Tbk", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 1410, "mult": 100, "lev": 4}, {"ticker": "SIDO", "name": "Industri Jamu Sido Muncul", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 595, "mult": 100, "lev": 3}, {"ticker": "CMRY", "name": "Cisarua Mountain Dairy Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 5125, "mult": 100, "lev": 3}, {"ticker": "ULTJ", "name": "Ultra Jaya Milk Industry Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1760, "mult": 100, "lev": 3}, {"ticker": "ROTI", "name": "Nippon Indosari Corpindo Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1090, "mult": 100, "lev": 3}, {"ticker": "CPIN", "name": "Charoen Pokphand Indonesia", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 4780, "mult": 100, "lev": 4}, {"ticker": "JPFA", "name": "Japfa Comfeed Indonesia Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1620, "mult": 100, "lev": 3}, {"ticker": "MAIN", "name": "Malindo Feedmill Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 790, "mult": 100, "lev": 2}, {"ticker": "AMRT", "name": "Sumber Alfaria Trijaya Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 2890, "mult": 100, "lev": 4}, {"ticker": "ACES", "name": "Aspirasi Hidup Indonesia Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 740, "mult": 100, "lev": 3}, {"ticker": "MAPI", "name": "Mitra Adiperkasa Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1420, "mult": 100, "lev": 3}, {"ticker": "MAPA", "name": "Map Aktif Adiperkasa Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 920, "mult": 100, "lev": 3}, {"ticker": "ERAA", "name": "Erajaya Swasembada Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 412, "mult": 100, "lev": 3}, {"ticker": "LPPF", "name": "Matahari Department Store", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1520, "mult": 100, "lev": 2}, {"ticker": "RALS", "name": "Ramayana Lestari Sentosa", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 430, "mult": 100, "lev": 2}, {"ticker": "CLEO", "name": "Sariguna Primatirta Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1240, "mult": 100, "lev": 2}, {"ticker": "GOOD", "name": "Garudafood Putra Putri Jaya", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 418, "mult": 100, "lev": 2}, {"ticker": "STTP", "name": "Siantar Top Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 12500, "mult": 100, "lev": 2}, {"ticker": "MLBI", "name": "Multi Bintang Indonesia Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 6200, "mult": 100, "lev": 2}, {"ticker": "KINO", "name": "Kino Indonesia Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1290, "mult": 100, "lev": 2}, {"ticker": "WOOD", "name": "Integra Indocabinet Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 284, "mult": 100, "lev": 2}, {"ticker": "TSPC", "name": "Tempo Scan Pacific Tbk", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 2490, "mult": 100, "lev": 3}, {"ticker": "DVLA", "name": "Darya-Varia Laboratoria Tbk", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 1680, "mult": 100, "lev": 2}, {"ticker": "KAEF", "name": "Kimia Farma Tbk", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 410, "mult": 100, "lev": 2}, {"ticker": "IRRA", "name": "Itama Ranoraya Tbk", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 478, "mult": 100, "lev": 2}, {"ticker": "MIKA", "name": "Mitra Keluarga Karyasehat", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 2680, "mult": 100, "lev": 3}, {"ticker": "HEAL", "name": "Medikaloka Hermina Tbk", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 1490, "mult": 100, "lev": 3}, {"ticker": "SILO", "name": "Siloam International Hospitals", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 2950, "mult": 100, "lev": 3}, {"ticker": "PRDA", "name": "Prodia Widyahusada Tbk", "sector": "Kesehatan", "type": "Saham", "unit": "Lot", "price": 2840, "mult": 100, "lev": 2}, {"ticker": "ADRO", "name": "Alamtri Resources Indonesia", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 2410, "mult": 100, "lev": 4}, {"ticker": "PTBA", "name": "Bukit Asam Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 2790, "mult": 100, "lev": 4}, {"ticker": "ITMG", "name": "Indo Tambangraya Megah Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 25800, "mult": 100, "lev": 4}, {"ticker": "HRUM", "name": "Harum Energy Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1180, "mult": 100, "lev": 3}, {"ticker": "BYAN", "name": "Bayan Resources Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 17400, "mult": 100, "lev": 2}, {"ticker": "INDY", "name": "Indika Energy Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1520, "mult": 100, "lev": 3}, {"ticker": "DOID", "name": "Delta Dunia Makmur Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 540, "mult": 100, "lev": 2}, {"ticker": "BUMI", "name": "Bumi Resources Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 118, "mult": 100, "lev": 2}, {"ticker": "MBAP", "name": "Mitrabara Adiperdana Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 2890, "mult": 100, "lev": 2}, {"ticker": "GEMS", "name": "Golden Energy Mines Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 9100, "mult": 100, "lev": 2}, {"ticker": "MEDC", "name": "Medco Energi Internasional", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1140, "mult": 100, "lev": 3}, {"ticker": "PGAS", "name": "Perusahaan Gas Negara Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1560, "mult": 100, "lev": 4}, {"ticker": "AKRA", "name": "AKR Corporindo Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1320, "mult": 100, "lev": 3}, {"ticker": "ELSA", "name": "Elnusa Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 436, "mult": 100, "lev": 3}, {"ticker": "ENRG", "name": "Energi Mega Persada Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 228, "mult": 100, "lev": 2}, {"ticker": "ANTM", "name": "Aneka Tambang Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1540, "mult": 100, "lev": 4}, {"ticker": "INCO", "name": "Vale Indonesia Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 3690, "mult": 100, "lev": 4}, {"ticker": "MDKA", "name": "Merdeka Copper Gold Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1980, "mult": 100, "lev": 3}, {"ticker": "MBMA", "name": "Merdeka Battery Materials", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 515, "mult": 100, "lev": 3}, {"ticker": "NCKL", "name": "Trimegah Bangun Persada Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 845, "mult": 100, "lev": 3}, {"ticker": "TINS", "name": "Timah Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1080, "mult": 100, "lev": 3}, {"ticker": "PSAB", "name": "J Resources Asia Pasifik Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 298, "mult": 100, "lev": 2}, {"ticker": "BRPT", "name": "Barito Pacific Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 980, "mult": 100, "lev": 3}, {"ticker": "TPIA", "name": "Chandra Asri Pacific Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 7650, "mult": 100, "lev": 3}, {"ticker": "BREN", "name": "Barito Renewables Energy Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 7200, "mult": 100, "lev": 2}, {"ticker": "PGEO", "name": "Pertamina Geothermal Energy", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1090, "mult": 100, "lev": 3}, {"ticker": "CUAN", "name": "Petrindo Jaya Kreasi Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 10200, "mult": 100, "lev": 2}, {"ticker": "ESSA", "name": "Essa Industries Indonesia Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 835, "mult": 100, "lev": 3}, {"ticker": "AALI", "name": "Astra Agro Lestari Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 6125, "mult": 100, "lev": 3}, {"ticker": "LSIP", "name": "PP London Sumatra Indonesia", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1050, "mult": 100, "lev": 3}, {"ticker": "DSNG", "name": "Dharma Satya Nusantara Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 960, "mult": 100, "lev": 2}, {"ticker": "TAPG", "name": "Triputra Agro Persada Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 820, "mult": 100, "lev": 2}, {"ticker": "SSMS", "name": "Sawit Sumbermas Sarana Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1260, "mult": 100, "lev": 2}, {"ticker": "SMDR", "name": "Samudera Indonesia Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 304, "mult": 100, "lev": 2}, {"ticker": "TLKM", "name": "Telkom Indonesia Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 2710, "mult": 100, "lev": 5}, {"ticker": "ISAT", "name": "Indosat Ooredoo Hutchison", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 2380, "mult": 100, "lev": 4}, {"ticker": "EXCL", "name": "XL Axiata Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 2260, "mult": 100, "lev": 4}, {"ticker": "FREN", "name": "Smartfren Telecom Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 28, "mult": 100, "lev": 1}, {"ticker": "TOWR", "name": "Sarana Menara Nusantara Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 710, "mult": 100, "lev": 4}, {"ticker": "TBIG", "name": "Tower Bersama Infrastructure", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 1960, "mult": 100, "lev": 3}, {"ticker": "MTEL", "name": "Dayamitra Telekomunikasi Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 635, "mult": 100, "lev": 3}, {"ticker": "GOTO", "name": "GoTo Gojek Tokopedia Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 78, "mult": 100, "lev": 2}, {"ticker": "BUKA", "name": "Bukalapak.com Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 128, "mult": 100, "lev": 2}, {"ticker": "BELI", "name": "Global Digital Niaga Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 452, "mult": 100, "lev": 2}, {"ticker": "EMTK", "name": "Elang Mahkota Teknologi Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 492, "mult": 100, "lev": 2}, {"ticker": "SCMA", "name": "Surya Citra Media Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 154, "mult": 100, "lev": 2}, {"ticker": "MNCN", "name": "Media Nusantara Citra Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 298, "mult": 100, "lev": 2}, {"ticker": "MTDL", "name": "Metrodata Electronics Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 615, "mult": 100, "lev": 3}, {"ticker": "DMMX", "name": "Digital Mediatama Maxima Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 240, "mult": 100, "lev": 2}, {"ticker": "WIFI", "name": "Solusi Sinergi Digital Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 418, "mult": 100, "lev": 2}, {"ticker": "ELIT", "name": "Data Sinergitama Jaya Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 122, "mult": 100, "lev": 1}, {"ticker": "DCII", "name": "DCI Indonesia Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 44800, "mult": 100, "lev": 2}, {"ticker": "INTP", "name": "Indocement Tunggal Prakarsa", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 5900, "mult": 100, "lev": 3}, {"ticker": "SMGR", "name": "Semen Indonesia Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 3260, "mult": 100, "lev": 4}, {"ticker": "JSMR", "name": "Jasa Marga (Persero) Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 2800, "mult": 100, "lev": 3}, {"ticker": "ASII", "name": "Astra International Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 4980, "mult": 100, "lev": 5}, {"ticker": "UNTR", "name": "United Tractors Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 26400, "mult": 100, "lev": 4}, {"ticker": "AUTO", "name": "Astra Otoparts Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 2280, "mult": 100, "lev": 3}, {"ticker": "DRMA", "name": "Dharma Polimetal Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 960, "mult": 100, "lev": 2}, {"ticker": "SMSM", "name": "Selamat Sempurna Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 1840, "mult": 100, "lev": 3}, {"ticker": "GJTL", "name": "Gajah Tunggal Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 1180, "mult": 100, "lev": 2}, {"ticker": "INKP", "name": "Indah Kiat Pulp & Paper Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 7250, "mult": 100, "lev": 3}, {"ticker": "TKIM", "name": "Pabrik Kertas Tjiwi Kimia", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 6450, "mult": 100, "lev": 3}, {"ticker": "KRAS", "name": "Krakatau Steel Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 118, "mult": 100, "lev": 2}, {"ticker": "WIKA", "name": "Wijaya Karya Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 280, "mult": 100, "lev": 1}, {"ticker": "PTPP", "name": "PP (Persero) Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 396, "mult": 100, "lev": 2}, {"ticker": "ADHI", "name": "Adhi Karya Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 274, "mult": 100, "lev": 2}, {"ticker": "WSKT", "name": "Waskita Karya Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 202, "mult": 100, "lev": 1}, {"ticker": "TOTL", "name": "Total Bangun Persada Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 675, "mult": 100, "lev": 2}, {"ticker": "NRCA", "name": "Nusa Raya Cipta Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 368, "mult": 100, "lev": 2}, {"ticker": "META", "name": "Nusantara Infrastructure Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 238, "mult": 100, "lev": 2}, {"ticker": "CMNP", "name": "Citra Marga Nusaphala Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 1490, "mult": 100, "lev": 2}, {"ticker": "BIRD", "name": "Blue Bird Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 1610, "mult": 100, "lev": 3}, {"ticker": "ASSA", "name": "Adi Sarana Armada Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 715, "mult": 100, "lev": 2}, {"ticker": "GIAA", "name": "Garuda Indonesia Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 58, "mult": 100, "lev": 1}, {"ticker": "GMFI", "name": "Garuda Maintenance Facility", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 66, "mult": 100, "lev": 1}, {"ticker": "IPCC", "name": "Indonesia Kendaraan Terminal", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 740, "mult": 100, "lev": 2}, {"ticker": "TMAS", "name": "Temas Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 152, "mult": 100, "lev": 2}, {"ticker": "BSDE", "name": "Bumi Serpong Damai Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 995, "mult": 100, "lev": 4}, {"ticker": "CTRA", "name": "Ciputra Development Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 1050, "mult": 100, "lev": 4}, {"ticker": "SMRA", "name": "Summarecon Agung Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 525, "mult": 100, "lev": 3}, {"ticker": "PWON", "name": "Pakuwon Jati Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 428, "mult": 100, "lev": 4}, {"ticker": "ASRI", "name": "Alam Sutera Realty Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 168, "mult": 100, "lev": 2}, {"ticker": "LPKR", "name": "Lippo Karawaci Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 96, "mult": 100, "lev": 2}, {"ticker": "DMAS", "name": "Puradelta Lestari Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 156, "mult": 100, "lev": 3}, {"ticker": "KIJA", "name": "Kawasan Industri Jababeka", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 172, "mult": 100, "lev": 2}, {"ticker": "SSIA", "name": "Surya Semesta Internusa Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 1080, "mult": 100, "lev": 2}, {"ticker": "BEST", "name": "Bekasi Fajar Industrial", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 116, "mult": 100, "lev": 2}, {"ticker": "PANI", "name": "Pantai Indah Kapuk Dua Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 12850, "mult": 100, "lev": 2}, {"ticker": "JRPT", "name": "Jaya Real Property Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 740, "mult": 100, "lev": 2}, {"ticker": "MTLA", "name": "Metropolitan Land Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 440, "mult": 100, "lev": 2}, {"ticker": "APLN", "name": "Agung Podomoro Land Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 112, "mult": 100, "lev": 2}, {"ticker": "BKSL", "name": "Sentul City Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 68, "mult": 100, "lev": 1}, {"ticker": "MKPI", "name": "Metropolitan Kentjana Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 25900, "mult": 100, "lev": 2}, {"ticker": "MYRX", "name": "Hanson International Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 50, "mult": 100, "lev": 1}, {"ticker": "RDTX", "name": "Roda Vivatex Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 14200, "mult": 100, "lev": 2}, {"ticker": "WANG", "name": "Anugrah Kagungan (e-IPO)", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 185, "mult": 100, "lev": 1}, {"ticker": "RAIN", "name": "Era Digital Media Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 112, "mult": 100, "lev": 1}, {"ticker": "NUSA", "name": "Nusantara Apex Holding Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 4200, "mult": 100, "lev": 3}, {"ticker": "ARCI", "name": "Archi Indonesia Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 296, "mult": 100, "lev": 2}, {"ticker": "BRMS", "name": "Bumi Resources Minerals Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 388, "mult": 100, "lev": 2}, {"ticker": "DEWA", "name": "Darma Henwa Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 114, "mult": 100, "lev": 2}, {"ticker": "BNBR", "name": "Bakrie & Brothers Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 54, "mult": 100, "lev": 1}, {"ticker": "SRTG", "name": "Saratoga Investama Sedaya", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 2140, "mult": 100, "lev": 3}, {"ticker": "PALM", "name": "Provident Investasi Bersama", "sector": "Perbankan", "type": "Saham", "unit": "Lot", "price": 410, "mult": 100, "lev": 2}, {"ticker": "GOLF", "name": "Intra Golflink Resorts Tbk", "sector": "Properti", "type": "Saham", "unit": "Lot", "price": 228, "mult": 100, "lev": 2}, {"ticker": "FILM", "name": "MD Entertainment Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 3920, "mult": 100, "lev": 2}, {"ticker": "MSIN", "name": "MNC Digital Entertainment", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 940, "mult": 100, "lev": 2}, {"ticker": "HRTA", "name": "Hartadinata Abadi Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 418, "mult": 100, "lev": 2}, {"ticker": "SGER", "name": "Sumber Global Energy Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 442, "mult": 100, "lev": 2}, {"ticker": "RMKE", "name": "RMK Energy Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 492, "mult": 100, "lev": 2}, {"ticker": "TEBE", "name": "Dana Brata Luhur Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 665, "mult": 100, "lev": 2}, {"ticker": "AVIA", "name": "Avia Avian Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 438, "mult": 100, "lev": 3}, {"ticker": "MARK", "name": "Mark Dynamics Indonesia Tbk", "sector": "Infra", "type": "Saham", "unit": "Lot", "price": 965, "mult": 100, "lev": 2}, {"ticker": "MBSS", "name": "Mitrabahtera Segara Sejati", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 1120, "mult": 100, "lev": 2}, {"ticker": "PSSI", "name": "IMC Pelita Logistik Tbk", "sector": "Energi", "type": "Saham", "unit": "Lot", "price": 440, "mult": 100, "lev": 2}, {"ticker": "HOKI", "name": "Buyung Poetra Sembada Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 124, "mult": 100, "lev": 2}, {"ticker": "DMND", "name": "Diamond Food Indonesia Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 820, "mult": 100, "lev": 2}, {"ticker": "CAMP", "name": "Campina Ice Cream Industry", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 220, "mult": 100, "lev": 2}, {"ticker": "CEKA", "name": "Wilmar Cahaya Indonesia Tbk", "sector": "Konsumer", "type": "Saham", "unit": "Lot", "price": 1940, "mult": 100, "lev": 2}, {"ticker": "ICTX", "name": "Indokripto Koin Semesta", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 580, "mult": 100, "lev": 2}, {"ticker": "NINE", "name": "Techno9 Indonesia Tbk", "sector": "Teknologi", "type": "Saham", "unit": "Lot", "price": 96, "mult": 100, "lev": 1}, {"ticker": "NVDA", "name": "NVIDIA Corp (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2180000, "mult": 1, "lev": 5}, {"ticker": "AAPL", "name": "Apple Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 3680000, "mult": 1, "lev": 5}, {"ticker": "MSFT", "name": "Microsoft Corp (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 6720000, "mult": 1, "lev": 5}, {"ticker": "AMZN", "name": "Amazon.com Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 3240000, "mult": 1, "lev": 5}, {"ticker": "GOOGL", "name": "Alphabet Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2890000, "mult": 1, "lev": 5}, {"ticker": "TSLA", "name": "Tesla Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 5280000, "mult": 1, "lev": 4}, {"ticker": "AMD", "name": "Advanced Micro Devices (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2120000, "mult": 1, "lev": 4}, {"ticker": "TSM", "name": "TSMC ADR (TW/US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 3150000, "mult": 1, "lev": 4}, {"ticker": "ASML", "name": "ASML Holding (NL/US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 11400000, "mult": 1, "lev": 4}, {"ticker": "AVGO", "name": "Broadcom Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 3450000, "mult": 1, "lev": 4}, {"ticker": "INTC", "name": "Intel Corp (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 340000, "mult": 1, "lev": 3}, {"ticker": "QCOM", "name": "Qualcomm Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2560000, "mult": 1, "lev": 3}, {"ticker": "NFLX", "name": "Netflix Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 14200000, "mult": 1, "lev": 4}, {"ticker": "DIS", "name": "Walt Disney Co (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1780000, "mult": 1, "lev": 3}, {"ticker": "SPOT", "name": "Spotify Tech (SE/US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 7680000, "mult": 1, "lev": 3}, {"ticker": "UBER", "name": "Uber Technologies (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1060000, "mult": 1, "lev": 3}, {"ticker": "ABNB", "name": "Airbnb Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2150000, "mult": 1, "lev": 3}, {"ticker": "SHOP", "name": "Shopify Inc (CA/US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1740000, "mult": 1, "lev": 3}, {"ticker": "JPM", "name": "JPMorgan Chase (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 3920000, "mult": 1, "lev": 5}, {"ticker": "BAC", "name": "Bank of America (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 720000, "mult": 1, "lev": 4}, {"ticker": "GS", "name": "Goldman Sachs (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 9150000, "mult": 1, "lev": 4}, {"ticker": "V", "name": "Visa Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 5040000, "mult": 1, "lev": 5}, {"ticker": "MA", "name": "Mastercard Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 8420000, "mult": 1, "lev": 5}, {"ticker": "BRK.B", "name": "Berkshire Hathaway B (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 7360000, "mult": 1, "lev": 5}, {"ticker": "KO", "name": "Coca-Cola Co (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1010000, "mult": 1, "lev": 5}, {"ticker": "PEP", "name": "PepsiCo Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2440000, "mult": 1, "lev": 4}, {"ticker": "MCD", "name": "McDonald's Corp (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 4680000, "mult": 1, "lev": 4}, {"ticker": "SBUX", "name": "Starbucks Corp (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1560000, "mult": 1, "lev": 3}, {"ticker": "NKE", "name": "Nike Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1220000, "mult": 1, "lev": 3}, {"ticker": "COST", "name": "Costco Wholesale (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 14900000, "mult": 1, "lev": 4}, {"ticker": "WMT", "name": "Walmart Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1480000, "mult": 1, "lev": 5}, {"ticker": "PG", "name": "Procter & Gamble (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2680000, "mult": 1, "lev": 5}, {"ticker": "JNJ", "name": "Johnson & Johnson (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2410000, "mult": 1, "lev": 5}, {"ticker": "PFE", "name": "Pfizer Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 420000, "mult": 1, "lev": 3}, {"ticker": "LLY", "name": "Eli Lilly & Co (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 12600000, "mult": 1, "lev": 4}, {"ticker": "UNH", "name": "UnitedHealth Group (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 8240000, "mult": 1, "lev": 4}, {"ticker": "XOM", "name": "Exxon Mobil Corp (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1760000, "mult": 1, "lev": 4}, {"ticker": "CVX", "name": "Chevron Corp (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2380000, "mult": 1, "lev": 4}, {"ticker": "BA", "name": "Boeing Co (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 2640000, "mult": 1, "lev": 3}, {"ticker": "CAT", "name": "Caterpillar Inc (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 6040000, "mult": 1, "lev": 4}, {"ticker": "PLTR", "name": "Palantir Tech (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 1180000, "mult": 1, "lev": 3}, {"ticker": "COIN", "name": "Coinbase Global (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 4480000, "mult": 1, "lev": 3}, {"ticker": "SPY", "name": "S&P 500 ETF (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 9520000, "mult": 1, "lev": 5}, {"ticker": "QQQ", "name": "Nasdaq-100 ETF (US)", "sector": "Global", "type": "Global", "unit": "Lbr", "price": 8260000, "mult": 1, "lev": 5}];
 const IDX_ASSETS = IDX_ASSETS_RAW.map((s, i) => {
@@ -6903,10 +7042,15 @@ window.promoteBankEmployee = promoteBankEmployee;
 
 function renderKerjaJobBoard(el) {
  if (!el || !state) return;
- const sectors = ['Semua', ...Array.from(new Set(JOBS.map((j) => j.sector)))];
- const filteredJobs = JOBS.filter((j) => jobSectorFilter === 'Semua' || j.sector === jobSectorFilter);
+ const activeJobs = getActiveJobs();
+ const sectors = ['Semua', ...Array.from(new Set(activeJobs.map((j) => j.sector)))];
+ const effSector = sectors.includes(jobSectorFilter) ? jobSectorFilter : 'Semua';
+ const filteredJobs = activeJobs.filter((j) => effSector === 'Semua' || j.sector === effSector);
  const jobTask = ensureMonthlyJobTask();
  const cityUmp = (state.city && state.city.ump) ? state.city.ump : 5000000;
+ const __blnNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+ const __boardMonth = __blnNames[Math.max(0, Math.min(11, ((state.month || 1) - 1)))] || 'Januari';
+ const __boardYear = state.currentYear || state.startYear || 2026;
 
  el.innerHTML = `
           ${stickyHeader('Pekerjaan & Karier', 'bg-[#0f2942] text-white', `<span class="font-mono-id text-[10px] text-[#ffd600]">${state.job ? state.job.company : 'Job Seeker'}</span>`)}
@@ -6951,15 +7095,19 @@ function renderKerjaJobBoard(el) {
                 }).join('')}
               </div>
             </div>
+            <div class="card-ui rounded-2xl p-3 bg-white flex items-center justify-between gap-2 text-[10px] border border-slate-200">
+              <div><div class="font-extrabold text-slate-900 text-xs">Lowongan Kerja — Edisi ${__boardMonth} ${__boardYear}</div><div class="text-slate-700">${activeJobs.length} lowongan aktif • daftar diperbarui otomatis tiap ganti bulan/tahun.</div></div>
+              <span class="shrink-0 px-2 py-1 rounded-full bg-indigo-100 text-indigo-800 font-mono-id font-bold text-[9px]">REFRESH BULANAN</span>
+            </div>
             <div class="flex gap-1.5 overflow-x-auto pb-1">
-              ${sectors.map((s) => `<button onclick="setJobSector('${s}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 cursor-pointer ${jobSectorFilter === s ? 'bg-[#0f2942] text-[#ffd600]' : 'bg-white border border-slate-300'}">${s}</button>`).join('')}
+              ${sectors.map((s) => `<button onclick="setJobSector('${s}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 cursor-pointer ${effSector === s ? 'bg-[#0f2942] text-[#ffd600]' : 'bg-white border border-slate-300'}">${s}</button>`).join('')}
             </div>
             <div class="space-y-2">
               ${filteredJobs.slice(0, 40).map((j) => `
                 <div class="card-ui rounded-xl p-3 bg-white flex justify-between items-center gap-2 text-xs">
                   <div class="min-w-0">
                     <div class="font-extrabold truncate">${j.title} &bull; ${j.company}</div>
-                    <div class="font-mono-id text-[10px] text-slate-500">${j.sector} &bull; ~${formatRp(cityUmp * j.mult)}/bln &bull; Min ${j.minAge}th, Cerdas ${j.minSmart}${j.reqUni ? ', S1' : ''}${j.reqSimC ? ', SIM C' : ''}</div>
+                    <div class="font-mono-id text-[10px] text-slate-500">${j.sector} &bull; ~${formatRp(cityUmp * j.mult)}/bln &bull; Min ${j.minAge}th &bull; ${j.eduReq} &bull; Cerdas ${j.minSmart}${j.reqSimC ? ', SIM C' : ''}</div>
                   </div>
                   <button ${!isUnlocked() ? 'disabled' : ''} onclick="applyJob('${j.id}')" class="btn-ui bg-[#00aa13] text-white px-3 py-1.5 rounded-lg font-bold shrink-0">Lamar</button>
                 </div>
@@ -17588,12 +17736,11 @@ window.__stopLegacyBgm = stopBgm;
         { id:'mer', name:'Partai Garuda Persatuan', color:'bg-red-700', ideology:'Kedaulatan & Hilirisasi' }
       ];
  const POL_LADDER = [
-        { id:'dprd', title:'Anggota DPRD', minElect:25, fee:10000000 },
-        { id:'walkot', title:'Wali Kota / Bupati', minElect:40, fee:35000000 },
-        { id:'gub', title:'Gubernur', minElect:55, fee:120000000 },
-        { id:'dpr', title:'Anggota DPR RI', minElect:65, fee:200000000 },
-        { id:'menteri', title:'Menteri Kabinet', minElect:75, fee:350000000 },
-        { id:'pres', title:'Presiden RI', minElect:88, fee:1000000000 }
+        { id:'dprd_kota', title:'Anggota DPRD Kabupaten/Kota', short:'DPRD Kab/Kota', type:'pemilu', minElect:25, fee:15000000, minAge:21, edu:'SMA/SMK' },
+        { id:'dprd_prov', title:'Anggota DPRD Provinsi', short:'DPRD Provinsi', type:'pemilu', minElect:40, fee:50000000, minAge:21, edu:'SMA/SMK' },
+        { id:'dpr_ri', title:'Anggota DPR RI (Senayan)', short:'DPR RI', type:'pemilu', minElect:58, fee:180000000, minAge:21, edu:'SMA/SMK' },
+        { id:'menteri', title:'Menteri Kabinet', short:'Menteri', type:'appointment', minElect:70, fee:0, minAge:30, edu:'S1', requireCoalition:65, minIntegrity:60 },
+        { id:'presiden', title:'Presiden RI', short:'Presiden', type:'pilpres', minElect:80, fee:1000000000, minAge:40, edu:'SMA/SMK', requireCoalition:55 }
       ];
 
  function ensurePolState() {
@@ -17658,22 +17805,36 @@ window.__stopLegacyBgm = stopBgm;
         } else if (act === 'pemilu') {
  const next = POL_LADDER[ps.rankIdx + 1];
  if (!next) return showToast('Sudah di puncak (Presiden RI)!');
- if (ps.elect < next.minElect) return showToast(`Elektabilitas kurang! Butuh min ${next.minElect}% untuk maju ${next.title}.`);
- if (ps.fund < next.fee && state.balance < next.fee) return showToast(`Dana kampanye/saldo butuh ${formatRp(next.fee)}!`);
- if (ps.fund >= next.fee) ps.fund -= next.fee; else state.balance -= next.fee;
- const winChance = Math.min(0.92, 0.55 + (ps.coalition / 250) + (ps.integrity / 400));
+ const __chk = polAdvanceCheck(next, ps);
+ if (!__chk.ok) return showToast(__chk.reason);
+ const isAppointment = next.type === 'appointment';
+ const isPilpres = next.type === 'pilpres';
+ if (!isAppointment && next.fee > 0) {
+   if (ps.fund >= next.fee) ps.fund -= next.fee; else state.balance -= next.fee;
+ }
+ const winChance = isAppointment
+   ? clamp(0.30 + ((ps.coalition || 0) / 200) + ((ps.integrity || 0) / 250), 0.15, 0.9)
+   : isPilpres
+     ? clamp(0.28 + (ps.elect / 250) + ((ps.coalition || 0) / 300) + ((ps.integrity || 0) / 500), 0.12, 0.9)
+     : Math.min(0.92, 0.55 + (ps.coalition / 250) + (ps.integrity / 400));
  if (Math.random() <= winChance) {
- ps.rankIdx += 1;
- state.politics = { level: next.title, elect: ps.elect, party: ps.party ? ps.party.name : '' };
- addFateCard('pol_' + next.id, `Dilantik Jadi ${next.title}!`, `Menang Pemilu bersama ${ps.party?.name || 'Koalisi'}.`, 'emerald');
- captureBranch(`Dilantik ${next.title}`);
- addLog('Pemilu', `MENANG! Resmi dilantik sebagai ${next.title}!`);
- showToast(`Selamat! Kamu kini ${next.title}!`);
-          } else {
- ps.elect = clamp(ps.elect - 8);
- addLog('Pemilu', `Kalah tipis dalam pemilihan ${next.title}. Siapkan koalisi & blusukan lagi!`);
- showToast('Belum menang Pemilu kali ini.');
-          }
+   ps.rankIdx += 1;
+   state.politics = { level: next.title, elect: ps.elect, party: ps.party ? ps.party.name : '' };
+   addFateCard('pol_' + next.id, isAppointment ? `Dilantik Jadi ${next.title}!` : isPilpres ? `Menangkan Pilpres — ${next.title}!` : `Dilantik Jadi ${next.title}!`, isAppointment ? 'Dilantik Presiden setelah lobi koalisi.' : isPilpres ? `Memimpin Indonesia bersama ${ps.party?.name || 'Koalisi'}.` : `Menang Pemilu bersama ${ps.party?.name || 'Koalisi'}.`, 'emerald');
+   captureBranch(isPilpres ? 'Presiden RI' : isAppointment ? 'Menteri Kabinet' : `Dilantik ${next.title}`);
+   addLog(isPilpres ? 'Pilpres' : isAppointment ? 'Politik' : 'Pemilu', isAppointment ? `DILANTIK! Resmi menjabat ${next.title}.` : isPilpres ? `MENANG PILPRES! Resmi dilantik sebagai ${next.title}!` : `MENANG! Resmi dilantik sebagai ${next.title}!`);
+   showToast(isPilpres ? `Selamat! Kamu kini ${next.title}!` : isAppointment ? `Dilantik Presiden! Kamu kini ${next.title}!` : `Selamat! Kamu kini ${next.title}!`);
+ } else {
+   if (isAppointment) {
+     ps.elect = clamp(ps.elect - 3);
+     addLog('Politik', `Belum dipilih Presiden untuk kursi ${next.title}. Perkuat koalisi & integritas.`);
+     showToast('Presiden belum menunjukmu jadi Menteri — perkuat koalisi & integritas.');
+   } else {
+     ps.elect = clamp(ps.elect - 8);
+     addLog(isPilpres ? 'Pilpres' : 'Pemilu', `Kalah dalam pemilihan ${next.title}. Siapkan koalisi & elektabilitas lagi!`);
+     showToast(`Belum menang ${isPilpres ? 'Pilpres' : 'Pemilu'} ${next.title}.`);
+   }
+ }
         }
  saveState(); renderPolitik();
  if (typeof renderKerja === 'function') renderKerja();
@@ -17681,8 +17842,25 @@ window.__stopLegacyBgm = stopBgm;
  window.joinPolParty = joinPolParty;
  window.polAction = polAction;
 
+ function polAdvanceCheck(next, ps) {
+   if (!next) return { ok: false, reason: 'Sudah di puncak (Presiden RI)!' };
+   const age = state.age || 0;
+   if (age < (next.minAge || 0)) return { ok: false, reason: `Usia minimal ${next.minAge} tahun untuk ${next.title}.` };
+   const reqEdu = next.edu || 'SMA/SMK';
+   if (!meetsEduRequirement(reqEdu)) return { ok: false, reason: `Wajib pendidikan ${reqEdu} untuk ${next.title}.` };
+   if ((ps.elect || 0) < next.minElect) return { ok: false, reason: `Elektabilitas kurang! Butuh min ${next.minElect}% untuk ${next.title}.` };
+   if (next.requireCoalition && (ps.coalition || 0) < next.requireCoalition) return { ok: false, reason: `Koalisi belum cukup! Butuh min ${next.requireCoalition}% dukungan partai/koalisi untuk ${next.title}.` };
+   if (next.type === 'appointment') {
+     if ((ps.integrity || 0) < (next.minIntegrity || 60)) return { ok: false, reason: `Integritas minimal ${next.minIntegrity || 60} untuk dicalonkan menjadi Menteri.` };
+     return { ok: true, reason: '' };
+   }
+   if (next.fee > 0 && !(ps.fund >= next.fee || state.balance >= next.fee)) return { ok: false, reason: `Dana kampanye/saldo butuh ${formatRp(next.fee)}!` };
+   return { ok: true, reason: '' };
+ }
+ window.polAdvanceCheck = polAdvanceCheck;
+
       // ==================== KARIER POLITIK: PARTAI KUSTOM, JABATAN & GAJI ====================
- const POL_SALARY = [12000000, 25000000, 45000000, 55000000, 85000000, 150000000];
+ const POL_SALARY = [12000000, 22000000, 40000000, 45000000, 62000000];
  const POL_IDEOLOGIES = ['Nasionalis & Infrastruktur', 'Ekonomi Kerakyatan & UMKM', 'Teknologi & Energi Bersih', 'Kedaulatan & Hilirisasi', 'Reformasi Birokrasi & Anti-Korupsi', 'Lingkungan & Agraria'];
  function polCreateCustomParty() {
  ensurePolState();
@@ -17737,7 +17915,7 @@ window.__stopLegacyBgm = stopBgm;
               <span class="w-6 h-6 rounded-lg ${done ? 'bg-emerald-600 text-white' : isNext ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-600'} font-mono-id font-extrabold text-[10px] flex items-center justify-center shrink-0">${done ? 'OK' : i + 1}</span>
               <div class="min-w-0">
                 <div class="font-bold text-[11px] ${done ? 'text-emerald-900' : 'text-slate-800'} truncate">${st.title}</div>
-                <div class="text-[9.5px] text-slate-500 truncate">Min. elektabilitas ${st.minElect}% • Biaya kampanye ${formatRp(st.fee)}</div>
+                <div class="text-[9.5px] text-slate-500 truncate">Min. ${st.minElect}% • Usia ${st.minAge}+ • ${st.edu} • ${st.type === 'appointment' ? 'Diangkat Presiden' : st.requireCoalition ? `Koalisi ${st.requireCoalition}% • ${formatRp(st.fee)}` : `Kampanye ${formatRp(st.fee)}`}</div>
               </div>
             </div>
             <span class="shrink-0 text-[9px] font-mono-id font-extrabold ${done ? 'text-emerald-700' : 'text-slate-500'}">${done ? 'MENJABAT' : isNext ? 'BERIKUTNYA' : 'TERKUNCI'}</span>
@@ -17803,8 +17981,8 @@ window.__stopLegacyBgm = stopBgm;
                 <button type="button" onclick="polAction('fund')" class="btn-ui px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[10px] font-extrabold text-slate-800 text-left">Galang Dana Kampanye<br><span class="text-[9px] font-mono-id text-slate-500">Rp20jt → Dana +Rp35jt • ${1 - (act_.fund || 0)}/1 sisa</span></button>
                 <button type="button" onclick="polAction('koalisi')" class="btn-ui px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-[10px] font-extrabold text-slate-800 text-left">Lobi Koalisi<br><span class="text-[9px] font-mono-id text-slate-500">Dana Rp15jt • Koalisi +18% • ${2 - (act_.koalisi || 0)}/2 sisa</span></button>
               </div>
-              ${next ? `<button type="button" onclick="polAction('pemilu')" class="w-full py-2.5 rounded-xl ${ps.elect >= next.minElect && (ps.fund >= next.fee || state.balance >= next.fee) ? 'bg-red-700 text-white' : 'bg-slate-200 text-slate-500'} font-extrabold text-[11px] cursor-pointer">Maju Pemilu: ${next.title} (Min. ${next.minElect}% • ${formatRp(next.fee)})</button>` : `<div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-[11px] text-center">Kamu sudah menjabat Presiden RI (puncak karier politik)!</div>`}
-              <div class="text-[9.5px] text-slate-500 leading-relaxed">Peluang menang = 55% + koalisi + integritas. Kalah akan mengurangi elektabilitas 8%. Gaji jabatan cair otomatis tiap bulan.</div>
+              ${next ? (() => { const __ok = polAdvanceCheck(next, ps).ok; const __lbl = next.type === 'appointment' ? `Ajukan Diri ke Presiden: ${next.title} (Min. ${next.minElect}% • Koalisi ${next.requireCoalition}%)` : next.type === 'pilpres' ? `Maju Pilpres: ${next.title} (Min. ${next.minElect}% • Usia ${next.minAge}+ • ${formatRp(next.fee)})` : `Maju Pemilu: ${next.title} (Min. ${next.minElect}% • ${formatRp(next.fee)})`; return `<button type="button" onclick="polAction('pemilu')" class="w-full py-2.5 rounded-xl ${__ok ? 'bg-red-700 text-white' : 'bg-slate-200 text-slate-500'} font-extrabold text-[11px] cursor-pointer">${__lbl}</button>`; })() : `<div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold text-[11px] text-center">Kamu sudah menjabat Presiden RI (puncak karier politik)!</div>`}
+              <div class="text-[9.5px] text-slate-500 leading-relaxed">Jenjang realistis: DPRD Kab/Kota → DPRD Provinsi → DPR RI (Pemilu, min. usia 21 & SMA/SMK) → Menteri (diangkat Presiden, butuh koalisi & integritas) → Presiden (Pilpres, min. usia 40, ambang batas koalisi & kampanye). Gaji jabatan cair otomatis tiap bulan.</div>
             </div>`;
         }
  return `
@@ -17812,7 +17990,7 @@ window.__stopLegacyBgm = stopBgm;
           <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 border border-slate-200">
             <div class="flex items-center justify-between">
               <span class="font-extrabold text-xs text-slate-900">Jenjang Jabatan Politik RI</span>
-              <span class="text-[9px] font-mono-id text-slate-400">${Math.max(0, ps.rankIdx + 1)}/6 menjabat</span>
+              <span class="text-[9px] font-mono-id text-slate-400">${Math.max(0, ps.rankIdx + 1)}/${ladder.length} menjabat</span>
             </div>
             <div class="space-y-1.5">${ladderHtml}</div>
           </div>
@@ -19612,12 +19790,14 @@ window.decMenuItemFromCart = (id) => {
  saveState(); renderKarir();
       }
  window.applyJob = (id) => {
-  const j = JOBS.find((x) => x.id === id);
-  if (!j) return;
+  const activeJobs = getActiveJobs();
+  const j = activeJobs.find((x) => x.id === id);
+  if (!j) return showToast('Lowongan ini sudah ditutup / tidak tersedia bulan ini — cek edisi terbaru.');
   if (!isUnlocked()) return showToast('Wajib usia 17+ & punya e-KTP dulu!');
   if (state.age < j.minAge) return showToast(`Minimal usia ${j.minAge} tahun!`);
   if (state.stats.smart < j.minSmart) return showToast(`Skor cerdas minimal ${j.minSmart}!`);
-  if (j.reqUni && !state.degree) return showToast('Wajib lulus S1 / punya Ijazah!');
+  const __reqEdu = j.eduReq || (j.reqUni ? 'S1' : 'SMA/SMK');
+  if (!meetsEduRequirement(__reqEdu)) return showToast(eduReqToast(__reqEdu));
   if (j.reqSimC && !state.simC) return showToast('Wajib memiliki SIM C aktif!');
   ensureWniPlusState();
   if ((j.mult >= 2.0 || ['Pemerintahan','BUMN','Hukum','Keuangan'].includes(j.sector)) && state.skck !== 'BERSIH') {
@@ -21011,7 +21191,7 @@ function ageUp() {
 
         // 6b. Tunjangan / Gaji Jabatan Politik (bulanan)
         if (state.polSim && typeof state.polSim.rankIdx === 'number' && state.polSim.rankIdx >= 0) {
-          const __polSalary = [12000000, 25000000, 45000000, 55000000, 85000000, 150000000][state.polSim.rankIdx] || 0;
+          const __polSalary = (typeof POL_SALARY !== 'undefined' && POL_SALARY[state.polSim.rankIdx]) || 0;
           if (__polSalary > 0) {
             const __polInc = __polSalary * months;
             state.balance += __polInc;
