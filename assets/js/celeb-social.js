@@ -26,6 +26,12 @@
         }
       }
     });
+    if (state.digital) {
+      const dg = state.digital;
+      cb.platforms.tiktok.followers = Math.max(cb.platforms.tiktok.followers || 0, Number(dg.followersTikTok) || 0);
+      cb.platforms.youtube.followers = Math.max(cb.platforms.youtube.followers || 0, Number(dg.followersYT) || 0);
+      cb.platforms.instagram.followers = Math.max(cb.platforms.instagram.followers || 0, Number(dg.followersIG) || 0);
+    }
   };
 
   window.setCelebPlatform = (plat) => {
@@ -33,7 +39,8 @@
     if (!['instagram','tiktok','youtube'].includes(plat)) return;
     state.celeb.activePlatform = plat;
     saveState();
-    if (typeof window.getActiveApp === 'function' && window.getActiveApp() === 'ekspansi' && typeof window.renderEkspansi === 'function') window.renderEkspansi();
+    if (typeof window.getActiveApp === 'function' && window.getActiveApp() === 'digital' && typeof window.renderDigital === 'function') window.renderDigital();
+    else if (typeof window.getActiveApp === 'function' && window.getActiveApp() === 'ekspansi' && typeof window.renderEkspansi === 'function') window.renderEkspansi();
     else if (typeof window.renderKerja === 'function') window.renderKerja();
   };
 
@@ -71,6 +78,13 @@
       gain = Math.max(5, Math.round(curFol * pct) + flatNoise + (isViral ? Math.round(curFol * (0.02 + Math.random() * 0.04)) : 0));
     }
     ps.followers = curFol + gain;
+    if (state.digital) {
+      const dg = state.digital;
+      if (plat === 'tiktok') dg.followersTikTok = ps.followers;
+      else if (plat === 'youtube') dg.followersYT = ps.followers;
+      else dg.followersIG = ps.followers;
+      if (typeof window.syncSocialFollowers === 'function') window.syncSocialFollowers(dg);
+    }
     const totalFol = (state.celeb.platforms.instagram.followers || 0) + (state.celeb.platforms.tiktok.followers || 0) + (state.celeb.platforms.youtube.followers || 0);
     const fameFromFol = Math.min(100, Math.round(Math.log10(Math.max(10, totalFol)) * 16 - 10));
     state.celeb.fame = Math.max(state.celeb.fame || 0, Math.max(0, fameFromFol));
@@ -78,7 +92,8 @@
     const unit = plat === 'youtube' ? 'subscribers' : 'followers';
     if (state.healthSys) state.healthSys.burnout = Math.min(100, (state.healthSys.burnout || 0) + 3);
     saveState();
-    if (typeof window.getActiveApp === 'function' && window.getActiveApp() === 'ekspansi' && typeof window.renderEkspansi === 'function') window.renderEkspansi();
+    if (typeof window.getActiveApp === 'function' && window.getActiveApp() === 'digital' && typeof window.renderDigital === 'function') window.renderDigital();
+    else if (typeof window.getActiveApp === 'function' && window.getActiveApp() === 'ekspansi' && typeof window.renderEkspansi === 'function') window.renderEkspansi();
     else if (typeof window.renderKerja === 'function') window.renderKerja();
     showToast(`${isViral ? 'VIRAL! ' : ''}${platName}: +${gain.toLocaleString('id-ID')} ${unit} (${ps.postsThisMonth}/3 bln ini)`);
   };

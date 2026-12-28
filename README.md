@@ -148,6 +148,11 @@ Sinkronisasi fitur baru dari situs asli (wnisims.web.id) + penggabungan dengan f
 - **Roadmap enhancements** (`roadmap-enhance.js`): fallback gambar eksternal offline (SVG placeholder, skip YTM), **3 slot karakter** (`getActiveSaveSlot`, `renderSaveSlotsHtml`, `switchSaveSlot`) tampil di modal JSON, dan pengingat garasi tahunan via WhatsApp SIGNAL (STNK progresif + tips EV vs bensin) yang dipicu hook waktu.
 - **Perbaikan & jembatan modul:** helper internal dibuka ke window (`renderAset`, `getActiveApp`, `getCurMonthKey`, `ensureImmersiveState`, `getMigCountry`, `DIASPORA_REG_DB`, `COLLEGE_MAJORS`, `ensureDegreesState`, `computeCollegeGpa`, `generateMajorTranscript`, `formatForeignCur`, `clamp`, `calcNetWorth`, `addFateCard`, `captureBranch`, `addTimelineMilestone`, `checkWniAchievements`, `calcPph21Annual`, `getThesisReq`), hook `__wniAfterTime` dipanggil di `monthUp`/`ageUp`, CSS Travel/E-Ticket/Asisten ditambahkan ke `app.css`, dan SW cache dibump ke `wnisims-v52`.
 
+## Pembaruan (Des 2026 — batch 12)
+
+- **Seleb & Digital disatukan:** tab **Seleb/Atlet** dipindah dari Ekspansi ke app **Seleb & Digital** (tile `Digital` di Beranda, header "Digital & Seleb") dengan tiga tab: **🎬 Kreator** (konten, niche, kualitas, live, kolab, endorse, monetisasi), **⭐ Seleb/Atlet** (jalur Atlet Pro / Pro Player E-Sports / Selebritas-Kreator, 3 platform sosmed dengan 3 posting/bulan, turnamen, sponsor, PR), dan **📶 Kuota & HP** (paket data, WiFi, keamanan digital). `setEkspansiTab('seleb')` otomatis diarahkan ke app ini; Ekspansi kini hanya Skill, Riset, dan Tim & Drama.
+- **Satu ekosistem follower:** `state.digital` dan `state.celeb.platforms` saling sinkron untuk TikTok, YouTube, dan **Instagram** (`followersTikTok`, `followersYT`, `followersIG`). Posting di tab Seleb menambah follower di tab Kreator, begitu juga sebaliknya; cancel penalty, endorse, live, kolab, dan pendapatan iklan bulanan memakai angka gabungan ketiganya. Data lama otomatis dimigrasi (nilai tertinggi dipertahankan).
+
 ## Perbaikan dibanding versi single-file awal
 
 - **Performa:** HTML 4,17 MB → ~115 KB; JS inti tidak lagi memblokir render (`defer`); BGM & SFX jadi file `.mp3` terpisah; Tailwind, font, dan Leaflet tidak lagi memuat dari CDN; splash intro hanya tampil sekali per sesi.

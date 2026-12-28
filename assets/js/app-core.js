@@ -21942,14 +21942,20 @@ function ageUp() {
       function getSocialFollowers() {
         if (!state) return 0;
         const dg = state.digital || {};
-        const digital = Math.max(Number(dg.followersTikTok) || 0, Number(dg.followersYT) || 0);
+        const digital = Math.max(Number(dg.followersTikTok) || 0, Number(dg.followersYT) || 0, Number(dg.followersIG) || 0);
         const legacy = (state.ig && Number(state.ig.followers)) || 0;
         return Math.max(digital, legacy);
       }
       function syncSocialFollowers(dg) {
-        const f = Math.max(Number(dg && dg.followersTikTok) || 0, Number(dg && dg.followersYT) || 0);
+        const f = Math.max(Number(dg && dg.followersTikTok) || 0, Number(dg && dg.followersYT) || 0, Number(dg && dg.followersIG) || 0);
         if (!state.ig) state.ig = { followers: f, posts: [] };
         else state.ig.followers = f;
+        if (state.celeb && state.celeb.platforms) {
+          const cp = state.celeb.platforms;
+          if (cp.tiktok) cp.tiktok.followers = Number(dg && dg.followersTikTok) || 0;
+          if (cp.youtube) cp.youtube.followers = Number(dg && dg.followersYT) || 0;
+          if (cp.instagram) cp.instagram.followers = Number(dg && dg.followersIG) || 0;
+        }
         return f;
       }
       function getMaxSkillLevel() {
@@ -22275,7 +22281,7 @@ function ageUp() {
             }
           }
           if (__dg.monetized) {
-            const __maxF = Math.max(__dg.followersTikTok || 0, __dg.followersYT || 0);
+            const __maxF = Math.max(__dg.followersTikTok || 0, __dg.followersYT || 0, __dg.followersIG || 0);
             if (__maxF < 1000) {
               __dg.monetized = false;
               addLog('Digital', 'Monetisasi nonaktif: followers di bawah 1.000.');
@@ -23475,7 +23481,7 @@ function ageUp() {
 
       function ensureDigitalState() {
         if (!state.digital) state.digital = {
-          platform: 'TikTok', quotaGB: 0, wifiActive: false, followersTikTok: 0, followersYT: 0,
+          platform: 'TikTok', quotaGB: 0, wifiActive: false, followersTikTok: 0, followersYT: 0, followersIG: 0,
           viewsMonth: 0, engagement: 50, cancelRisk: 10, monetized: false, adIncomeTotal: 0,
           offers: null, keys: {}, contentHistory: []
         };
@@ -23483,7 +23489,7 @@ function ageUp() {
         if (typeof dg.platform !== 'string') dg.platform = 'TikTok';
         if (typeof dg.quotaGB !== 'number') dg.quotaGB = 0;
         if (typeof dg.wifiActive !== 'boolean') dg.wifiActive = false;
-        ['followersTikTok', 'followersYT', 'viewsMonth', 'engagement', 'cancelRisk', 'adIncomeTotal'].forEach((k) => { dg[k] = Math.max(0, Number(dg[k]) || 0); });
+        ['followersTikTok', 'followersYT', 'followersIG', 'viewsMonth', 'engagement', 'cancelRisk', 'adIncomeTotal'].forEach((k) => { dg[k] = Math.max(0, Number(dg[k]) || 0); });
         dg.engagement = clamp(dg.engagement, 0, 100);
         dg.cancelRisk = clamp(dg.cancelRisk, 0, 100);
         if (!dg.keys || typeof dg.keys !== 'object') dg.keys = {};
@@ -23493,12 +23499,29 @@ function ageUp() {
           if (legacy > Math.max(dg.followersTikTok || 0, dg.followersYT || 0)) dg.followersTikTok = legacy;
           dg.igLinked = true;
         }
-        if ((dg.followersTikTok || 0) > 0 || (dg.followersYT || 0) > 0) syncSocialFollowers(dg);
+        if (state.celeb && state.celeb.platforms) {
+          const cp = state.celeb.platforms;
+          dg.followersTikTok = Math.max(dg.followersTikTok || 0, Number(cp.tiktok && cp.tiktok.followers) || 0);
+          dg.followersYT = Math.max(dg.followersYT || 0, Number(cp.youtube && cp.youtube.followers) || 0);
+          dg.followersIG = Math.max(dg.followersIG || 0, Number(cp.instagram && cp.instagram.followers) || 0);
+        }
+        if ((dg.followersTikTok || 0) > 0 || (dg.followersYT || 0) > 0 || (dg.followersIG || 0) > 0) syncSocialFollowers(dg);
         return dg;
       }
       function digitalMaxFollowers() {
         const dg = ensureDigitalState();
-        return Math.max(dg.followersTikTok || 0, dg.followersYT || 0);
+        return Math.max(dg.followersTikTok || 0, dg.followersYT || 0, dg.followersIG || 0);
+      }
+      function digitalPlatformFollowers(dg, plat) {
+        if (plat === 'YouTube') return Number(dg.followersYT) || 0;
+        if (plat === 'Instagram') return Number(dg.followersIG) || 0;
+        return Number(dg.followersTikTok) || 0;
+      }
+      function digitalAddFollowers(dg, plat, delta) {
+        const d = Math.round(Number(delta) || 0);
+        if (plat === 'YouTube') dg.followersYT = Math.max(0, (Number(dg.followersYT) || 0) + d);
+        else if (plat === 'Instagram') dg.followersIG = Math.max(0, (Number(dg.followersIG) || 0) + d);
+        else dg.followersTikTok = Math.max(0, (Number(dg.followersTikTok) || 0) + d);
       }
       function digitalLog(text) {
         const dg = ensureDigitalState();
@@ -23507,7 +23530,7 @@ function ageUp() {
       }
       window.ensureDigitalState = ensureDigitalState;
       window.setDigitalTab = (t) => { digitalTab = t; renderDigital(); };
-      window.digitalSetPlatform = (p) => { ensureDigitalState().platform = p === 'YouTube' ? 'YouTube' : 'TikTok'; saveState(); renderDigital(); };
+      window.digitalSetPlatform = (p) => { ensureDigitalState().platform = (p === 'YouTube' || p === 'Instagram') ? p : 'TikTok'; saveState(); renderDigital(); };
       window.digitalSetNiche = (id) => { if (DIGITAL_NICHES.some((n) => n.id === id)) { digitalNiche = id; renderDigital(); } };
       window.digitalSetQuality = (q) => { if (DIGITAL_QUALITY.some((x) => x.id === q)) { digitalQuality = q; renderDigital(); } };
 
@@ -23555,14 +23578,14 @@ function ageUp() {
         if (!dg.wifiActive) dg.quotaGB = Math.max(0, Math.round((dg.quotaGB - q.quota) * 10) / 10);
         dg.keys.post = curK;
         const skillLvl = (state.skills && state.skills[niche.skill] && state.skills[niche.skill].level) || 1;
-        const followersBefore = dg.platform === 'YouTube' ? (dg.followersYT || 0) : (dg.followersTikTok || 0);
+        const followersBefore = digitalPlatformFollowers(dg, dg.platform);
         let views = Math.round((250 + followersBefore * 0.65) * q.mult * niche.mult * (0.7 + skillLvl * 0.13) * (0.75 + Math.random() * 0.7) + 120);
         const viralChance = clamp(0.05 + (q.id === 'premium' ? 0.06 : q.id === 'normal' ? 0.025 : 0) + skillLvl * 0.008 + Math.min(0.1, followersBefore / 25000), 0.02, 0.35);
         let viral = Math.random() < viralChance;
         if (isBait) views = Math.round(views * 1.85);
         if (viral) views += randInt(200000, 1200000) + Math.round(followersBefore * 4);
         const gainF = Math.max(1, Math.round(views * (0.008 + (dg.engagement || 50) / 10000) * (0.7 + Math.random() * 0.7) * (isBait ? 1.25 : 1)));
-        if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + gainF; else dg.followersTikTok = (dg.followersTikTok || 0) + gainF;
+        digitalAddFollowers(dg, dg.platform, gainF);
         dg.viewsMonth = (dg.viewsMonth || 0) + views;
         dg.engagement = clamp(Math.round((dg.engagement || 50) + randInt(-4, 6) + (viral ? 4 : 0)), 0, 100);
         let cancelMsg = '';
@@ -23574,6 +23597,7 @@ function ageUp() {
           const lost = Math.round(digitalMaxFollowers() * 0.18);
           dg.followersTikTok = Math.max(0, (dg.followersTikTok || 0) - lost);
           dg.followersYT = Math.max(0, (dg.followersYT || 0) - lost);
+          dg.followersIG = Math.max(0, (dg.followersIG || 0) - lost);
           dg.cancelRisk = 50; dg.monetized = false; dg.offers = null;
           addFateCard('digital_cancel', 'Kena Cancel Warganet', 'Cancel risk menembus 80 — followers turun & monetisasi berhenti sementara.', 'rose');
           cancelMsg = ' Kena CANCEL! Followers turun & monetisasi nonaktif.';
@@ -23610,7 +23634,7 @@ function ageUp() {
         const maxF = digitalMaxFollowers();
         const tips = Math.round((150000 + maxF * 6) * (0.7 + Math.random() * 0.8) / 1000) * 1000;
         const gainF = randInt(25, 90) + Math.round(maxF * 0.01);
-        if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + gainF; else dg.followersTikTok = (dg.followersTikTok || 0) + gainF;
+        digitalAddFollowers(dg, dg.platform, gainF);
         state.balance += tips; addMutasi('Tips Live Streaming', tips, 'credit');
         dg.engagement = clamp((dg.engagement || 50) + 4, 0, 100);
         dg.viewsMonth = (dg.viewsMonth || 0) + Math.round(tips / 2 + gainF * 80);
@@ -23629,7 +23653,7 @@ function ageUp() {
         dg.keys.collab = curK;
         const maxF = digitalMaxFollowers();
         const gainF = randInt(350, 1200) + Math.round(maxF * 0.12);
-        if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + gainF; else dg.followersTikTok = (dg.followersTikTok || 0) + gainF;
+        digitalAddFollowers(dg, dg.platform, gainF);
         dg.engagement = clamp((dg.engagement || 50) + 6, 0, 100);
         dg.cancelRisk = clamp((dg.cancelRisk || 0) - 4, 0, 100);
         dg.viewsMonth = (dg.viewsMonth || 0) + gainF * 35;
@@ -23643,13 +23667,13 @@ function ageUp() {
         if (o.pq === 'Jepek') {
           dg.cancelRisk = clamp((dg.cancelRisk || 0) + 35, 0, 100);
           const lost = Math.round(digitalMaxFollowers() * 0.15);
-          dg.followersTikTok = Math.max(0, (dg.followersTikTok || 0) - lost); dg.followersYT = Math.max(0, (dg.followersYT || 0) - lost);
+          dg.followersTikTok = Math.max(0, (dg.followersTikTok || 0) - lost); dg.followersYT = Math.max(0, (dg.followersYT || 0) - lost); dg.followersIG = Math.max(0, (dg.followersIG || 0) - lost);
           digitalLog(`Endorse ${o.brand} (produk jelek): followers -${lost}, cancel risk +35.`);
           addLog('Digital', `Endorse ${o.brand} produk jelek: kena backlash, -${lost} followers.`);
           syncSocialFollowers(dg); saveState(); renderDigital(); return showToast(`Produk ${o.brand} jelek! Followers turun & cancel risk naik.`);
         }
         state.balance += o.amount; addMutasi(`Endorse ${o.brand}`, o.amount, 'credit');
-        if (o.pq === 'Bagus') { const add = Math.round(digitalMaxFollowers() * 0.03) + 100; if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + add; else dg.followersTikTok = (dg.followersTikTok || 0) + add; }
+        if (o.pq === 'Bagus') { const add = Math.round(digitalMaxFollowers() * 0.03) + 100; digitalAddFollowers(dg, dg.platform, add); }
         dg.engagement = clamp((dg.engagement || 50) + 2, 0, 100);
         digitalLog(`Endorse ${o.brand} (${o.pq}): +${formatRp(o.amount)}.`);
         addLog('Digital', `Endorse ${o.brand} diterima: +${formatRp(o.amount)}.`);
@@ -23697,7 +23721,83 @@ function ageUp() {
             </div>
           </div>` : '';
         let body = '';
-        if (digitalTab === 'kuota') {
+        if (digitalTab === 'seleb') {
+          if (typeof window.ensureCelebSocialState === 'function') window.ensureCelebSocialState();
+          const cb = state.celeb;
+          const canTourney = state.age >= 15 && cb.path !== 'Belum Memilih' && cb.lastTourneyKey !== curK;
+          const canSponsor = cb.fame >= 35 && cb.sponsorCountYear < 2;
+          const platId = cb.activePlatform || 'instagram';
+          const pCfgMap = {
+            instagram: { name: 'Instagram', grad: 'from-[#833ab4] via-[#fd1d1d] to-[#fcb045]', accent: 'bg-[#d62976] text-white', unit: 'Followers', tasks: [
+              { id: 'feed', label: 'Posting Foto Aesthetic & Feed', desc: 'Naikkan engagement feed & jangkauan Explore.' },
+              { id: 'reels', label: 'Upload Reels Komedi / Edukasi', desc: 'Peluang masuk rekomendasi Reels lebih tinggi.' },
+              { id: 'story', label: 'IG Story Q&A & Live Interaktif', desc: 'Perkuat loyalitas audiens & konsistensi bulanan.' }
+            ] },
+            tiktok: { name: 'TikTok', grad: 'from-[#010101] via-[#1f1f2e] to-[#0f172a]', accent: 'bg-[#010101] text-[#25f4ee]', unit: 'Followers', tasks: [
+              { id: 'fyp', label: 'Video FYP Ikuti Trend', desc: 'Format pendek mengikuti audio & tren viral.' },
+              { id: 'duet', label: 'Stitch / Duet Kreator Besar', desc: 'Kolaborasi cepat untuk menjangkau audiens baru.' },
+              { id: 'live', label: 'TikTok Live Ngobrol Santai', desc: 'Interaksi langsung yang dorong pertumbuhan organik.' }
+            ] },
+            youtube: { name: 'YouTube', grad: 'from-[#7f1d1d] via-[#b91c1c] to-[#450a0a]', accent: 'bg-[#dc2626] text-white', unit: 'Subscribers', tasks: [
+              { id: 'vlog', label: 'Upload Vlog / Video Panjang', desc: 'Konten mendalam untuk retensi & reputasi jangka panjang.' },
+              { id: 'shorts', label: 'Upload YouTube Shorts', desc: 'Penetrasi cepat ke penonton baru setiap bulan.' },
+              { id: 'podcast', label: 'Live Streaming / Podcast', desc: 'Bangun komunitas setia & kredibilitas kreator.' }
+            ] }
+          };
+          const pCfg = pCfgMap[platId] || pCfgMap.instagram;
+          const pState = cb.platforms[platId] || { followers: 0, postsThisMonth: 0, streak: 0 };
+          const totalFol = (cb.platforms.instagram.followers || 0) + (cb.platforms.tiktok.followers || 0) + (cb.platforms.youtube.followers || 0);
+          const postsLeft = Math.max(0, 3 - (pState.postsThisMonth || 0));
+          body = `
+            <div class="card-ui rounded-2xl p-3.5 bg-gradient-to-br from-fuchsia-900 to-indigo-900 text-white space-y-1.5 text-xs">
+              <div class="font-mono-id text-[10px] text-amber-300">NON-KANTORAN • ${cb.path}</div>
+              <div class="font-display text-xl font-bold">Popularitas: ${cb.fame}/100</div>
+              <div class="text-[11px] opacity-90">Sponsor: ${cb.sponsors} • Trofi: ${cb.trophies} • Royalti: ${formatRp(cb.royaltyMonthly)}/bln</div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-extrabold">
+              <button type="button" onclick="setCelebPlatform('instagram')" class="btn-ui py-2 rounded-xl ${platId==='instagram'?'bg-[#d62976] text-white':'bg-white text-slate-800'}">Instagram</button>
+              <button type="button" onclick="setCelebPlatform('tiktok')" class="btn-ui py-2 rounded-xl ${platId==='tiktok'?'bg-slate-950 text-[#25f4ee]':'bg-white text-slate-800'}">TikTok</button>
+              <button type="button" onclick="setCelebPlatform('youtube')" class="btn-ui py-2 rounded-xl ${platId==='youtube'?'bg-red-600 text-white':'bg-white text-slate-800'}">YouTube</button>
+            </div>
+            <div class="card-ui rounded-2xl p-4 bg-gradient-to-br ${pCfg.grad} text-white space-y-2 text-xs shadow-md">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-mono-id text-[10px] text-amber-200 uppercase">Kreator Digital • ${pCfg.name}</div>
+                <span class="font-mono-id text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/20">Streak: ${pState.streak || 0} bln</span>
+              </div>
+              <div class="font-display text-2xl font-bold">${fmtNum(pState.followers)} <span class="text-xs font-normal opacity-90">${pCfg.unit}</span></div>
+              <div class="text-[10.5px] opacity-95 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span>Total: <strong>${fmtNum(totalFol)}</strong></span>
+                <span>Popularitas: <strong>${cb.fame}/100</strong></span>
+                <span>Royalti: <strong>${formatRp(cb.royaltyMonthly || 0)}/bln</strong></span>
+              </div>
+            </div>
+            <div class="card-ui rounded-2xl p-3 bg-white space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <div class="font-extrabold text-slate-900">Tugas Konten ${pCfg.name}</div>
+                <span class="font-mono-id text-[10px] font-bold px-2 py-0.5 rounded-full ${postsLeft>0?'bg-emerald-100 text-emerald-800':'bg-slate-200 text-slate-600'}">${pState.postsThisMonth || 0}/3 bln</span>
+              </div>
+              <div class="text-[10px] text-slate-500">Maksimal <strong>3 posting/bulan</strong> per platform. Kenaikan ${pCfg.unit.toLowerCase()} acak; jika konsisten tiap bulan, proyeksi naik <strong>20–40%/tahun</strong>.</div>
+              <div class="space-y-1.5">
+                ${pCfg.tasks.map((tk) => `
+                  <button type="button" onclick="doCelebPost('${platId}','${tk.id}')" class="btn-ui w-full text-left p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer ${postsLeft>0?'bg-slate-50 border-slate-200 hover:bg-slate-100':'bg-slate-100 border-slate-200 text-slate-400'}">
+                    <div class="min-w-0">
+                      <div class="font-bold text-[11px] truncate">${tk.label}</div>
+                      <div class="text-[9.5px] opacity-80 truncate">${tk.desc}</div>
+                    </div>
+                    <span class="shrink-0 font-mono-id text-[9.5px] font-extrabold px-2 py-1 rounded-lg ${postsLeft>0?pCfg.accent:'bg-slate-300 text-slate-600'}">${postsLeft>0?'Posting':'Limit'}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+              ${['Atlet Pro','Pro Player E-Sports','Selebritas / Kreator'].map((p)=>`<button type="button" onclick="chooseCelebPath('${p}')" class="btn-ui py-2 rounded-xl ${cb.path===p?'bg-slate-900 text-amber-300':'bg-white'}">${p}</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-1 gap-1.5 text-xs">
+              <button type="button" onclick="celebAction('tournament')" class="btn-ui ${canTourney?'bg-emerald-600 text-white':'bg-slate-200 text-slate-500'} p-3 rounded-xl font-bold">${canTourney?'Ikut Turnamen (Biaya Rp1,5jt, Bisa Kalah)':'Terkunci (Usia 15+, Pilih Jalur, 1x/bln)'}</button>
+              <button type="button" onclick="celebAction('sponsor')" class="btn-ui ${canSponsor?'bg-amber-400 text-slate-950':'bg-slate-200 text-slate-500'} p-3 rounded-xl font-bold">${canSponsor?'Ajukan Kontrak Sponsor (Maks 2x/thn)':'Terkunci (Butuh Popularitas 35+)'}</button>
+              <button type="button" onclick="celebAction('pr')" class="btn-ui bg-white p-3 rounded-xl font-bold">Jasa PR &amp; Reputasi Media (Rp3jt)</button>
+            </div>`;
+        } else if (digitalTab === 'kuota') {
           body = `
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
               <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-900">Koneksi Internet</span><span class="font-mono-id text-[10px] text-slate-700">Kuota ${dg.quotaGB}GB • WiFi ${dg.wifiActive ? 'ON' : 'OFF'}</span></div>
@@ -23746,16 +23846,19 @@ function ageUp() {
               <button type="button" onclick="digitalToggleMonetize()" class="btn-ui w-full ${maxF < 1000 && !dg.monetized ? 'bg-slate-100 border border-slate-200 text-slate-700' : dg.monetized ? 'bg-emerald-700 text-white' : 'bg-[#0f2942] text-amber-300'} py-2.5 rounded-xl font-extrabold cursor-pointer">${dg.monetized ? 'Matikan Monetisasi' : maxF < 1000 ? `Monetisasi Terkunci (${fmtNum(maxF)}/1.000 followers)` : 'Aktifkan Monetisasi Iklan'}</button>
             </div>`;
         }
-        el.innerHTML = `${stickyHeader('Digital & Kreator', 'bg-[#1e1b4b] text-white', `<span class="font-mono-id text-[10px] text-amber-300">${fmtNum(maxF)} followers</span>`)}
+        el.innerHTML = `${stickyHeader('Digital & Seleb', 'bg-[#1e1b4b] text-white', `<span class="font-mono-id text-[10px] text-amber-300">${fmtNum(maxF)} followers</span>`)}
           <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">
             <div class="card-ui rounded-2xl p-4 bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#0f766e] text-white space-y-2.5 shadow-md">
               <div class="flex items-start justify-between gap-2">
-                <div><div class="text-[9px] font-mono-id uppercase tracking-wider text-amber-200">Dashboard Kreator • ${dg.platform}</div><div class="font-display text-xl font-bold">Digital &amp; Kreator</div></div>
+                <div><div class="text-[9px] font-mono-id uppercase tracking-wider text-amber-200">Dashboard Seleb &amp; Kreator • ${dg.platform}</div><div class="font-display text-xl font-bold">Digital &amp; Seleb</div></div>
                 <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono-id text-[9px] font-extrabold">${fmtNum(maxF)} FOL</span>
               </div>
-              <div class="grid grid-cols-2 gap-1.5 text-center font-mono-id text-[10px]">
+              <div class="grid grid-cols-3 gap-1.5 text-center font-mono-id text-[10px]">
                 <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">TikTok</div><strong>${fmtNum(dg.followersTikTok)}</strong></div>
                 <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">YouTube</div><strong>${fmtNum(dg.followersYT)}</strong></div>
+                <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">Instagram</div><strong>${fmtNum(dg.followersIG || 0)}</strong></div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-center font-mono-id text-[10px]">
                 <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">Views Bulan Ini</div><strong>${fmtNum(dg.viewsMonth)}</strong></div>
                 <div class="bg-white/10 rounded-xl p-2"><div class="text-indigo-100">Total Iklan</div><strong>${formatRp(dg.adIncomeTotal || 0)}</strong></div>
               </div>
@@ -23764,13 +23867,14 @@ function ageUp() {
                 <div class="h-2 bg-white/15 rounded-full overflow-hidden mt-1"><div class="h-full ${dg.cancelRisk >= 60 ? 'bg-rose-400' : 'bg-emerald-400'}" style="width:${Math.round(dg.cancelRisk)}%"></div></div>
               </div>
               <div class="flex items-center gap-1.5">
-                ${['TikTok', 'YouTube'].map((p) => `<button type="button" onclick="digitalSetPlatform('${p}')" class="btn-ui px-3 py-1.5 rounded-xl text-[10px] font-extrabold ${dg.platform === p ? 'bg-white text-[#1e1b4b]' : 'bg-white/10 text-white'} cursor-pointer">Fokus ${p}</button>`).join('')}
+                ${['TikTok', 'YouTube', 'Instagram'].map((p) => `<button type="button" onclick="digitalSetPlatform('${p}')" class="btn-ui px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold ${dg.platform === p ? 'bg-white text-[#1e1b4b]' : 'bg-white/10 text-white'} cursor-pointer">Fokus ${p}</button>`).join('')}
                 <span class="ml-auto text-[9px] font-mono-id text-indigo-100">${dg.monetized ? 'Monetisasi ON' : 'Monetisasi OFF'}</span>
               </div>
             </div>
             <div class="flex gap-1.5">
-              <button type="button" onclick="setDigitalTab('kreator')" class="btn-ui flex-1 px-2.5 py-2 rounded-xl text-[10.5px] font-extrabold ${digitalTab === 'kreator' ? 'bg-[#1e1b4b] text-amber-300' : 'bg-white text-slate-700 border border-slate-200'} cursor-pointer">🎬 Kreator</button>
-              <button type="button" onclick="setDigitalTab('kuota')" class="btn-ui flex-1 px-2.5 py-2 rounded-xl text-[10.5px] font-extrabold ${digitalTab === 'kuota' ? 'bg-[#1e1b4b] text-amber-300' : 'bg-white text-slate-700 border border-slate-200'} cursor-pointer">📶 Kuota &amp; HP</button>
+              <button type="button" onclick="setDigitalTab('kreator')" class="btn-ui flex-1 px-2 py-2 rounded-xl text-[10px] font-extrabold ${digitalTab === 'kreator' ? 'bg-[#1e1b4b] text-amber-300' : 'bg-white text-slate-700 border border-slate-200'} cursor-pointer">🎬 Kreator</button>
+              <button type="button" onclick="setDigitalTab('seleb')" class="btn-ui flex-1 px-2 py-2 rounded-xl text-[10px] font-extrabold ${digitalTab === 'seleb' ? 'bg-[#1e1b4b] text-amber-300' : 'bg-white text-slate-700 border border-slate-200'} cursor-pointer">⭐ Seleb/Atlet</button>
+              <button type="button" onclick="setDigitalTab('kuota')" class="btn-ui flex-1 px-2 py-2 rounded-xl text-[10px] font-extrabold ${digitalTab === 'kuota' ? 'bg-[#1e1b4b] text-amber-300' : 'bg-white text-slate-700 border border-slate-200'} cursor-pointer">📶 Kuota &amp; HP</button>
             </div>
             ${body}
             ${histHtml}
@@ -23956,8 +24060,9 @@ function ageUp() {
         const el = document.getElementById('view-ekspansi');
         if (!el || !state) return;
         ensureImmersiveState();
+        if (ekspansiTab === 'seleb') { ekspansiTab = 'skill'; digitalTab = 'seleb'; return openApp('digital'); }
         const curK = getCurMonthKey();
-        const tabs = [['skill','Skill'],['riset','Riset'],['seleb','Seleb/Atlet'],['tim','Tim & Drama']];
+        const tabs = [['skill','Skill'],['riset','Riset'],['tim','Tim & Drama']];
         const tabBar = `<div class="flex gap-1 overflow-x-auto pb-1">${tabs.map(([id,lbl])=>`<button type="button" onclick="setEkspansiTab('${id}')" class="btn-ui px-2.5 py-1.5 rounded-xl text-[10px] font-bold shrink-0 ${ekspansiTab===id?'bg-[#0b1220] text-amber-300':'bg-white text-slate-700'}">${lbl}</button>`).join('')}</div>`;
         let body = '';
 
@@ -23997,83 +24102,6 @@ function ageUp() {
               <button type="button" onclick="researchAction('grant')" class="btn-ui ${(hasS2&&rs.journals>=2)?'bg-amber-400 text-slate-950':'bg-slate-200 text-slate-500'} p-3 rounded-xl flex justify-between font-bold"><span>Hibah Riset (S2 + 2 Jurnal, 1x/thn)</span><span class="font-mono-id">Seleksi</span></button>
               <button type="button" onclick="researchAction('patent')" class="btn-ui ${hasS3?'bg-emerald-600 text-white':'bg-slate-200 text-slate-500'} p-3 rounded-xl flex justify-between font-bold"><span>Daftarkan Paten (Wajib S3, Rp25jt)</span><span class="font-mono-id">${hasS3?'+Rp6,5jt/bln':'Terkunci'}</span></button>
             </div>`;
-        } else if (ekspansiTab === 'seleb') {
-          if (typeof window.ensureCelebSocialState === 'function') window.ensureCelebSocialState();
-          const cb = state.celeb;
-          const canTourney = state.age >= 15 && cb.path !== 'Belum Memilih' && cb.lastTourneyKey !== curK;
-          const canSponsor = cb.fame >= 35 && cb.sponsorCountYear < 2;
-          const platId = cb.activePlatform || 'instagram';
-          const pCfgMap = {
-            instagram: { name: 'Instagram', grad: 'from-[#833ab4] via-[#fd1d1d] to-[#fcb045]', accent: 'bg-[#d62976] text-white', unit: 'Followers', tasks: [
-              { id: 'feed', label: 'Posting Foto Aesthetic & Feed', desc: 'Naikkan engagement feed & jangkauan Explore.' },
-              { id: 'reels', label: 'Upload Reels Komedi / Edukasi', desc: 'Peluang masuk rekomendasi Reels lebih tinggi.' },
-              { id: 'story', label: 'IG Story Q&A & Live Interaktif', desc: 'Perkuat loyalitas audiens & konsistensi bulanan.' }
-            ] },
-            tiktok: { name: 'TikTok', grad: 'from-[#010101] via-[#1f1f2e] to-[#0f172a]', accent: 'bg-[#010101] text-[#25f4ee]', unit: 'Followers', tasks: [
-              { id: 'fyp', label: 'Video FYP Ikuti Trend', desc: 'Format pendek mengikuti audio & tren viral.' },
-              { id: 'duet', label: 'Stitch / Duet Kreator Besar', desc: 'Kolaborasi cepat untuk menjangkau audiens baru.' },
-              { id: 'live', label: 'TikTok Live Ngobrol Santai', desc: 'Interaksi langsung yang dorong pertumbuhan organik.' }
-            ] },
-            youtube: { name: 'YouTube', grad: 'from-[#7f1d1d] via-[#b91c1c] to-[#450a0a]', accent: 'bg-[#dc2626] text-white', unit: 'Subscribers', tasks: [
-              { id: 'vlog', label: 'Upload Vlog / Video Panjang', desc: 'Konten mendalam untuk retensi & reputasi jangka panjang.' },
-              { id: 'shorts', label: 'Upload YouTube Shorts', desc: 'Penetrasi cepat ke penonton baru setiap bulan.' },
-              { id: 'podcast', label: 'Live Streaming / Podcast', desc: 'Bangun komunitas setia & kredibilitas kreator.' }
-            ] }
-          };
-          const pCfg = pCfgMap[platId] || pCfgMap.instagram;
-          const pState = cb.platforms[platId] || { followers: 0, postsThisMonth: 0, streak: 0 };
-          const totalFol = (cb.platforms.instagram.followers || 0) + (cb.platforms.tiktok.followers || 0) + (cb.platforms.youtube.followers || 0);
-          const postsLeft = Math.max(0, 3 - (pState.postsThisMonth || 0));
-          const fmtNum = (n) => Math.round(n || 0).toLocaleString('id-ID');
-          body = `
-            <div class="card-ui rounded-2xl p-3.5 bg-gradient-to-br from-fuchsia-900 to-indigo-900 text-white space-y-1.5 text-xs">
-              <div class="font-mono-id text-[10px] text-amber-300">NON-KANTORAN • ${cb.path}</div>
-              <div class="font-display text-xl font-bold">Popularitas: ${cb.fame}/100</div>
-              <div class="text-[11px] opacity-90">Sponsor: ${cb.sponsors} • Trofi: ${cb.trophies} • Royalti: ${formatRp(cb.royaltyMonthly)}/bln</div>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-extrabold">
-              <button type="button" onclick="setCelebPlatform('instagram')" class="btn-ui py-2 rounded-xl ${platId==='instagram'?'bg-[#d62976] text-white':'bg-white text-slate-800'}">Instagram</button>
-              <button type="button" onclick="setCelebPlatform('tiktok')" class="btn-ui py-2 rounded-xl ${platId==='tiktok'?'bg-slate-950 text-[#25f4ee]':'bg-white text-slate-800'}">TikTok</button>
-              <button type="button" onclick="setCelebPlatform('youtube')" class="btn-ui py-2 rounded-xl ${platId==='youtube'?'bg-red-600 text-white':'bg-white text-slate-800'}">YouTube</button>
-            </div>
-            <div class="card-ui rounded-2xl p-4 bg-gradient-to-br ${pCfg.grad} text-white space-y-2 text-xs shadow-md">
-              <div class="flex items-center justify-between gap-2">
-                <div class="font-mono-id text-[10px] text-amber-200 uppercase">Kreator Digital • ${pCfg.name}</div>
-                <span class="font-mono-id text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/20">Streak: ${pState.streak || 0} bln</span>
-              </div>
-              <div class="font-display text-2xl font-bold">${fmtNum(pState.followers)} <span class="text-xs font-normal opacity-90">${pCfg.unit}</span></div>
-              <div class="text-[10.5px] opacity-95 flex flex-wrap gap-x-3 gap-y-0.5">
-                <span>Total: <strong>${fmtNum(totalFol)}</strong></span>
-                <span>Popularitas: <strong>${cb.fame}/100</strong></span>
-                <span>Royalti: <strong>${formatRp(cb.royaltyMonthly || 0)}/bln</strong></span>
-              </div>
-            </div>
-            <div class="card-ui rounded-2xl p-3 bg-white space-y-2 text-xs">
-              <div class="flex items-center justify-between">
-                <div class="font-extrabold text-slate-900">Tugas Konten ${pCfg.name}</div>
-                <span class="font-mono-id text-[10px] font-bold px-2 py-0.5 rounded-full ${postsLeft>0?'bg-emerald-100 text-emerald-800':'bg-slate-200 text-slate-600'}">${pState.postsThisMonth || 0}/3 bln</span>
-              </div>
-              <div class="text-[10px] text-slate-500">Maksimal <strong>3 posting/bulan</strong> per platform. Kenaikan ${pCfg.unit.toLowerCase()} acak; jika konsisten tiap bulan, proyeksi naik <strong>20–40%/tahun</strong>.</div>
-              <div class="space-y-1.5">
-                ${pCfg.tasks.map((tk) => `
-                  <button type="button" onclick="doCelebPost('${platId}','${tk.id}')" class="btn-ui w-full text-left p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer ${postsLeft>0?'bg-slate-50 border-slate-200 hover:bg-slate-100':'bg-slate-100 border-slate-200 text-slate-400'}">
-                    <div class="min-w-0">
-                      <div class="font-bold text-[11px] truncate">${tk.label}</div>
-                      <div class="text-[9.5px] opacity-80 truncate">${tk.desc}</div>
-                    </div>
-                    <span class="shrink-0 font-mono-id text-[9.5px] font-extrabold px-2 py-1 rounded-lg ${postsLeft>0?pCfg.accent:'bg-slate-300 text-slate-600'}">${postsLeft>0?'Posting':'Limit'}</span>
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
-              ${['Atlet Pro','Pro Player E-Sports','Selebritas / Kreator'].map((p)=>`<button type="button" onclick="chooseCelebPath('${p}')" class="btn-ui py-2 rounded-xl ${cb.path===p?'bg-slate-900 text-amber-300':'bg-white'}">${p}</button>`).join('')}
-            </div>
-            <div class="grid grid-cols-1 gap-1.5 text-xs">
-              <button type="button" onclick="celebAction('tournament')" class="btn-ui ${canTourney?'bg-emerald-600 text-white':'bg-slate-200 text-slate-500'} p-3 rounded-xl font-bold">${canTourney?'Ikut Turnamen (Biaya Rp1,5jt, Bisa Kalah)':'Terkunci (Usia 15+, Pilih Jalur, 1x/bln)'}</button>
-              <button type="button" onclick="celebAction('sponsor')" class="btn-ui ${canSponsor?'bg-amber-400 text-slate-950':'bg-slate-200 text-slate-500'} p-3 rounded-xl font-bold">${canSponsor?'Ajukan Kontrak Sponsor (Maks 2x/thn)':'Terkunci (Butuh Popularitas 35+)'}</button>
-              <button type="button" onclick="celebAction('pr')" class="btn-ui bg-white p-3 rounded-xl font-bold">Jasa PR &amp; Reputasi Media (Rp3jt)</button>
-            </div>`;
         } else if (ekspansiTab === 'tim') {
           const tm = state.corpTeam;
           const hasCo = playerHasCompany();
@@ -24106,7 +24134,7 @@ function ageUp() {
 
       // ---- ACTION HANDLERS (HARDCORE & PROGRESSION-GATED) ----
       window.setKehidupanTab = (t) => { kehidupanTab = t; renderKehidupan(); };
-      window.setEkspansiTab = (t) => { if (t === 'diaspora') { return openApp('diaspora'); } ekspansiTab = t; renderEkspansi(); };
+      window.setEkspansiTab = (t) => { if (t === 'diaspora') { return openApp('diaspora'); } if (t === 'seleb') { digitalTab = 'seleb'; return openApp('digital'); } ekspansiTab = t; renderEkspansi(); };
       window.renderKehidupan = renderKehidupan;
       window.renderEkspansi = renderEkspansi;
       window.setBpjsPlan = (id) => {
@@ -24313,7 +24341,7 @@ function ageUp() {
         }
         saveState(); renderEkspansi();
       };
-      window.chooseCelebPath = (p) => { ensureImmersiveState(); state.celeb.path = p; saveState(); renderEkspansi(); showToast(`Jalur aktif: ${p}`); };
+      window.chooseCelebPath = (p) => { ensureImmersiveState(); state.celeb.path = p; saveState(); if (activeApp === 'digital') renderDigital(); else renderEkspansi(); showToast(`Jalur aktif: ${p}`); };
       window.celebAction = (act) => {
         ensureImmersiveState(); const c = state.celeb;
         if (act === 'tournament') {
@@ -24336,7 +24364,7 @@ function ageUp() {
           state.balance -= 3000000; state.legal.reputation = Math.min(100, state.legal.reputation + 8); c.scandal = null;
           showToast('Reputasi media kembali bersih.');
         }
-        saveState(); renderEkspansi();
+        saveState(); if (activeApp === 'digital') renderDigital(); else renderEkspansi();
       };
       window.toggleExec = (id) => {
         ensureImmersiveState();
@@ -27775,6 +27803,8 @@ try {
 } catch (_) { window.state = state; }
 window.__w2d = __w2d;
 window.renderAset = renderAset;
+window.syncSocialFollowers = syncSocialFollowers;
+window.getSocialFollowers = getSocialFollowers;
 window.getActiveApp = () => activeApp;
 window.getCurMonthKey = getCurMonthKey;
 window.ensureImmersiveState = ensureImmersiveState;
