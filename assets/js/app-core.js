@@ -15091,7 +15091,99 @@ function renderPajak() {
  if (!Array.isArray(state.usedCodes)) state.usedCodes = [];
       }
 
- function tickForbesAndBiz(mult = 1) {
+ function hasExecRole(id) {
+  return Boolean(state && state.corpTeam && Array.isArray(state.corpTeam.executives) && state.corpTeam.executives.some((e) => e && e.id === id));
+}
+function getBizExecPayroll() {
+  if (!state || !state.company || !state.corpTeam || !Array.isArray(state.corpTeam.executives)) return 0;
+  return Math.round(state.corpTeam.executives.reduce((sum, e) => sum + (Number(e.salary) || 0), 0));
+}
+function getBizRosterPayroll(c) {
+  return Math.round(((c && c.roster) || []).reduce((sum, e) => sum + (Number(e.salary) || 0), 0));
+}
+function getBizPricingMods(c) {
+  const st = c && c.pricingStrategy;
+  if (st === 'hemat') return { id: 'hemat', label: 'Hemat', growth: 0.010, margin: 0.92, note: 'Harga turun: pertumbuhan omzet +1,0%/bln, margin efektif -8%.' };
+  if (st === 'premium') return { id: 'premium', label: 'Premium', growth: -0.004, margin: 1.08, note: 'Harga naik: margin efektif +8%, pertumbuhan omzet -0,4%/bln.' };
+  return { id: 'normal', label: 'Normal', growth: 0, margin: 1.0, note: 'Harga pasar: pertumbuhan & margin seimbang.' };
+}
+function calcBizMonthlyPlan(c) {
+  if (!c) return null;
+  const baseEmpCost = Math.round((c.employees || 1) * 5200000);
+  const rosterPayroll = getBizRosterPayroll(c);
+  const execPayroll = getBizExecPayroll();
+  const opsCost = Math.round((c.initialCapital || 10000000) * 0.03);
+  const mktPct = Math.max(0, Math.min(50, Number(c.marketingPct) || 0));
+  const mktCost = Math.round((c.monthlyRev || 0) * mktPct / 100);
+  const debtInt = Math.round((c.debt || 0) * 0.012);
+  const pricing = getBizPricingMods(c);
+  const revEff = Math.round((c.monthlyRev || 0) * pricing.margin);
+  const hasCfo = hasExecRole('cfo');
+  const incidentAllowance = Math.round((baseEmpCost + opsCost) * 0.18 * 0.325 * (hasCfo ? 0.65 : 1));
+  const ebt = revEff - baseEmpCost - rosterPayroll - execPayroll - opsCost - mktCost - debtInt - incidentAllowance;
+  const taxRate = 0.22 - (hasCfo ? 0.02 : 0);
+  const tax = ebt > 0 ? Math.round(ebt * taxRate) : 0;
+  const net = ebt - tax;
+  const marginPct = (c.monthlyRev || 0) > 0 ? Number(((net / c.monthlyRev) * 100).toFixed(1)) : 0;
+  const runwayMonths = net < 0 ? Math.max(0, Math.floor((c.cash || 0) / Math.max(1, -net))) : null;
+  const fixedCost = baseEmpCost + rosterPayroll + execPayroll + opsCost + debtInt;
+  const bepRevenue = Math.max(0, Math.round(fixedCost / Math.max(0.4, pricing.margin * (1 - mktPct / 100))));
+  const growth = {
+    pricing: pricing.growth,
+    marketing: Math.min(0.010, mktPct * 0.0007),
+    roster: Math.min(0.010, ((c.roster) || []).reduce((sum, e) => sum + ((e.skill || 40) / 6000), 0)),
+    quests: Math.min(0.045, (c.completedQuests || []).length * 0.011),
+    rd: Math.min(0.03, ((c.rdLevel || 1) - 1) * 0.006),
+    ipo: c.ipo ? 0.012 : 0,
+    cto: hasExecRole('cto') ? 0.006 : 0,
+    reputation: ((c.reputation != null ? c.reputation : 65) - 65) * 0.0002,
+    morale: ((c.morale != null ? c.morale : 72) - 72) * 0.00015
+  };
+  return { baseEmpCost, rosterPayroll, execPayroll, opsCost, mktPct, mktCost, debtInt, pricing, revEff, incidentAllowance, ebt, taxRate, tax, net, marginPct, runwayMonths, fixedCost, bepRevenue, growth };
+}
+function getBizManagementTips(c, plan) {
+  if (!c || !plan) return [];
+  const tips = [];
+  const add = (prio, text, tab, actionLbl) => tips.push({ prio, text, tab, actionLbl });
+  if ((c.cash || 0) < 0 || (plan.runwayMonths !== null && plan.runwayMonths <= 2)) {
+    add(1, 'Kas kritis: runway ' + (plan.runwayMonths === null ? '0' : '~' + plan.runwayMonths + ' bulan') + '. Turunkan marketing, cicil utang, atau suntik modal.', 'ipo', 'Buka Keuangan');
+  }
+  if ((c.debt || 0) > 0 && plan.debtInt > Math.max(0, plan.net) && plan.debtInt > 0) {
+    add(2, 'Bunga utang ' + formatRp(plan.debtInt) + '/bln membebani laba. Cicil utang di Keuangan.', 'ipo', 'Kelola Utang');
+  }
+  if (plan.net < 0 && plan.pricing.id === 'normal') {
+    add(2, 'Margin negatif (' + plan.marginPct + '%): coba strategi harga Premium (+8% margin) atau Hemat (volume naik).', 'decide', 'Atur Harga');
+  }
+  if (plan.mktPct >= 15 && plan.net < 0) {
+    add(2, 'Marketing ' + plan.mktPct + '% (' + formatRp(plan.mktCost) + '/bln) terlalu berat saat rugi — turunkan dulu.', 'decide', 'Atur Marketing');
+  } else if (plan.mktPct === 0 && plan.net > 0) {
+    add(3, 'Laba sehat tapi marketing 0% — alokasikan 5–15% omzet untuk mendorong pertumbuhan.', 'decide', 'Atur Marketing');
+  }
+  if ((c.morale || 0) < 55) {
+    add(2, 'Morale tim ' + c.morale + '% — beri bonus atau program retensi HRD agar produktivitas tidak turun.', 'team', 'Kelola Tim');
+  }
+  if ((c.completedQuests || []).length < 3) {
+    add(3, 'Selesaikan Quest Industri (' + (c.completedQuests || []).length + '/3) — bonus omzet, valuasi, & syarat IPO.', 'decide', 'Buka Strategi');
+  }
+  if ((c.reputation || 0) < 50) {
+    add(3, 'Reputasi ' + c.reputation + '% di bawah syarat IPO (50%) — selesaikan quest & retensi karyawan.', 'decide', 'Buka Strategi');
+  }
+  if (!(c.roster || []).length) {
+    add(4, 'Belum ada spesialis. Rekrut dari Bursa Talenta untuk boost omzet (gaji bulanan masuk P&L).', 'team', 'Buka Tim');
+  }
+  if (!c.ipo && c.valuation >= 100000000000 && (c.profitStreak || 0) >= 3 && (c.completedQuests || []).length >= 2 && (c.reputation || 0) >= 50) {
+    add(1, 'Syarat IPO terpenuhi! Ajukan listing di BEI di tab Keu/IPO.', 'ipo', 'Ajukan IPO');
+  }
+  if ((c.cash || 0) >= 0 && plan.net < 0 && (c.roster || []).length > 0) {
+    add(5, 'Evaluasi beban: total gaji ' + formatRp(plan.baseEmpCost + plan.rosterPayroll + plan.execPayroll) + '/bln vs omzet ' + formatRp(c.monthlyRev) + '/bln.', 'team', 'Cek Tim');
+  }
+  if (!tips.length) add(9, 'Kondisi sehat: jalankan 1 bulan, jaga runway, dan lanjutkan quest menuju IPO.', 'dash', '');
+  return tips.sort((a, b) => a.prio - b.prio).slice(0, 3);
+}
+window.calcBizMonthlyPlan = calcBizMonthlyPlan;
+window.getBizManagementTips = getBizManagementTips;
+
+function tickForbesAndBiz(mult = 1) {
  if (!state) return;
  ensureBizAndReState();
  // Fluctuate Forbes live lists
@@ -15127,13 +15219,12 @@ function renderPajak() {
    for (let s = 0; s < steps; s++) {
      c.monthsActive = (c.monthsActive || 0) + 1;
      if (c.equityPct == null) c.equityPct = 100;
-     const qDone = (c.completedQuests || []).length;
-     const empCount = c.employees || 1;
-     const overhead = Math.round(empCount * 5200000 + (c.initialCapital || 10000000) * 0.03);
+     ensureBizEcosystem(c);
+     ensureBizTalentAndProg(c);
 
      // Initialize monthlyRev cleanly for old saves
      if (c.monthlyRev == null || !isFinite(c.monthlyRev)) {
-       c.monthlyRev = Math.max(5000000, Math.round(Math.max(0, c.monthlyProfit || 0) + overhead));
+       c.monthlyRev = Math.max(5000000, Math.round(Math.max(0, c.monthlyProfit || 0) + Math.round((c.employees || 5) * 5200000)));
      }
 
      if (c.cheatBoost) {
@@ -15144,23 +15235,31 @@ function renderPajak() {
        continue;
      }
 
-     // Tight growth bias: negative early unless quests + R&D + IPO done
-     const growthBias = -0.022 + Math.min(0.045, qDone * 0.011) + Math.min(0.03, ((c.rdLevel || 1) - 1) * 0.006) + (c.ipo ? 0.012 : 0);
+     // Pertumbuhan omzet: quest + R&D + IPO + strategi harga + marketing + talenta + CTO + reputasi/morale + guncangan pasar
+     const plan = calcBizMonthlyPlan(c);
+     const gmods = plan.growth;
+     const growthBias = -0.022 + gmods.quests + gmods.rd + gmods.ipo + gmods.pricing + gmods.marketing + gmods.roster + gmods.cto + gmods.reputation + gmods.morale;
      const shock = (Math.random() - 0.54) * (c.vol || 0.28);
      const revChange = Math.max(-0.24, Math.min(0.18, growthBias + shock));
      c.monthlyRev = Math.max(2000000, Math.round(c.monthlyRev * (1 + revChange)));
 
-     // Unexpected operational incident (~18% chance per month)
+     // Laba / rugi bulan ini memakai rumus yang sama dengan proyeksi (calcBizMonthlyPlan)
+     const pricing = plan.pricing;
+     const revEff = Math.round(c.monthlyRev * pricing.margin);
+     const mktCost = Math.round(c.monthlyRev * plan.mktPct / 100);
+     const fixedOps = plan.baseEmpCost + plan.rosterPayroll + plan.execPayroll + plan.opsCost;
+     const hasCfo = hasExecRole('cfo');
      let incidentCost = 0;
-     if (Math.random() < 0.18) {
-       incidentCost = Math.round(overhead * (0.15 + Math.random() * 0.35));
+     if (Math.random() < (hasCfo ? 0.12 : 0.18)) {
+       incidentCost = Math.round((plan.baseEmpCost + plan.opsCost) * (0.15 + Math.random() * 0.35) * (hasCfo ? 0.65 : 1));
        if (steps === 1) totalShockMsg = `Insiden operasional (${formatRp(incidentCost)}): bahan baku naik / alat rusak / denda.`;
      }
-
-     const ebt = c.monthlyRev - overhead - incidentCost;
-     const tax = ebt > 0 ? Math.round(ebt * 0.22) : 0; // PPh Badan 22%
-     c.monthlyProfit = Math.max(-Math.round(c.initialCapital * 0.35 + overhead * 0.5), ebt - tax);
+     const ebt = revEff - fixedOps - mktCost - plan.debtInt - incidentCost;
+     const tax = ebt > 0 ? Math.round(ebt * plan.taxRate) : 0;
+     c.monthlyProfit = Math.max(-Math.round(c.initialCapital * 0.35 + (plan.baseEmpCost + plan.rosterPayroll + plan.opsCost) * 0.5), ebt - tax);
      c.cash = Math.round(c.cash + c.monthlyProfit);
+     c.lastReport = { age: state.age, month: state.month || 1, rev: c.monthlyRev, revChange, revEff, pricingId: pricing.id, baseEmpCost: plan.baseEmpCost, rosterPayroll: plan.rosterPayroll, execPayroll: plan.execPayroll, opsCost: plan.opsCost, mktCost, debtInt: plan.debtInt, incidentCost, ebt, tax, taxRate: plan.taxRate, net: c.monthlyProfit, cash: c.cash };
+     if (hasExecRole('hrd')) c.morale = clamp((c.morale || 72) + 2, 5, 100);
 
      if (c.monthlyProfit < 0) {
        c.consecutiveLoss = (c.consecutiveLoss || 0) + 1;
@@ -15170,35 +15269,36 @@ function renderPajak() {
        c.profitStreak = (c.profitStreak || 0) + 1;
      }
 
-     // Owner must cover 100% of cash deficit when company cash runs dry
+     // Owner wajib menambal 100% defisit kas perusahaan
      if (c.cash < 0) {
        const deficit = Math.abs(c.cash);
        c.cash = 0;
        state.balance -= deficit;
        if (typeof addMutasi === 'function') addMutasi(`Talangan Rugi Usaha (${c.name || 'Bisnis'})`, deficit, 'debit');
        if (steps === 1) addLog('Bisnis', `[ALERT] ${c.name} defisit kas! Owner wajib menambal ${formatRp(deficit)}.`);
+       c.morale = clamp((c.morale || 72) - 4, 5, 100);
      }
 
-     // Realistic valuation movement
+     // Valuasi bergerak mengikuti pertumbuhan omzet & profitabilitas
      const valDelta = Math.max(-0.18, Math.min(0.11, revChange * 0.55 + (c.monthlyProfit > 0 ? 0.008 : -0.025)));
      c.valuation = Math.max(2000000, Math.round(c.valuation * (1 + valDelta)));
      c.totalGrowthPct = c.initialCapital > 0 ? Math.round(((c.valuation - c.initialCapital) / c.initialCapital) * 100) : 0;
      if (c.totalGrowthPct > 20000000) c.totalGrowthPct = 20000000;
      if (c.ipo && typeof syncCompanyStockToIdx === 'function') syncCompanyStockToIdx(c);
 
-     // Bankruptcy risk if deeply losing 8+ months straight & cash empty
+     // Risiko pailit: rugi 8+ bulan beruntun, kas habis, & owner tak sanggup menalangi
      if (c.consecutiveLoss >= 8 && c.cash <= 0 && state.balance < 0) {
        bankrupt = true;
        break;
      }
    }
-
    if (bankrupt) {
      const sev = Math.round((c.employees || 1) * 3500000);
      state.balance -= sev;
      addLog('Bisnis', `[PAILIT] ${c.name} resmi bangkrut setelah 8+ bulan rugi beruntun & kas habis! Beban pesangon ${formatRp(sev)}.`);
      showToast(`${c.name} dinyatakan pailit!`);
      state.company = null;
+     if (state.corpTeam) state.corpTeam.executives = [];
    } else if (totalShockMsg && steps === 1) {
      addLog('Bisnis', `${c.name}: ${totalShockMsg}`);
    } else if (steps > 1 && c.consecutiveLoss >= 3) {
@@ -15502,6 +15602,7 @@ window.bizExit = (mode) => {
     addMutasi(`Exit Akuisisi ${c.name} (pot. Pajak 10%)`, net, 'credit');
     addLog('Bisnis', `EXIT! ${c.name} diakuisisi. Dana bersih ${formatRp(net)} masuk rekening.`);
     state.company = null;
+    if (state.corpTeam) state.corpTeam.executives = [];
     showToast(`Berhasil Exit! +${formatRp(net)}`);
   } else if (mode === 'ipo_sell') {
     if (!c.ipo) return showToast('Harus IPO dulu!');
@@ -15523,6 +15624,7 @@ window.bizExit = (mode) => {
     addMutasi(`Likuidasi ${c.name} (sisa aset - pesangon)`, net, 'credit');
     addLog('Bisnis', `${c.name} resmi ditutup/dilikuidasi. Sisa bersih ${formatRp(net)}.`);
     state.company = null;
+    if (state.corpTeam) state.corpTeam.executives = [];
     showToast(`Usaha ditutup. Sisa bersih ${formatRp(net)}.`);
   }
   saveState();
@@ -16471,17 +16573,7 @@ window.bizStepMonth = function() {
   const prevMonth = state.month || 1;
   const prevAge = state.age;
 
-  // Apply company ecosystem modifiers (pricing, marketing, roster skill, HRD/CEO, morale, rep)
-  // Realistic, slow & balanced monthly growth (prevents runaway quadrillion exploit!)
-  const priceAdj = c.pricingStrategy === 'hemat' ? 0.006 : c.pricingStrategy === 'premium' ? -0.004 : 0.0;
-  const mktBoost = Math.min(0.010, (c.marketingPct || 0) * 0.0007);
-  const rosterBonus = Math.min(0.010, (c.roster || []).reduce((acc, e) => acc + ((e.skill || 40) / 6000), 0));
-  const marketNoise = (Math.random() - 0.45) * 0.012;
-  const rawGrowth = Math.max(-0.025, Math.min(0.022, priceAdj + mktBoost + rosterBonus + marketNoise));
-  const mktCost = Math.round(c.monthlyRev * ((c.marketingPct || 0) / 100));
-  const debtInterest = Math.round((c.debt || 0) * 0.012);
-  c.monthlyRev = Math.max(2000000, Math.round(c.monthlyRev * (1 + rawGrowth)));
-  c.cash -= (mktCost + debtInterest);
+  // Efek manajemen (harga, marketing, payroll, utang) dihitung terpusat di tickForbesAndBiz → calcBizMonthlyPlan.
   if (c.ipo && !c.ticker) c.ticker = (c.name || 'CORP').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,4) || 'CORP';
   if (c.ipo && (!c.sharePrice || c.sharePrice <= 0)) c.sharePrice = Math.max(50, Math.round((c.valuation || 1000000000) / (c.totalShares || 1000000)));
 
@@ -16783,14 +16875,10 @@ window.renderBizSimulator = function() {
   const growth = c.totalGrowthPct || 0;
   const gBg = growth >= 0 ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300' : 'bg-rose-500/15 border-rose-500/35 text-rose-300';
   const chartColor = growth >= 0 ? '#10b981' : '#f43f5e';
-  const empCost = Math.round((c.employees || 1) * 5200000);
-  const opsCost = Math.round((c.initialCapital || 10000000) * 0.03);
-  const mktCost = Math.round(c.monthlyRev * ((c.marketingPct || 0) / 100));
-  const debtInt = Math.round((c.debt || 0) * 0.012);
-  const estEbt = c.monthlyRev - empCost - opsCost - mktCost - debtInt;
-  const estTax = estEbt > 0 ? Math.round(estEbt * 0.22) : 0;
-  const estNet = estEbt - estTax;
-  const marginPct = c.monthlyRev > 0 ? ((estNet / c.monthlyRev) * 100).toFixed(1) : '0.0';
+  const plan = calcBizMonthlyPlan(c);
+  const tips = getBizManagementTips(c, plan);
+  const estNet = plan.net;
+  const marginPct = plan.marginPct.toFixed(1);
   const activeDec = c.pendingDecision ? BIZ_DECISION_POOL.find((d) => d.id === c.pendingDecision) : null;
   const secActions = (typeof SECTOR_ACTIONS !== 'undefined' && SECTOR_ACTIONS[c.sectorId]) ? SECTOR_ACTIONS[c.sectorId] : [];
   const secQuests = (typeof BIZ_QUESTS !== 'undefined' && BIZ_QUESTS[c.sectorId]) ? BIZ_QUESTS[c.sectorId] : BIZ_QUESTS.tech;
@@ -16856,19 +16944,35 @@ window.renderBizSimulator = function() {
         <div class="bz-card p-3 overflow-hidden">
           <div class="text-[9px] bz-mono text-slate-400">LABA / RUGI EST.</div>
           <div class="text-xs font-bold bz-mono truncate ${estNet >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">${Math.abs(estNet)>=1e12?('Rp'+(estNet/1e12).toFixed(2)+' T'):Math.abs(estNet)>=1e9?('Rp'+(estNet/1e9).toFixed(2)+' M'):formatRp(estNet)}</div>
+          <div class="text-[8.5px] bz-mono ${plan.runwayMonths===null?'text-emerald-400':(plan.runwayMonths<=3?'text-rose-400':'text-amber-300')}">${plan.runwayMonths===null?'Runway: profit':'Runway kas ~'+plan.runwayMonths+' bln'}</div>
         </div>
         <div class="bz-card p-3 overflow-hidden">
           <div class="text-[9px] bz-mono text-slate-400">OMZET / MARGIN</div>
           <div class="text-[11px] font-bold bz-mono truncate text-white mt-1">${Math.abs(c.monthlyRev)>=1e12?('Rp'+(c.monthlyRev/1e12).toFixed(2)+' T'):Math.abs(c.monthlyRev)>=1e9?('Rp'+(c.monthlyRev/1e9).toFixed(2)+' M'):formatRp(c.monthlyRev)} <span class="${Number(marginPct)>=0?'text-emerald-400':'text-rose-400'}">${marginPct}%</span></div>
+          <div class="text-[8.5px] bz-mono text-slate-400">BEP ${formatRp(plan.bepRevenue)}/bln</div>
         </div>
         <div class="bz-card p-3">
           <div class="text-[9px] bz-mono text-slate-400">MORALE / REPUTASI</div>
           <div class="text-xs font-bold bz-mono text-sky-300 mt-1">${c.morale}% / ${c.reputation}%</div>
+          <div class="text-[8.5px] bz-mono text-slate-400">Harga: ${plan.pricing.label} • Mkt ${plan.mktPct}%</div>
+        </div>
+      </div>
+
+      <div class="bz-card p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-white">Arahan Manajemen</div>
+          <span class="bz-pill bg-sky-500/15 text-sky-300 border border-sky-500/35">Prioritas Bulan Ini</span>
+        </div>
+        <div class="space-y-1.5">
+          ${tips.map((t) => `<div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-950/70 border border-slate-800/80">
+            <div class="text-[10.5px] text-slate-200 leading-snug">${t.text}</div>
+            ${t.actionLbl ? `<button type="button" onclick="setBizSimTab('${t.tab}')" class="bz-btn shrink-0 text-[9px] font-bold px-2 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300">${t.actionLbl}</button>` : ''}
+          </div>`).join('')}
         </div>
       </div>
 
       <button type="button" onclick="bizStepMonth()" class="bz-btn w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-emerald-950/50">
-        Jalankan 1 Bulan (Umur ${state.age} → Lanjut) →
+        Jalankan 1 Bulan (Proyeksi Laba ${estNet >= 0 ? '+' : ''}${formatRp(estNet)} • Umur ${state.age} → Lanjut) →
       </button>
 
       <div class="bz-card p-3.5 space-y-2">
@@ -16893,6 +16997,9 @@ window.renderBizSimulator = function() {
           </div>
           <button type="button" onclick="bizRefreshTalent()" class="bz-btn bz-pill bg-slate-800 text-slate-200 border border-slate-700 py-1.5 px-2.5">Acak Ulang</button>
         </div>
+        <div class="text-[9.5px] bz-mono text-slate-400 rounded-xl bg-slate-950/70 border border-slate-800/80 p-2">
+          Total beban gaji: <strong class="text-rose-300">${formatRp(plan.baseEmpCost + plan.rosterPayroll + plan.execPayroll)}/bln</strong> = ${c.employees} staf (${formatRp(plan.baseEmpCost)}) + ${(c.roster || []).length} talenta (${formatRp(plan.rosterPayroll)}) + ${((state.corpTeam && state.corpTeam.executives) || []).length} eksekutif (${formatRp(plan.execPayroll)}) • omzet ${formatRp(c.monthlyRev)}/bln
+        </div>
         <div class="space-y-2">
           ${c.talentPool.map((k) => {
             const tierCls = k.tier==='S-TIER' ? 'bg-amber-400 text-slate-950' : k.tier==='Senior' ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : k.tier==='Mid' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35' : 'bg-slate-800 text-slate-300 border border-slate-700';
@@ -16903,7 +17010,7 @@ window.renderBizSimulator = function() {
                   <span class="bz-pill ${tierCls}">${k.tier}</span>
                 </div>
                 <div class="text-[9.5px] bz-mono text-slate-400 mt-0.5">${k.role} • Lv.${k.empLv} • Skill ${k.skill}</div>
-                <div class="text-[9px] bz-mono text-emerald-400">Omzet +${k.revBoostPct}% • Fee ${formatRp(k.hireFee)}</div>
+                <div class="text-[9px] bz-mono text-emerald-400">Omzet +${k.revBoostPct}% • Gaji ${formatRp(k.salary)}/bln • Fee ${formatRp(k.hireFee)}</div>
               </div>
               <button type="button" onclick="bizHireCandidate('${k.uid}')" class="bz-btn shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px]">Hire</button>
             </div>`;
@@ -16940,7 +17047,7 @@ window.renderBizSimulator = function() {
             <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/60 border border-slate-800/80 text-[10px]">
               <div class="min-w-0">
                 <div class="font-bold text-white truncate">${e.name} <span class="text-emerald-400 bz-mono">[${e.tier}]</span></div>
-                <div class="bz-mono text-[9px] text-slate-400">${e.role} • Lv.${e.empLv} • Skill ${e.skill}</div>
+                <div class="bz-mono text-[9px] text-slate-400">${e.role} • Lv.${e.empLv} • Skill ${e.skill} • Gaji ${formatRp(e.salary)}/bln</div>
               </div>
               <button type="button" onclick="bizFireRoster('${e.uid}')" class="bz-btn shrink-0 text-[9px] font-bold px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/35">PHK</button>
             </div>
@@ -16953,13 +17060,17 @@ window.renderBizSimulator = function() {
       <div class="bz-card p-4 space-y-2.5">
         <div class="text-xs font-bold text-white">Strategi Harga &amp; Pemasaran</div>
         <div class="grid grid-cols-3 gap-1.5">
-          ${['hemat','normal','premium'].map((m) => `
-            <button type="button" onclick="bizSetPricing('${m}')" class="bz-btn py-2 rounded-xl text-[10px] font-bold uppercase border ${c.pricingStrategy===m ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900/80 text-slate-300 border-slate-700/80'}">${m}</button>
-          `).join('')}
+          ${['hemat','normal','premium'].map((m) => {
+            const pm = getBizPricingMods({ pricingStrategy: m });
+            return `
+            <button type="button" onclick="bizSetPricing('${m}')" class="bz-btn py-2 px-1 rounded-xl text-[10px] font-bold border ${c.pricingStrategy===m ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900/80 text-slate-300 border-slate-700/80'}">${pm.label}<div class="text-[8px] font-normal bz-mono ${c.pricingStrategy===m ? 'text-slate-800' : 'text-slate-400'}">${pm.growth>=0?'+':''}${(pm.growth*100).toFixed(1)}% vol • margin ${pm.margin>=1?'+':''}${Math.round((pm.margin-1)*100)}%</div></button>`;
+          }).join('')}
         </div>
-        <div class="grid grid-cols-4 gap-1.5 pt-1">
+        <div class="text-[9.5px] text-slate-400">${plan.pricing.note} Harga efektif saat ini: <strong class="bz-mono text-slate-200">${formatRp(plan.revEff)}</strong>/bln.</div>
+        <div class="text-[9.5px] bz-mono text-slate-400 pt-1">Budget marketing: ${plan.mktPct}% omzet = <span class="text-rose-300">${formatRp(plan.mktCost)}/bln</span></div>
+        <div class="grid grid-cols-4 gap-1.5">
           ${[0,5,15,25].map((p) => `
-            <button type="button" onclick="bizSetMarketing(${p})" class="bz-btn py-1.5 rounded-xl text-[10px] bz-mono font-bold border ${c.marketingPct===p ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900/80 text-slate-300 border-slate-700/80'}">Mkt ${p}%</button>
+            <button type="button" onclick="bizSetMarketing(${p})" class="bz-btn py-1.5 px-1 rounded-xl text-[10px] bz-mono font-bold border ${c.marketingPct===p ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900/80 text-slate-300 border-slate-700/80'}">Mkt ${p}%<div class="text-[8px] font-normal ${c.marketingPct===p ? 'text-slate-800' : 'text-slate-400'}">${p === 0 ? 'Rp0' : 'Rp' + Math.round(((c.monthlyRev || 0) * p / 100) / 1e6) + ' jt'}/bln</div></button>
           `).join('')}
         </div>
       </div>
@@ -17050,24 +17161,55 @@ window.renderBizSimulator = function() {
     const okStreak = (c.profitStreak || 0) >= 3;
     const okQ = (c.completedQuests || []).length >= 2;
     const okRep = (c.reputation || 0) >= 50;
+    const lr = c.lastReport;
     bodyHtml = `
       <div class="bz-card p-4 space-y-2 text-[11px] bz-mono">
-        <div class="text-xs font-sans font-bold text-white mb-1">Laba / Rugi (Est. / Bulan)</div>
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-sans font-bold text-white">Proyeksi Laba / Rugi Bulanan</div>
+          <span class="bz-pill bg-slate-800 text-slate-300 border border-slate-700">Harga ${plan.pricing.label} • Mkt ${plan.mktPct}%</span>
+        </div>
         <div class="flex justify-between"><span class="text-slate-400">Omzet Kotor</span><span class="text-white">${formatRp(c.monthlyRev)}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Gaji (${c.employees} staf)</span><span class="text-rose-300">-${formatRp(empCost)}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Sewa &amp; Ops</span><span class="text-rose-300">-${formatRp(opsCost)}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Marketing (${c.marketingPct}%)</span><span class="text-rose-300">-${formatRp(mktCost)}</span></div>
-        <div class="flex justify-between"><span class="text-slate-400">Bunga &amp; PPh 22%</span><span class="text-rose-300">-${formatRp(debtInt + estTax)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Efek Strategi Harga</span><span class="${plan.pricing.margin>=1?'text-emerald-300':'text-rose-300'}">${plan.pricing.margin>=1?'+':''}${Math.round((plan.pricing.margin-1)*100)}% → ${formatRp(plan.revEff)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Gaji Staf (${c.employees} orang)</span><span class="text-rose-300">-${formatRp(plan.baseEmpCost)}</span></div>
+        ${plan.rosterPayroll > 0 ? `<div class="flex justify-between"><span class="text-slate-400">Gaji Talenta (${(c.roster||[]).length} spesialis)</span><span class="text-rose-300">-${formatRp(plan.rosterPayroll)}</span></div>` : ''}
+        ${plan.execPayroll > 0 ? `<div class="flex justify-between"><span class="text-slate-400">Payroll Eksekutif</span><span class="text-rose-300">-${formatRp(plan.execPayroll)}</span></div>` : ''}
+        <div class="flex justify-between"><span class="text-slate-400">Sewa &amp; Operasional</span><span class="text-rose-300">-${formatRp(plan.opsCost)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Marketing (${plan.mktPct}% omzet)</span><span class="text-rose-300">-${formatRp(plan.mktCost)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Bunga Utang (1,2%/bln)</span><span class="text-rose-300">-${formatRp(plan.debtInt)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Cadangan Insiden (ekspektasi)</span><span class="text-rose-300">-${formatRp(plan.incidentAllowance)}</span></div>
+        <div class="flex justify-between pt-2 border-t border-slate-700/80">
+          <span class="text-slate-300">Laba Sebelum Pajak</span>
+          <span class="${plan.ebt>=0?'text-white':'text-rose-300'}">${formatRp(plan.ebt)}</span>
+        </div>
+        <div class="flex justify-between"><span class="text-slate-400">PPh Badan ${Math.round(plan.taxRate*100)}%</span><span class="text-rose-300">-${formatRp(plan.tax)}</span></div>
         <div class="flex justify-between pt-2 border-t border-slate-700/80 font-bold text-xs">
-          <span>Laba / Rugi Bersih</span>
-          <span class="${estNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatRp(estNet)}</span>
+          <span>Laba / Rugi Bersih (estimasi)</span>
+          <span class="${plan.net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatRp(plan.net)}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 pt-1 text-center text-[9px]">
+          <div class="rounded-lg bg-slate-950/70 p-1.5"><div class="text-slate-400">Margin</div><strong class="${plan.marginPct>=0?'text-emerald-300':'text-rose-300'}">${plan.marginPct}%</strong></div>
+          <div class="rounded-lg bg-slate-950/70 p-1.5"><div class="text-slate-400">Titik Impas</div><strong class="text-amber-300">${formatRp(plan.bepRevenue)}</strong></div>
+          <div class="rounded-lg bg-slate-950/70 p-1.5"><div class="text-slate-400">Runway Kas</div><strong class="${plan.runwayMonths===null?'text-emerald-300':(plan.runwayMonths<=3?'text-rose-300':'text-amber-300')}">${plan.runwayMonths===null?'Profit':'~'+plan.runwayMonths+' bln'}</strong></div>
         </div>
       </div>
 
+      ${lr ? `
+      <div class="bz-card p-4 space-y-1.5 text-[10.5px] bz-mono">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-sans font-bold text-white">Laporan Aktual Bulan Lalu</div>
+          <span class="bz-pill bg-slate-800 text-slate-300 border border-slate-700">U${lr.age} • Bln ${lr.month}</span>
+        </div>
+        <div class="flex justify-between"><span class="text-slate-400">Omzet</span><span class="text-white">${formatRp(lr.rev)} <span class="${(lr.revChange||0)>=0?'text-emerald-400':'text-rose-400'}">(${(lr.revChange||0)>=0?'+':''}${((lr.revChange||0)*100).toFixed(1)}%)</span></span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Total Beban</span><span class="text-rose-300">-${formatRp((lr.baseEmpCost||0)+(lr.rosterPayroll||0)+(lr.execPayroll||0)+(lr.opsCost||0)+(lr.mktCost||0)+(lr.debtInt||0)+(lr.incidentCost||0))}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Insiden Aktual</span><span>${formatRp(lr.incidentCost||0)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">PPh Badan ${Math.round((lr.taxRate||0.22)*100)}%</span><span class="text-rose-300">-${formatRp(lr.tax||0)}</span></div>
+        <div class="flex justify-between pt-1.5 border-t border-slate-700/80 font-bold"><span>Laba / Rugi Aktual</span><span class="${(lr.net||0)>=0?'text-emerald-400':'text-rose-400'}">${formatRp(lr.net||0)}</span></div>
+      </div>` : ''}
+
       <div class="bz-card p-4 space-y-2">
-        <div class="flex justify-between items-center">
+        <div class="flex justify-between items-center gap-2">
           <div class="text-xs font-bold text-white">Kredit Bank &amp; Modal</div>
-          <span class="bz-pill bg-rose-500/15 text-rose-300 border border-rose-500/30">Utang ${formatRp(c.debt || 0)}</span>
+          <span class="bz-pill bg-rose-500/15 text-rose-300 border border-rose-500/30">Utang ${formatRp(c.debt || 0)} • Bunga ${formatRp(plan.debtInt)}/bln</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
           <button type="button" onclick="bizDebtAction('take',50000000)" class="bz-btn py-2 rounded-xl bg-slate-800 border border-slate-700 text-[9.5px] font-bold text-white">+Rp50jt</button>
@@ -21149,6 +21291,12 @@ function ageUp() {
       let kehidupanTab = 'cuaca';
       let ekspansiTab = 'skill';
 
+      const EXEC_ROLES = [
+        { id: 'cfo', title: 'CFO (Keuangan)', salary: 35000000, perk: 'PPh Badan -2% & risiko/biaya insiden -35%' },
+        { id: 'cto', title: 'CTO (Teknologi)', salary: 40000000, perk: 'Pertumbuhan omzet +0,6%/bulan' },
+        { id: 'hrd', title: 'HRD (SDM & Serikat)', salary: 22000000, perk: 'Morale tim +2/bulan & redam demo' },
+        { id: 'legal', title: 'Legal Counsel', salary: 30000000, perk: 'Peluang menang sidang +22%' }
+      ];
       const SKILL_CATALOG = [
         { id: 'coding', label: 'Coding & IT', cert: 'BNSP Software Eng', trainCost: 450000, cost: 4500000 },
         { id: 'nego', label: 'Negosiasi', cert: 'Certified Deal Maker', trainCost: 400000, cost: 3500000 },
@@ -21388,17 +21536,6 @@ function ageUp() {
         if (patentInc + celebInc > 0) {
           state.balance += patentInc + celebInc;
           addMutasi('Royalti Paten & Sponsor', patentInc + celebInc, 'credit');
-        }
-        if (state.corpTeam.executives.length) {
-          const teamCost = Math.round(state.corpTeam.executives.reduce((s, e) => s + e.salary, 0) * (months === 12 ? 3 : 0.25));
-          if (state.balance >= teamCost) {
-            state.balance -= teamCost;
-            addMutasi('Payroll Eksekutif', teamCost, 'debit');
-          } else {
-            state.corpTeam.morale = Math.max(5, state.corpTeam.morale - 18);
-            state.corpTeam.strikeActive = true;
-          }
-          if (state.corpTeam.strikeActive && state.stats) state.stats.happy = Math.max(5, state.stats.happy - 4);
         }
 
         // 6b. Tunjangan / Gaji Jabatan Politik (bulanan)
@@ -22456,6 +22593,11 @@ function ageUp() {
         if (!sp.keys || typeof sp.keys !== 'object') sp.keys = {};
         if (!Array.isArray(sp.history)) sp.history = [];
         ['fitness', 'stamina', 'strength'].forEach((k) => { sp[k] = clamp(Number(sp[k]) || 0, 0, 100); });
+        // Member tahunan: sekali bayar, aktif terus sampai unsubscribe. Data pass bulanan lama dimigrasikan.
+        if (sp.gymMember == null) sp.gymMember = Boolean(sp.gymPassKey);
+        if (sp.boxingMember == null) sp.boxingMember = Boolean(sp.boxingPassKey);
+        sp.gymMember = Boolean(sp.gymMember);
+        sp.boxingMember = Boolean(sp.boxingMember);
         return sp;
       }
       function sportAddLook(pts, curK) {
@@ -22491,17 +22633,22 @@ function ageUp() {
 
       window.sportBuyPass = (type) => {
         ensureImmersiveState();
-        const sp = ensureSportState(); const curK = getCurMonthKey();
+        const sp = ensureSportState();
         const conf = type === 'gym'
-          ? { key: 'gymPassKey', cost: 150000, label: 'Member Gym Bulanan' }
-          : { key: 'boxingPassKey', cost: 200000, label: 'Paket Kelas Boxing Bulanan' };
-        if (sp[conf.key] === curK) return showToast(`${conf.label} bulan ini masih aktif.`);
+          ? { flag: 'gymMember', cost: 150000, label: 'Member Gym Tahunan' }
+          : { flag: 'boxingMember', cost: 200000, label: 'Paket Kelas Boxing Tahunan' };
+        if (sp[conf.flag]) {
+          sp[conf.flag] = false;
+          sportLog(`Berhenti langganan ${conf.label} (unsubscribe).`);
+          saveState(); renderSport();
+          return showToast(`${conf.label} dibatalkan. Klik lagi kalau mau berlangganan kembali.`);
+        }
         if ((state.balance || 0) < conf.cost) return showToast(`Saldo kurang! Butuh ${formatRp(conf.cost)}.`);
         state.balance -= conf.cost;
-        addMutasi(`${conf.label} (Olahraga)`, conf.cost, 'debit');
-        sp[conf.key] = curK;
-        sportLog(`Beli ${conf.label} (Rp${conf.cost.toLocaleString('id-ID')}).`);
-        saveState(); renderSport(); showToast(`${conf.label} aktif bulan ini!`);
+        addMutasi(`${conf.label} (sekali bayar)`, conf.cost, 'debit');
+        sp[conf.flag] = true;
+        sportLog(`Berlangganan ${conf.label}: sekali bayar Rp${conf.cost.toLocaleString('id-ID')}, aktif seterusnya sampai unsubscribe.`);
+        saveState(); renderSport(); showToast(`${conf.label} aktif permanen! Tekan lagi untuk berhenti langganan.`);
       };
       window.sportAction = (id) => {
         ensureImmersiveState();
@@ -22509,7 +22656,7 @@ function ageUp() {
         const a = SPORT_ACTIVITIES.find((x) => x.id === id); if (!a) return;
         if ((state.age || 17) < 15) return showToast('Olahraga tersedia mulai usia 15 tahun.');
         if (sp.keys[id] === curK) return showToast(`${a.label} bulan ini sudah dilakukan — coba aktivitas lain.`);
-        const passActive = (id === 'gym' && sp.gymPassKey === curK) || (id === 'boxing' && sp.boxingPassKey === curK);
+        const passActive = (id === 'gym' && sp.gymMember) || (id === 'boxing' && sp.boxingMember);
         const cost = passActive ? 0 : (a.cost || 0);
         if (cost > 0 && (state.balance || 0) < cost) return showToast(`Saldo kurang! Butuh ${formatRp(cost)} untuk ${a.label}.`);
         if (cost > 0) { state.balance -= cost; addMutasi(`Olahraga: ${a.label}`, cost, 'debit'); }
@@ -22628,7 +22775,7 @@ function ageUp() {
         const burn = Math.round(getBurnout());
         const m = sp.pendingMatch;
         const actHtml = SPORT_ACTIVITIES.map((a) => {
-          const passActive = (a.id === 'gym' && sp.gymPassKey === curK) || (a.id === 'boxing' && sp.boxingPassKey === curK);
+          const passActive = (a.id === 'gym' && sp.gymMember) || (a.id === 'boxing' && sp.boxingMember);
           const done = sp.keys[a.id] === curK;
           const cost = passActive ? 0 : (a.cost || 0);
           const cantAfford = cost > 0 && (state.balance || 0) < cost;
@@ -22677,10 +22824,13 @@ function ageUp() {
           </div>
           ${matchHtml}
           <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
-            <div class="font-extrabold text-slate-900">Member &amp; Paket Bulanan</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-slate-900">Member Tahunan</div>
+              <span class="font-mono-id text-[9px] text-slate-500">Sekali bayar • aktif terus</span>
+            </div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="sportBuyPass('gym')" class="btn-ui ${sp.gymPassKey === curK ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold cursor-pointer">${sp.gymPassKey === curK ? 'Member Gym Aktif' : 'Member Gym Rp150rb/bln'}<br><span class="text-[9px] font-mono-id text-slate-700">Sesi gym gratis + LK +5</span></button>
-              <button type="button" onclick="sportBuyPass('boxing')" class="btn-ui ${sp.boxingPassKey === curK ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold cursor-pointer">${sp.boxingPassKey === curK ? 'Paket Boxing Aktif' : 'Paket Boxing Rp200rb/bln'}<br><span class="text-[9px] font-mono-id text-slate-700">Kelas boxing gratis + LK +5</span></button>
+              <button type="button" onclick="sportBuyPass('gym')" class="btn-ui ${sp.gymMember ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold cursor-pointer">${sp.gymMember ? 'Member Gym Aktif ✓' : 'Langganan Gym Rp150rb'}<br><span class="text-[9px] font-mono-id text-slate-700">${sp.gymMember ? 'Tekan untuk berhenti langganan' : 'Sekali bayar, aktif selamanya'}</span><br><span class="text-[9px] text-slate-600">Sesi gym gratis + LK +5</span></button>
+              <button type="button" onclick="sportBuyPass('boxing')" class="btn-ui ${sp.boxingMember ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-white border border-slate-200 text-slate-900'} px-2.5 py-2 rounded-xl text-[10px] font-extrabold cursor-pointer">${sp.boxingMember ? 'Paket Boxing Aktif ✓' : 'Langganan Boxing Rp200rb'}<br><span class="text-[9px] font-mono-id text-slate-700">${sp.boxingMember ? 'Tekan untuk berhenti langganan' : 'Sekali bayar, aktif selamanya'}</span><br><span class="text-[9px] text-slate-600">Kelas boxing gratis + LK +5</span></button>
             </div>
           </div>
           <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
