@@ -1239,3 +1239,44 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
     box-shadow: 0 1px 3px rgba(0,0,0,0.25);
   }
   .ast-toggle.is-on::after { transform: translateX(16px); }
+
+/* HSBC Global Money — dark theme (menggantikan tampilan terang/glass yang mencolok) */
+#view-hsbc { background:#070b12 !important; color:#e5e7eb; }
+#view-hsbc .bg-white { background-color:#0f1623 !important; }
+#view-hsbc .bg-slate-50 { background-color:#0c121d !important; }
+#view-hsbc .bg-slate-100 { background-color:#131c2b !important; }
+#view-hsbc .bg-\[\#0f172a\] { background-color:#05080f !important; }
+#view-hsbc .bg-\[\#db0011\].rounded-b-\[26px\] { background:linear-gradient(150deg,#0a0f18 0%,#131a27 48%,#6d1019 100%) !important; }
+#view-hsbc .bg-\[\#db0011\]:not(.rounded-b-\[26px\]) { background:linear-gradient(135deg,#a3121e,#7a0f17) !important; }
+#view-hsbc .text-slate-900,
+#view-hsbc .text-slate-800,
+#view-hsbc .text-slate-700,
+#view-hsbc .text-slate-600 { color:#f1f5f9 !important; }
+#view-hsbc .text-slate-500,
+#view-hsbc .text-slate-400 { color:#94a3b8 !important; }
+#view-hsbc .text-\[\#db0011\] { color:#fb7185 !important; }
+#view-hsbc .border-slate-200,
+#view-hsbc .border-slate-300,
+#view-hsbc .border-slate-100 { border-color:#1e293b !important; }
+#view-hsbc .border-slate-200\/80 { border-color:rgba(30,41,59,0.85) !important; }
+#view-hsbc .border-white { border-color:#1e293b !important; }
+#view-hsbc .bg-rose-50 { background-color:rgba(244,63,94,0.12) !important; }
+#view-hsbc .border-rose-200 { border-color:rgba(244,63,94,0.32) !important; }
+#view-hsbc .bg-sky-50 { background-color:rgba(56,189,248,0.10) !important; }
+#view-hsbc .border-sky-200 { border-color:rgba(56,189,248,0.28) !important; }
+#view-hsbc .text-sky-950 { color:#bae6fd !important; }
+#view-hsbc .bg-emerald-100 { background-color:rgba(16,185,129,0.16) !important; }
+#view-hsbc .text-emerald-700,
+#view-hsbc .text-emerald-800 { color:#6ee7b7 !important; }
+#view-hsbc .text-emerald-600 { color:#34d399 !important; }
+#view-hsbc .bg-amber-50 { background-color:rgba(245,158,11,0.10) !important; }
+#view-hsbc .border-amber-300 { border-color:rgba(245,158,11,0.35) !important; }
+#view-hsbc .text-amber-950 { color:#fde68a !important; }
+#view-hsbc .shadow-md,
+#view-hsbc .shadow-sm { box-shadow:0 8px 22px rgba(0,0,0,0.45) !important; }
+#view-hsbc .w-9.h-9.rounded-full.bg-white { background-color:#fff !important; }
+#view-hsbc .w-12.h-12.rounded-full { color:#0f172a !important; }
+#view-hsbc .bg-white.text-\[\#db0011\] { background:linear-gradient(135deg,#b3121f,#7f1018) !important; color:#fff !important; }
+#view-hsbc select,
+#view-hsbc select option,
+#view-hsbc input { background-color:#0f1623 !important; color:#f1f5f9 !important; border-color:#334155 !important; }
