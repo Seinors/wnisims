@@ -1,5 +1,5 @@
 /* WNI Simulator 2027 — service worker (offline app shell, cache-first same-origin) */
-const CACHE = 'wnisims-v56-2026-12-29';
+const CACHE = 'wnisims-v57-2026-12-29';
 const PRECACHE = [
   "./",
   "./index.html",

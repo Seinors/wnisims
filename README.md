@@ -157,6 +157,12 @@ Sinkronisasi fitur baru dari situs asli (wnisims.web.id) + penggabungan dengan f
 
 - **Sinkronisasi Pekerjaan Luar Negeri:** saat `state.diaspora.active`, app **Pekerjaan** (`renderKerjaJobBoard`) otomatis menampilkan kartu **Pekerjaan Aktif Luar Negeri** (posisi, sponsor, sisa kontrak, gaji bersih + estimasi IDR/bln, saldo bank lokal, pajak negara; tombol **Ambil Lembur +20%**, **Akhiri Kontrak**, dan tautan ke tab Kerja LN) serta daftar **10 lowongan luar negeri** dari `OVERSEAS_JOBS` dengan gaji lokal/IDR, durasi kontrak, biaya penempatan, syarat dokumen, dan cek kelayakan (`migWorkCheck`) — lamar langsung dari Pekerjaan memakai `migApplyOverseasJob` yang sama dengan Diaspora. Lowongan domestik disembunyikan selama di luar negeri; status selesai kontrak menampilkan tombol **Perpanjang Kontrak**. Header app dan label pekerjaan di e-KTP ikut memakai jabatan luar negeri aktif, dan aksi lembur/resign/perpanjang/lamar langsung me-refresh app Pekerjaan.
 
+## Pembaruan (Des 2026 — batch 14)
+
+- **Kekayaan bersih menyatu lintas fitur:** `calcNetWorth()` dan `calcNetEstate()` sekarang ikut menghitung **kas luar negeri** lewat helper baru `getAbroadLiquidIdr()` — saldo **HSBC Global Money Wallet** (semua mata uang, dikonversi ke IDR) + **saldo bank lokal Diaspora** (`localBankBalance` × kurs negara). Sebelumnya uang yang sudah dikonversi ke wallet HSBC atau terkumpul di rekening luar negeri "hilang" dari kekayaan bersih & warisan.
+- **Profil & Beranda ikut sinkron:** Profil menampilkan baris **Kas Luar Negeri (HSBC + Bank Lokal)** bila ada, baris **Pekerjaan Saat Ini** memakai jabatan/sponsor kontrak luar negeri aktif, dan debt `bankPaylater` ikut dihitung di Total Utang Aktif. Beranda (`profMeta`) menampilkan jabatan luar negeri aktif alih-alih status sekolah/kerja domestik.
+- **8 prestasi baru** untuk fitur-fitur baru (total 24): Bos Berasisten, Butler VVIP, Global Banker (HSBC wallet terisi), Terbang Tinggi (e-ticket pesawat), Pekerja Global (kontrak LN aktif), Kreator Berpenghasilan (monetisasi digital), Pionir EV (kendaraan listrik di garasi), Mahasiswa Global (Study Abroad aktif/lulus).
+
 ## Perbaikan dibanding versi single-file awal
 
 - **Performa:** HTML 4,17 MB → ~115 KB; JS inti tidak lagi memblokir render (`defer`); BGM & SFX jadi file `.mp3` terpisah; Tailwind, font, dan Leaflet tidak lagi memuat dari CDN; splash intro hanya tampil sekali per sesi.

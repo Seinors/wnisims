@@ -2422,7 +2422,7 @@ function calcNetEstate() {
   const reVal = (state.realEstate || []).reduce((s, p) => s + (p.currentValue || p.price || 0), 0);
   const bizVal = state.company ? Math.round((state.company.valuation || 0) * ((state.company.equityPct != null ? state.company.equityPct : 100) / 100)) : 0;
   const kprDebt = state.kpr ? Math.round(state.kpr.remaining || 0) : 0;
-  const gross = Math.max(0, Math.round((state.balance || 0) + reVal + bizVal + (state.bpjsJhtBalance || 0) - kprDebt));
+  const gross = Math.max(0, Math.round((state.balance || 0) + reVal + bizVal + (state.bpjsJhtBalance || 0) + (typeof getAbroadLiquidIdr === 'function' ? getAbroadLiquidIdr() : 0) - kprDebt));
   const tax = Math.round(gross * 0.05);
   return { reVal, bizVal, kprDebt, gross, tax, net: Math.max(0, gross - tax) };
 }
@@ -3328,7 +3328,15 @@ const WNI_ACHIEVEMENTS = [
   { id:'diaspora', title:'WNI Global', desc:'Berhasil pindah Diaspora', reward:3000000, check:()=>Boolean(state.diasporaCity || (state.diaspora && (state.diaspora.active || (state.diaspora.yearsAbroad||0)>0 || /PR|Permanent Resident|Naturalisasi/i.test(state.diaspora.status||'')))) },
   { id:'pr_global', title:'Permanent Resident', desc:'Raih status PR di luar negeri', reward:15000000, check:()=>Boolean(state.diaspora && /PR|Permanent Resident|Naturalisasi/i.test(state.diaspora.status||'')) },
   { id:'age50', title:'Setengah Abad', desc:'Bertahan hidup sampai usia 50 thn', reward:5000000, check:()=>(state.age||0)>=50 },
-  { id:'gen2', title:'Dinasti Nusantara', desc:'Masuk Generasi 2 (Legacy Mode)', reward:10000000, check:()=>(state.generation||1)>=2 }
+  { id:'gen2', title:'Dinasti Nusantara', desc:'Masuk Generasi 2 (Legacy Mode)', reward:10000000, check:()=>(state.generation||1)>=2 },
+  { id:'asisten', title:'Bos Berasisten', desc:'Merekrut Asisten Pribadi', reward:500000, check:()=>!!(state.asisten && state.asisten.tierId) },
+  { id:'butler', title:'Butler VVIP', desc:'Punya Asisten Butler / VVIP', reward:2500000, check:()=>!!(state.asisten && ['butler','vvip'].includes(state.asisten.tierId)) },
+  { id:'hsbc_global', title:'Global Banker', desc:'Isi saldo HSBC Global Money Wallet', reward:1000000, check:()=>Object.values((state.hsbc && state.hsbc.wallets) || {}).some((v)=>Number(v)>0) },
+  { id:'eticket', title:'Terbang Tinggi', desc:'Pesan tiket pesawat pertama', reward:500000, check:()=>Array.isArray(state.etickets) && state.etickets.length>0 },
+  { id:'kerja_ln', title:'Pekerja Global', desc:'Tanda tangani kontrak kerja luar negeri', reward:5000000, check:()=>!!(state.diaspora && state.diaspora.employment && state.diaspora.employment.active) },
+  { id:'kreator_monet', title:'Kreator Berpenghasilan', desc:'Aktifkan monetisasi konten digital', reward:1500000, check:()=>!!(state.digital && state.digital.monetized) },
+  { id:'pionir_ev', title:'Pionir EV', desc:'Punya kendaraan listrik (EV) di garasi', reward:1500000, check:()=>(state.vehicles||[]).some((v)=>v && /byd|denza|atto|sealion|dolphin|seal|ioniq|\bev\b/i.test(JSON.stringify(v))) },
+  { id:'kuliah_ln', title:'Mahasiswa Global', desc:'Diterima kuliah di luar negeri (Study Abroad)', reward:2500000, check:()=>!!(state.studyAbroad && (state.studyAbroad.active || state.studyAbroad.graduated)) }
 ];
 function checkWniAchievements() {
   if (!state) return;
@@ -3379,7 +3387,8 @@ function renderHome() {
  const arsipMeta = document.getElementById('arsipQuickMeta');
  if (arsipMeta) arsipMeta.textContent = `${state.seandainya.branches.length} cabang • ${state.seandainya.fateCards.length} kartu`;
  const stage = getEducationStage();
- const jobText = state.politics ? state.politics.level : state.job ? `${state.job.title} (${state.job.company})` : stage.label;
+  const __lnEmpHome = (state.diaspora && state.diaspora.active && state.diaspora.employment && state.diaspora.employment.active && (state.diaspora.employment.monthsLeft || 0) > 0) ? state.diaspora.employment : null;
+  const jobText = __lnEmpHome ? `${__lnEmpHome.role} (${__lnEmpHome.sponsor || 'Kerja LN'})` : (state.politics ? state.politics.level : state.job ? `${state.job.title} (${state.job.company})` : stage.label);
  const domLabel = (state.city.name === 'Jakarta' && state.domisili && state.domisili.wilayah) ? `${state.domisili.kecamatan ? state.domisili.kecamatan + ', ' : ''}${state.domisili.wilayah}` : state.city.name;
  const __hcC = state.diaspora?.active && typeof getMigCountry === 'function' ? getMigCountry(state.diaspora.countryId || state.diaspora.countryCode || state.diaspora.country) : null;
  const __hc = __hcC ? { city: state.diaspora.city || __hcC.city, name: __hcC.name, country: __hcC.code || __hcC.name } : null;
@@ -15007,6 +15016,23 @@ function renderPajak() {
  saveState(); renderArsip(); showToast(`ID Selamat pulang ke ${state.city.name}!`);
       }
 
+ function getAbroadLiquidIdr() {
+ if (!state) return 0;
+ let total = 0;
+ const hsFx = { GBP: 20500, USD: 16200, EUR: 17200, AUD: 10500, SGD: 12000, JPY: 106, CHF: 18500, CAD: 11600, MYR: 3650, NOK: 1450, SEK: 1520, DKK: 2300 };
+ if (state.hsbc && state.hsbc.wallets && typeof state.hsbc.wallets === 'object') {
+  Object.entries(state.hsbc.wallets).forEach(([cur, amt]) => {
+   const v = Number(amt) || 0;
+   if (v > 0) total += v * (hsFx[cur] || 1);
+  });
+ }
+ const dp = state.diaspora;
+ if (dp && dp.finance && Number(dp.finance.localBankBalance) > 0) {
+  const c = (typeof getMigCountry === 'function') ? getMigCountry((dp.employment && dp.employment.countryId) || dp.countryId || dp.countryCode || dp.country) : null;
+  total += Number(dp.finance.localBankBalance) * (c && c.fx ? c.fx : 1);
+ }
+ return Math.round(total);
+}
  function calcNetWorth() {
  if (!state) return 0;
  let port = 0;
@@ -15017,7 +15043,7 @@ function renderPajak() {
  const reVal = (state.realEstate || []).reduce((acc, p) => acc + (p.currentValue || p.price || 0), 0);
  const bizVal = state.company ? (state.company.valuation || 0) : 0;
  const projVal = (state.cityProjects || []).reduce((acc, pr) => acc + (pr.value || 0), 0);
- return Math.round((state.balance || 0) + (state.deposito || 0) + port + reVal + bizVal + projVal - (state.college?.uktDebt || 0));
+ return Math.round((state.balance || 0) + (state.deposito || 0) + port + reVal + bizVal + projVal + getAbroadLiquidIdr() - (state.college?.uktDebt || 0));
       }
 
  function continueAsHeir(plan) {
@@ -15503,12 +15529,14 @@ function renderPajak() {
  const s = state.seandainya;
  const d = state.degrees;
  const nw = calcNetWorth();
+ const abroadLiquid = (typeof getAbroadLiquidIdr === 'function') ? getAbroadLiquidIdr() : 0;
+ const lnEmpProf = (state.diaspora && state.diaspora.active && state.diaspora.employment && state.diaspora.employment.active && (state.diaspora.employment.monthsLeft || 0) > 0) ? state.diaspora.employment : null;
  let portVal = 0;
  Object.entries(state.portfolio || {}).forEach(([t, q]) => {
  const a = (state.assets || []).find((x) => x.ticker === t);
  if (a && q > 0) portVal += a.price * q;
         });
- const totalDebt = Math.round((state.college?.uktDebt || 0) + (state.bankLoan?.remaining || 0) + (state.spinjam?.remaining || 0) + (state.spaylater?.used || 0) + (state.gopaylater?.used || 0));
+ const totalDebt = Math.round((state.college?.uktDebt || 0) + (state.bankLoan?.remaining || 0) + (state.spinjam?.remaining || 0) + (state.spaylater?.used || 0) + (state.gopaylater?.used || 0) + (state.bankPaylater?.used || 0));
  const lifeIdx = Math.round((clamp(state.stats.health) + clamp(state.stats.happy) + clamp(state.stats.smart) + clamp(state.stats.look)) / 4);
  const finIdx = nw >= 100000000 ? 'Mapan' : nw >= 20000000 ? 'Stabil' : nw >= 0 ? 'Berkembang' : 'Defisit';
  const partner = (state.relations?.partners || [])[0];
@@ -15553,6 +15581,7 @@ function renderPajak() {
               ${state.company ? row('Kas Perusahaan (Terpisah)', formatRp(state.company.cash)) + row('Valuasi Usaha (Terpisah)', formatRp(state.company.valuation)) : ''}
               ${row('Deposito', formatRp(state.deposito))}
               ${row('GoPay / ShopeePay', `${formatRp(state.gopay)} / ${formatRp(state.shopeepay)}`)}
+              ${abroadLiquid > 0 ? row('Kas Luar Negeri (HSBC + Bank Lokal)', formatRp(abroadLiquid)) : ''}
               ${row('Koin Shopee', `${(state.shopeeCoins || 0).toLocaleString('id-ID')} Koin`)}
               ${row('Portofolio Saham/RDPU', formatRp(portVal))}
               ${row('Total Utang Aktif', totalDebt > 0 ? `<span class="text-red-600">${formatRp(totalDebt)}</span>` : 'Rp0 (Lunas)')}
@@ -15574,7 +15603,7 @@ function renderPajak() {
 
             <div class="card-ui rounded-2xl p-3.5">
               <div class="font-extrabold text-xs text-slate-900 mb-1.5"> Karier, Dokumen &amp; Relasi</div>
-              ${row('Pekerjaan Saat Ini', state.job ? `${state.job.title} — ${state.job.company}` : 'Belum Bekerja')}
+              ${row('Pekerjaan Saat Ini', lnEmpProf ? `${lnEmpProf.role} — ${lnEmpProf.sponsor || 'Kerja LN'}` : (state.job ? `${state.job.title} — ${state.job.company}` : 'Belum Bekerja'))}
               ${row('Pengalaman Kerja', `${state.workExp || 0} tahun`)}
               ${row('Jabatan Politik', state.politics ? state.politics.level : '-')}
               ${row('e-KTP / NIK', state.hasKtp ? `Aktif (${state.nik})` : 'Belum Punya')}
