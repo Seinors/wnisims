@@ -13192,6 +13192,7 @@ function ensureMigrationState() {
   // Sync flags dynamically from core character state
   dp.documents.buku_nikah.owned = Boolean((state.spouse && state.spouse.status === 'Menikah') || (state.relations && Array.isArray(state.relations.partners) && state.relations.partners.some((p) => p.married)));
   dp.documents.keuangan.owned = (state.balance || 0) >= 25000000;
+  if (state.job) dp.documents.kontrak.owned = true;
   if (state.hasPassport && !dp.documents.paspor.owned) { dp.documents.paspor.owned = true; dp.documents.paspor.expAge = (state.age || 17) + 10; }
   if (dp.active && !dp.permit.countryId && dp.country) {
     const c = getMigCountry(dp.countryCode || dp.country);
@@ -13247,6 +13248,12 @@ function migIssueDoc(docKey, label, costIdr) {
     }
     if (docKey === 'skpln') {
       dp.profile.domicile = dp.active && dp.country ? `${dp.city || ''}, ${dp.country}` : 'Proses Pindah LN (SKPLN)';
+    }
+    if (docKey === 'kontrak') {
+      addLog('Migrasi', `Kontrak kerja / job offer sponsor diverifikasi: ${label}.`);
+      migNotify('Kontrak Kerja Terbit', 'Dokumen kontrak kerja aktif di Pusat Dokumen — siap untuk visa kerja (Bekerja/Sponsor).', 'docs');
+      showToast('Kontrak kerja / job offer sponsor aktif!');
+      return;
     }
     addLog('Migrasi', `${label} berhasil diterbitkan.`);
     migNotify('Dokumen Terbit', `${label} aktif di Pusat Dokumen.`, 'docs');
@@ -13729,6 +13736,7 @@ function renderDiasporaApp() {
           <div class="text-slate-700">${p.desc}</div>
           <div>Dokumen wajib: <strong>${p.reqDoc.join(', ').toUpperCase()}</strong></div>
           <div>Status dokumen: ${miss.length ? `<strong class="text-rose-700">Kurang ${miss.join(', ').toUpperCase()}</strong>` : `<strong class="text-emerald-700">Lengkap</strong>`}</div>
+          ${miss.length ? `<div class="text-[9px] text-slate-500 leading-snug">Buka tab <strong>Dokumen</strong> untuk mengurus yang kurang. <strong>Kontrak</strong> otomatis aktif jika kamu punya pekerjaan aktif di app Pekerjaan, atau bisa diurus manual di tab Dokumen (Kontrak Kerja / Job Offer).</div>` : ''}
           <div>Est. biaya resmi (konversi): <strong class="font-mono-id">${formatRp(estFee)}</strong></div>
         </div>
         <button type="button" onclick="migSubmitVisa()" class="w-full py-2.5 rounded-xl bg-[#0f2942] text-amber-300 font-extrabold text-xs cursor-pointer">Ajukan Visa Sekarang</button>
@@ -13749,11 +13757,17 @@ function renderDiasporaApp() {
       ['paspor', 'Paspor RI (Ditjen Imigrasi)', 650000],
       ['skpln', 'SKPLN Pindah LN (Disdukcapil)', 50000],
       ['skck', 'SKCK Mabes Polri', 30000],
+      ['kontrak', 'Kontrak Kerja / Job Offer (Sponsor)', 350000],
+      ['ijazah', 'Ijazah / Transkrip Pendidikan', 0],
+      ['keuangan', 'Bukti Dana / Rekening (min. Rp25jt)', 0],
+      ['buku_nikah', 'Buku Nikah (Status Menikah)', 0],
+      ['kk', 'Kartu Keluarga (KK)', 0],
       ['apostille', 'Legalisasi / Apostille Kemenkumham', 150000],
       ['mcu', 'Medical Check-Up (MCU) Panel', 1200000],
       ['bahasa', 'Tes Bahasa (IELTS/JLPT/dll)', 3500000],
       ['loa', 'LoA Kampus / Hosting Riset', 500000]
     ];
+    const autoDocs = { ijazah: 'Otomatis dari Pendidikan', keuangan: 'Otomatis jika saldo ≥ Rp25jt', buku_nikah: 'Otomatis jika sudah menikah', kk: 'Otomatis dari data kependudukan' };
     body = `
       <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2 text-xs">
         <div class="font-black text-[#0f2942]">KBRI / KJRI &amp; Kemlu RI (Peduli WNI)</div>
@@ -13764,9 +13778,16 @@ function renderDiasporaApp() {
         <div class="font-black text-[#0f2942]">Birokrasi RI &amp; Inventaris Dokumen</div>
         ${docItems.map(([k, lbl, cost]) => {
           const ok = dp.documents[k] && dp.documents[k].owned;
+          const isAuto = Object.prototype.hasOwnProperty.call(autoDocs, k);
+          const sub = ok ? 'Aktif / Tersedia' : (isAuto ? autoDocs[k] : formatRp(cost));
+          let act;
+          if (k === 'paspor') act = `<button type="button" onclick="migIssueDoc('${k}','${lbl}',${cost})" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#0f2942] text-white font-bold cursor-pointer">${ok ? 'Perpanjang' : 'Urus'}</button>`;
+          else if (ok) act = `<span class="text-emerald-700 font-black">OK</span>`;
+          else if (isAuto) act = `<span class="shrink-0 text-[8.5px] text-slate-400 font-bold text-right max-w-[92px] leading-tight">Otomatis</span>`;
+          else act = `<button type="button" onclick="migIssueDoc('${k}','${lbl}',${cost})" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#0f2942] text-white font-bold cursor-pointer">Urus</button>`;
           return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[10px]">
-            <div class="min-w-0"><div class="font-bold text-slate-900 truncate">${lbl}</div><div class="${ok?'text-emerald-700':'text-slate-500'} font-bold">${ok ? 'Aktif / Tersedia' : formatRp(cost)}</div></div>
-            ${!ok || k === 'paspor' ? `<button type="button" onclick="migIssueDoc('${k}','${lbl}',${cost})" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#0f2942] text-white font-bold cursor-pointer">${ok ? 'Perpanjang' : 'Urus'}</button>` : `<span class="text-emerald-700 font-black">OK</span>`}
+            <div class="min-w-0"><div class="font-bold text-slate-900 truncate">${lbl}</div><div class="${ok?'text-emerald-700':'text-slate-500'} font-bold">${sub}</div></div>
+            ${act}
           </div>`;
         }).join('')}
       </div>
