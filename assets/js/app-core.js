@@ -7156,8 +7156,49 @@ function renderKerjaJobBoard(el) {
  const __boardMonth = __blnNames[Math.max(0, Math.min(11, ((state.month || 1) - 1)))] || 'Januari';
  const __boardYear = state.currentYear || state.startYear || 2026;
 
+  // --- Sinkronisasi Pekerjaan Luar Negeri (Diaspora) ---
+  const __dpLnRaw = (state.diaspora && state.diaspora.active && typeof ensureMigrationState === 'function') ? ensureMigrationState() : null;
+  const __dpLn = __dpLnRaw;
+  const __empLn = __dpLn ? (__dpLn.employment || {}) : {};
+  const __ocLn = __dpLn ? (getMigCountry(__empLn.countryId || __dpLn.countryId || __dpLn.countryCode || __dpLn.country) || null) : null;
+  const __lnActive = !!(__dpLn && __empLn.active && (__empLn.monthsLeft || 0) > 0);
+  const __lnDone = !!(__dpLn && __empLn.active && !__lnActive);
+  const __headSub = (__dpLn && __empLn && __empLn.active) ? (__empLn.role || 'Kerja LN') : (state.job ? state.job.company : 'Job Seeker');
+  const __lnJobs = (__dpLn && typeof OVERSEAS_JOBS !== 'undefined') ? OVERSEAS_JOBS : [];
+  const __lnBoard = __dpLn ? `
+            <div class="card-ui rounded-2xl p-3 bg-[#0f2942] text-white flex items-center justify-between gap-2 text-[10px]">
+              <div><div class="font-extrabold text-xs text-amber-300">Lowongan Kerja Luar Negeri — ${__ocLn ? `${__ocLn.city}, ${__ocLn.name}` : (__dpLn.country || 'Luar Negeri')}</div><div class="text-slate-300">${__lnJobs.length} posisi • gaji dibayar dalam ${__ocLn ? __ocLn.cur : 'valuta lokal'} ke bank lokal, kirim ke RI lewat Remitansi.</div></div>
+              <span class="shrink-0 px-2 py-1 rounded-full bg-amber-400 text-slate-950 font-mono-id font-bold text-[9px]">KERJA LN</span>
+            </div>
+            <div class="space-y-2">
+              ${__lnJobs.map((job) => {
+                const meta = migOverseasJobMeta(job, __ocLn);
+                const chk = migWorkCheck(job, __ocLn, __dpLn);
+                const lockedByContract = __lnActive;
+                const locked = lockedByContract || !chk.ok;
+                const idrEst = Math.round(meta.net * (__ocLn ? __ocLn.fx : 1));
+                const req = (job.reqDocs || []).map((k) => ({ paspor: 'Paspor', mcu: 'MCU', skck: 'SKCK', bahasa: 'Bahasa' }[k] || k)).join(', ');
+                return `<div class="card-ui rounded-xl p-3 bg-white space-y-1.5 text-xs ${locked ? 'opacity-80' : ''}">
+                  <div class="flex justify-between items-start gap-2">
+                    <div class="min-w-0">
+                      <div class="font-extrabold truncate">${job.name}</div>
+                      <div class="font-mono-id text-[9.5px] text-slate-500">${job.sector} • ${job.months} bln • Min ${job.minAge}th • ${job.edu}${job.minSkill > 0 ? ` • Skill Lv.${job.minSkill}` : ''}</div>
+                    </div>
+                    <div class="text-right shrink-0 font-mono-id">
+                      <div class="font-extrabold text-[11px] text-emerald-700">${meta.net.toLocaleString('id-ID')} ${meta.cur}/bln</div>
+                      <div class="text-[9px] text-slate-500">≈ ${formatRp(idrEst)}/bln bersih</div>
+                    </div>
+                  </div>
+                  <div class="text-[10px] text-slate-600">${job.desc}</div>
+                  <div class="text-[9px] font-mono-id text-slate-500">Biaya penempatan: ${formatRp(meta.fee)} • Pajak ${meta.tax}% • Dokumen: ${req}</div>
+                  ${locked && !lockedByContract && chk.issues.length ? `<div class="text-[9.5px] text-rose-600 font-bold">Syarat belum lengkap: ${chk.issues.join('; ')}</div>` : ''}
+                  ${lockedByContract ? `<div class="text-[9.5px] text-amber-700 font-bold">Selesaikan/perpanjang kontrak aktif dulu sebelum pindah lowongan.</div>` : ''}
+                  <button type="button" ${locked ? 'disabled' : ''} onclick="migApplyOverseasJob('${job.id}')" class="btn-ui w-full ${locked ? 'bg-slate-200 text-slate-500' : 'bg-[#0f2942] text-amber-300'} py-2 rounded-xl font-extrabold text-[10.5px]">${locked ? 'Terkunci' : 'Lamar & Tanda Tangan Kontrak'}</button>
+                </div>`;
+              }).join('')}
+            </div>` : '';
  el.innerHTML = `
-          ${stickyHeader('Pekerjaan & Karier', 'bg-[#0f2942] text-white', `<span class="font-mono-id text-[10px] text-[#ffd600]">${state.job ? state.job.company : 'Job Seeker'}</span>`)}
+          ${stickyHeader('Pekerjaan & Karier', 'bg-[#0f2942] text-white', `<span class="font-mono-id text-[10px] text-[#ffd600]">${__headSub}</span>`)}
           <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">
             ${!isUnlocked() ? `<div class="card-ui rounded-xl p-3 bg-amber-100 text-xs font-bold">[TERKUNCI] Lamaran kerja terbuka di usia 17 + e-KTP.</div>` : ''}
             ${state.job ? `
@@ -7170,7 +7211,31 @@ function renderKerjaJobBoard(el) {
                 <button onclick="resignJob()" class="btn-ui bg-red-600 text-white px-3 py-1.5 rounded-xl font-bold shrink-0">Resign</button>
               </div>
               ${state.job.sector === 'Perbankan' ? renderBankEmployeeCard() : ''}
-            ` : `<div class="card-ui rounded-xl p-3 bg-white text-xs text-slate-600">Belum memiliki pekerjaan. Pilih sektor &amp; lamar pekerjaan yang sesuai dengan usia, pendidikan, dan skor cerdasmu.</div>`}
+            ` : ((__dpLn && __empLn && __empLn.active) ? '' : `<div class="card-ui rounded-xl p-3 bg-white text-xs text-slate-600">Belum memiliki pekerjaan. Pilih sektor &amp; lamar pekerjaan yang sesuai dengan usia, pendidikan, dan skor cerdasmu.</div>`)}
+            ${__dpLn && __empLn && __empLn.active ? `
+              <div class="card-ui rounded-2xl p-3.5 ${__lnActive ? 'bg-slate-900 text-white' : 'bg-amber-50 border border-amber-200'} space-y-2 text-xs">
+                <div class="flex justify-between items-start gap-2">
+                  <div class="min-w-0">
+                    <div class="font-mono-id text-[9px] uppercase tracking-wider ${__lnActive ? 'text-emerald-300' : 'text-amber-800'}">${__lnActive ? 'Pekerjaan Aktif Luar Negeri' : 'Kontrak Kerja LN Selesai'}</div>
+                    <div class="font-extrabold text-sm">${__empLn.role || 'Pekerja'} — ${__empLn.city || (__ocLn && __ocLn.city) || ''}, ${__empLn.countryName || (__ocLn && __ocLn.name) || ''}</div>
+                    <div class="font-mono-id text-[10px] ${__lnActive ? 'text-slate-300' : 'text-amber-900'}">${__empLn.sponsor || 'Sponsor Resmi'} • Sisa kontrak: ${__empLn.monthsLeft || 0}/${__empLn.monthsTotal || '?'} bln</div>
+                  </div>
+                  ${__lnActive ? `<span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-mono-id text-[8.5px] font-extrabold">AKTIF</span>` : ''}
+                </div>
+                ${__lnActive ? `<div class="grid grid-cols-2 gap-1.5 font-mono-id text-[10px]">
+                  <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-400">Gaji bersih/bln</div><strong class="text-amber-300">${(__empLn.netLocal || 0).toLocaleString('id-ID')} ${__empLn.cur || ''}</strong></div>
+                  <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-400">Bank lokal</div><strong>${(__dpLn.finance && __dpLn.finance.localBankBalance ? __dpLn.finance.localBankBalance : 0).toLocaleString('id-ID')} ${__empLn.cur || ''}</strong></div>
+                  <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-400">Estimasi IDR/bln</div><strong>${formatRp(Math.round((__empLn.netLocal || 0) * ((__ocLn && __ocLn.fx) || 1)))}</strong></div>
+                  <div class="bg-white/10 rounded-xl p-2"><div class="text-slate-400">Pajak negara</div><strong>${__empLn.taxPct || 0}%</strong></div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="migWorkOvertime()" class="btn-ui bg-amber-400 text-slate-950 py-2 rounded-xl font-extrabold text-[10px] cursor-pointer">Ambil Lembur (+20%)</button>
+                  <button type="button" onclick="migResignJob()" class="btn-ui bg-white/10 border border-white/20 text-rose-200 py-2 rounded-xl font-bold text-[10px] cursor-pointer">Akhiri Kontrak</button>
+                </div>
+                <button type="button" onclick="migSetTab('work');openApp('diaspora')" class="btn-ui w-full bg-white/10 border border-white/20 text-sky-200 py-2 rounded-xl font-bold text-[10px] cursor-pointer">Buka Tab Kerja LN (Remitansi &amp; Lembur) →</button>` : `
+                <div class="text-[10px] text-amber-900">Kontrak ${__empLn.role || 'lokal'} sudah selesai. Perpanjang kontrak atau pilih lowongan baru di bawah.</div>
+                <button type="button" onclick="migRenewContract()" class="btn-ui bg-[#0f2942] text-amber-300 py-2 rounded-xl font-extrabold text-[10px] cursor-pointer">Perpanjang Kontrak (25% biaya penempatan)</button>`}
+              </div>` : ''}
             ${jobTask ? `
               <div class="card-ui rounded-2xl p-3.5 ${jobTask.done ? 'bg-emerald-50' : 'bg-amber-50'} space-y-2 text-xs">
                 <div class="flex justify-between items-center">
@@ -7199,6 +7264,8 @@ function renderKerjaJobBoard(el) {
                 }).join('')}
               </div>
             </div>
+            ${__lnBoard}
+            <div class="space-y-3" style="${__dpLn ? 'display:none' : ''}">
             <div class="card-ui rounded-2xl p-3 bg-white flex items-center justify-between gap-2 text-[10px] border border-slate-200">
               <div><div class="font-extrabold text-slate-900 text-xs">Lowongan Kerja — Edisi ${__boardMonth} ${__boardYear}</div><div class="text-slate-700">${activeJobs.length} lowongan aktif • daftar diperbarui otomatis tiap ganti bulan/tahun.</div></div>
               <span class="shrink-0 px-2 py-1 rounded-full bg-indigo-100 text-indigo-800 font-mono-id font-bold text-[9px]">REFRESH BULANAN</span>
@@ -7216,6 +7283,7 @@ function renderKerjaJobBoard(el) {
                   <button ${!isUnlocked() ? 'disabled' : ''} onclick="applyJob('${j.id}')" class="btn-ui bg-[#00aa13] text-white px-3 py-1.5 rounded-lg font-bold shrink-0">Lamar</button>
                 </div>
               `).join('')}
+            </div>
             </div>
           </div>
         `;
@@ -7236,7 +7304,8 @@ function getKtpData() {
   const bloods = ['A', 'B', 'AB', 'O'];
   const blood = bloods[(state.name?.length || 0) % 4];
   const isMarried = state.spouse ? 'KAWIN' : 'BELUM KAWIN';
-  const jobLabel = state.job ? state.job.title.toUpperCase() : (state.polSim && state.polSim.rankIdx >= 0 && state.politics && state.politics.level ? state.politics.level.toUpperCase() : (state.age < 18 ? 'PELAJAR' : ((state.college && !state.college.graduated) ? 'MAHASISWA' : 'BELUM/TIDAK BEKERJA')));
+  const __empLnKtp = (state.diaspora && state.diaspora.active && state.diaspora.employment && state.diaspora.employment.active && (state.diaspora.employment.monthsLeft || 0) > 0) ? state.diaspora.employment : null;
+  const jobLabel = __empLnKtp ? String(__empLnKtp.role || 'PEKERJA LUAR NEGERI').toUpperCase() : (state.job ? state.job.title.toUpperCase() : (state.polSim && state.polSim.rankIdx >= 0 && state.politics && state.politics.level ? state.politics.level.toUpperCase() : (state.age < 18 ? 'PELAJAR' : ((state.college && !state.college.graduated) ? 'MAHASISWA' : 'BELUM/TIDAK BEKERJA'))));
   const rt = String(((state.age || 1) * 3 % 12) + 1).padStart(3, '0');
   const rw = String(((state.name?.length || 2) % 9) + 1).padStart(3, '0');
   const nik = state.hasKtp ? (state.nik || '3171011205000001') : 'BELUM DITERBITKAN';
@@ -13223,6 +13292,7 @@ function migSpend(label, amountIdr, onDone) {
       onDone();
       saveState();
       renderDiasporaApp();
+      if (activeApp === 'kerja') renderKerja();
     }
   });
 }
@@ -13561,6 +13631,7 @@ function migApplyOverseasJob(jobId) {
       pushWaSystemMsg('imigrasi_kjri', `<strong>Kontrak Kerja Luar Negeri Aktif</strong><br>Posisi: <strong>${job.name}</strong><br>Lokasi: <strong>${c.city}, ${c.name}</strong><br>Gaji bersih: <strong>${meta.local.toLocaleString('id-ID')} ${c.cur}/bln</strong> (setelah pajak ${meta.tax}%).`);
     }
     saveState(); showToast(`Kontrak ${job.name} dimulai!`); renderDiasporaApp();
+    if (activeApp === 'kerja') renderKerja();
   });
 }
 
@@ -13578,6 +13649,7 @@ function migWorkOvertime() {
   if (state.healthSys && typeof state.healthSys.burnout === 'number') state.healthSys.burnout = Math.min(100, state.healthSys.burnout + 6);
   addLog('Kerja LN', `Lembur ${emp.role}: +${bonus.toLocaleString('id-ID')} ${emp.cur}.`);
   saveState(); showToast(`Lembur cair +${bonus.toLocaleString('id-ID')} ${emp.cur}!`); renderDiasporaApp();
+  if (activeApp === 'kerja') renderKerja();
 }
 
 function migRenewContract() {
@@ -13597,6 +13669,7 @@ function migRenewContract() {
     dp.finance.cur = c.cur;
     migNotify('Kontrak Diperpanjang', `${job.name} di ${c.city} diperpanjang ${job.months} bulan.`, 'work');
     saveState(); showToast('Kontrak diperpanjang!'); renderDiasporaApp();
+    if (activeApp === 'kerja') renderKerja();
   });
 }
 
@@ -13607,6 +13680,7 @@ function migResignJob() {
   emp.monthsLeft = 0; emp.active = false; emp.contractDone = true;
   addLog('Kerja LN', `Mengakhiri kontrak ${emp.role || 'lokal'}.`);
   saveState(); showToast('Kontrak diakhiri.'); renderDiasporaApp();
+  if (activeApp === 'kerja') renderKerja();
 }
 window.migApplyOverseasJob = migApplyOverseasJob;
 window.migWorkOvertime = migWorkOvertime;
