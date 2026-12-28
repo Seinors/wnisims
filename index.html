@@ -29,7 +29,7 @@
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="assets/fonts/fonts.css" />
   <link rel="stylesheet" href="assets/css/tailwind.css" />
-  <link rel="stylesheet" href="assets/css/app.css" />
+  <link rel="stylesheet" href="assets/css/app.min.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -551,7 +551,7 @@
             <div class="grid grid-cols-4 gap-2.5">
               <button type="button" onclick="openApp('gojek')" class="relative bg-white rounded-2xl py-3 px-1.5 flex flex-col items-center justify-center gap-1.5 border border-slate-200/75 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md active:scale-95 transition-all cursor-pointer">
                 
-                <span class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center bg-white"><img src="data:image/jpeg;base64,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" alt="Gojek" class="w-11 h-11 object-contain" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></span>
+                <span class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center bg-white"><img src="assets/icons/brand/gojek.webp" alt="Gojek" class="w-11 h-11 object-contain" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></span>
                 <span class="text-[11px] font-bold text-slate-900 leading-tight text-center">Gojek</span>
               </button>
 <button type="button" onclick="openApp('shopee')" class="relative bg-white rounded-2xl py-3 px-1.5 flex flex-col items-center justify-center gap-1.5 border border-slate-200/75 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md active:scale-95 transition-all cursor-pointer">
@@ -580,7 +580,7 @@
               </button>
 <button type="button" onclick="openApp('bank')" class="relative bg-white rounded-2xl py-3 px-1.5 flex flex-col items-center justify-center gap-1.5 border border-slate-200/75 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md active:scale-95 transition-all cursor-pointer">
                 
-                <span class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center bg-[#005eb8] shadow-sm"><img src="data:image/jpeg;base64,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" alt="myBCA" class="w-11 h-11 object-cover" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></span>
+                <span class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center bg-[#005eb8] shadow-sm"><img src="assets/icons/brand/mybca.webp" alt="myBCA" class="w-11 h-11 object-cover" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></span>
                 <span class="text-[11px] font-bold text-slate-900 leading-tight text-center">myBCA</span>
               </button>
 <button type="button" onclick="openApp('idx')" class="relative bg-white rounded-2xl py-3 px-1.5 flex flex-col items-center justify-center gap-1.5 border border-slate-200/75 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md active:scale-95 transition-all cursor-pointer">
@@ -1092,9 +1092,9 @@
     </div>
   </div>
 
-  <script src="assets/js/app-core.js" defer></script>
+  <script src="assets/js/app-core.min.js" defer></script>
 
-<script src="assets/js/brand-mode.js" defer></script>
+<script src="assets/js/brand-mode.min.js" defer></script>
 
 <!-- DEDICATED FULL-SCREEN BUSINESS SIMULATOR OS -->
 <div id="bizSimOverlay" class="hidden">
@@ -1108,27 +1108,27 @@
 
 
 
-<script src="assets/js/tutorial.js" defer></script>
+<script src="assets/js/tutorial.min.js" defer></script>
 
-<script src="assets/js/bug-report.js" defer></script>
+<script src="assets/js/bug-report.min.js" defer></script>
 
-<script src="assets/js/notif-center.js" defer></script>
+<script src="assets/js/notif-center.min.js" defer></script>
 
-<script src="assets/js/date-system.js" defer></script>
+<script src="assets/js/date-system.min.js" defer></script>
 
-<script src="assets/js/leaflet-map.js" defer></script>
-<script src="assets/js/fbm.js" defer></script>
+<script src="assets/js/leaflet-map.min.js" defer></script>
+<script src="assets/js/fbm.min.js" defer></script>
 
-<script src="assets/js/ux-safety.js" defer></script>
+<script src="assets/js/ux-safety.min.js" defer></script>
 
-<script src="assets/js/cross-hooks.js" defer></script>
+<script src="assets/js/cross-hooks.min.js" defer></script>
 
-<script src="assets/js/bgm-data.js" defer></script>
-<script src="assets/js/bgm-genres.js" defer></script>
-<script src="assets/js/yt-music.js" defer></script>
+<script src="assets/js/bgm-data.min.js" defer></script>
+<script src="assets/js/bgm-genres.min.js" defer></script>
+<script src="assets/js/yt-music.min.js" defer></script>
 
-<script src="assets/js/discography.js" defer></script>
+<script src="assets/js/discography.min.js" defer></script>
 
-  <script src="assets/js/pwa.js" defer></script>
+  <script src="assets/js/pwa.min.js" defer></script>
 </body>
 </html>

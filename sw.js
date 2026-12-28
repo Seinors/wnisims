@@ -1,5 +1,5 @@
 /* WNI Simulator 2027 — service worker (offline app shell, cache-first same-origin) */
-const CACHE = 'wnisims-v47-2026-12-27';
+const CACHE = 'wnisims-v48-2026-12-28';
 const PRECACHE = [
   "./",
   "./index.html",
@@ -7,40 +7,43 @@ const PRECACHE = [
   "./manifest.webmanifest",
   "./favicon.svg",
   "./favicon.ico",
-  "./assets/css/app.css",
+  "./assets/css/app.min.css",
   "./assets/css/tailwind.css",
   "./assets/fonts/fonts.css",
   "./assets/vendor/leaflet.min.js",
   "./assets/vendor/leaflet.min.css",
-  "assets/fonts/fira-code-latin-ext.woff2",
   "assets/fonts/fira-code-latin.woff2",
-  "assets/fonts/jetbrains-mono-latin-ext.woff2",
   "assets/fonts/jetbrains-mono-latin.woff2",
-  "assets/fonts/plus-jakarta-sans-latin-ext.woff2",
   "assets/fonts/plus-jakarta-sans-latin.woff2",
-  "assets/fonts/sora-latin-ext.woff2",
   "assets/fonts/sora-latin.woff2",
-  "assets/fonts/space-grotesk-latin-ext.woff2",
   "assets/fonts/space-grotesk-latin.woff2",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
   "assets/icons/icon-maskable-512.png",
   "assets/icons/apple-touch-icon.png",
-  "assets/js/app-core.js",
-  "assets/js/bgm-data.js",
-  "assets/js/bgm-genres.js",
-  "assets/js/brand-mode.js",
-  "assets/js/bug-report.js",
-  "assets/js/cross-hooks.js",
-  "assets/js/date-system.js",
-  "assets/js/discography.js",
-  "assets/js/fbm.js",
-  "assets/js/leaflet-map.js",
-  "assets/js/notif-center.js",
-  "assets/js/pwa.js",
-  "assets/js/tutorial.js",
-  "assets/js/ux-safety.js",
-  "assets/js/yt-music.js",
+  "assets/icons/brand/gojek.webp",
+  "assets/icons/brand/mybca.webp",
+  "assets/icons/brand/parody-gojek.webp",
+  "assets/icons/brand/parody-shopee.webp",
+  "assets/icons/brand/parody-spotify.webp",
+  "assets/icons/brand/parody-netflix.webp",
+  "assets/icons/brand/parody-wa.webp",
+  "assets/icons/brand/parody-bank.webp",
+  "assets/js/app-core.min.js",
+  "assets/js/bgm-data.min.js",
+  "assets/js/bgm-genres.min.js",
+  "assets/js/brand-mode.min.js",
+  "assets/js/bug-report.min.js",
+  "assets/js/cross-hooks.min.js",
+  "assets/js/date-system.min.js",
+  "assets/js/discography.min.js",
+  "assets/js/fbm.min.js",
+  "assets/js/leaflet-map.min.js",
+  "assets/js/notif-center.min.js",
+  "assets/js/pwa.min.js",
+  "assets/js/tutorial.min.js",
+  "assets/js/ux-safety.min.js",
+  "assets/js/yt-music.min.js",
   "./assets/sfx/gojek.mp3",
   "./assets/sfx/shopee.mp3"
 ];
@@ -64,12 +67,15 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // let hotlinked images / APIs / tiles go straight to network
 
   if (req.mode === 'navigate') {
+    const isAppShell = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
     event.respondWith(
       fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+        if (isAppShell && res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+        }
         return res;
-      }).catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+      }).catch(() => (isAppShell ? caches.match('./index.html').then((r) => r || caches.match('./')) : caches.match(req).then((r) => r || caches.match('./index.html'))))
     );
     return;
   }

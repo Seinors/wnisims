@@ -12,18 +12,22 @@ index.html                  shell HTML (metadata, layout, template)
 privacy.html                kebijakan privasi & disclaimer
 assets/css/tailwind.css     hasil kompilasi Tailwind (statis, tidak pakai CDN)
 assets/css/app.css          seluruh CSS kustom + override aksesibilitas
-assets/js/app-core.js       inti game (save/load, ekonomi, render)
+assets/js/app-core.js       inti game (save/load, ekonomi, render) — sumber
 assets/js/*.js              modul fitur (brand-mode, tutorial, bug-report, notif,
                             date-system, leaflet-map, fbm, ux-safety, cross-hooks,
-                            bgm-data, bgm-genres, yt-music, discography, pwa)
+                            bgm-data, bgm-genres, yt-music, discography, pwa) — sumber
+assets/js/*.min.js          hasil minify yang dimuat index.html & di-precache SW
+assets/css/app.css          seluruh CSS kustom + override aksesibilitas — sumber
+assets/css/app.min.css      hasil minify app.css yang dimuat index.html
 assets/bgm/*.mp3            5 trek BGM (sebelumnya base64 di dalam HTML)
 assets/sfx/*.mp3            2 efek suara (sebelumnya base64 di dalam HTML)
 assets/fonts/*.woff2        font self-hosted (Plus Jakarta Sans, Space Grotesk,
                             JetBrains Mono, Sora, Fira Code — lisensi OFL)
 assets/vendor/leaflet.*     Leaflet 1.9.4 (self-hosted)
 assets/icons/*, favicon.*   ikon aplikasi & favicon
+assets/icons/brand/*.webp   logo asli & parodi (gojek, myBCA, NGOjek, Chopee, dll.)
 manifest.webmanifest, sw.js PWA + cache offline
-tools/                      konfigurasi sumber Tailwind untuk build ulang CSS
+tools/                      config Tailwind + skrip build aset ringan
 _headers                    header keamanan/cache (Cloudflare Pages / Netlify)
 ```
 
@@ -47,6 +51,20 @@ bunx tailwindcss@3.4.17 -c tools/tailwind.config.cjs -i tools/tw-input.css -o as
 
 Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang perintah di atas.
 
+## Build aset ringan (JS & CSS minify)
+
+Halaman memuat `assets/js/*.min.js` dan `assets/css/app.min.css`, sedangkan file
+tanpa `.min` tetap jadi sumber yang mudah dibaca. Setelah mengubah file sumber,
+jalankan:
+
+```bash
+bun tools/build-light.mjs
+```
+
+Skrip ini men-minify semua `assets/js/*.js` ke `*.min.js` dan `assets/css/app.css`
+ke `app.min.css` (pakai Bun.build bawaan, tanpa dependensi tambahan). Naikkan juga
+`CACHE` di `sw.js` kalau isi file berubah supaya cache lama terhapus.
+
 ## Fitur baru (Des 2026)
 
 - **Karier Politik aktif** — tab Pekerjaan → Politik tidak lagi terkunci: gabung 4 partai bawaan atau dirikan partai kustom (Rp25jt, elektabilitas min. 15%), aksi bulanan blusukan/debat/galang dana/lobi koalisi dengan kuota, Pemilu 6 jenjang (DPRD → Wali Kota → Gubernur → DPR RI → Menteri → Presiden), dan tunjangan jabatan bulanan Rp12jt–Rp150jt yang masuk otomatis tiap ganti bulan.
@@ -55,13 +73,13 @@ Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang per
 ## Fitur baru (Des 2026 — batch 2)
 
 - **Dunia Kerja** (app "Dunia Kerja"): status kerja otomatis (Magang / PKWT / Outsourcing / Karyawan Tetap), atasan + mood bos, bar kinerja & burnout, rincian gaji kotor → PPh 21 + BPJS → bersih, aksi bulanan (lembur 3 hari, presentasi proyek, ngopi bareng bos, cuti tahunan), proyek freelance/remote 1x/bulan, ajukan karyawan tetap, event kantor acak (revisi mendadak, klaim kerjaan, gaji telat, mutasi, isu PHK, kontrak habis), bonus kinerja 10% jika kinerja ≥80, dan resign dengan pesangon sesuai status + pencairan BPJS JHT.
-- **Drama WNI** (app "Drama WNI"): 14 episode drama khas Indonesia (pinjol ilegal, undangan nikah `.apk`, viral TikTok, mertua datang, arisan kabur, warisan tanah, teman pinjam uang, HP hilang, bos chat jam 22.00, gosip komplek, war tiket konser, ditanya "kapan nikah?", kamar kos kebanjiran) dengan pilihan bercabang yang mengubah uang/mood/health/smart + catatan riwayat; muncul acak tiap ganti bulan atau cari manual 1x/bulan.
+- **Drama WNI** (app "Drama WNI"): 13 episode drama khas Indonesia (pinjol ilegal, undangan nikah `.apk`, viral TikTok, mertua datang, arisan kabur, warisan tanah, teman pinjam uang, HP hilang, bos chat jam 22.00, gosip komplek, war tiket konser, ditanya "kapan nikah?", kamar kos kebanjiran) dengan pilihan bercabang yang mengubah uang/mood/health/smart + catatan riwayat; muncul acak tiap ganti bulan atau cari manual 1x/bulan.
 - **Tetangga & Komplek** (app "Tetangga"): 8 warga komplek dengan level kepercayaan masing-masing (Pak RT, Bu Ani juru gosip, Pak Joko, Bu Rina, Mas Dedi, Mbak Sari, Kang Asep, Om Hendra), skor kerukunan, kegiatan warga bulanan (kerja bakti, ronda, arisan Rp250rb dengan peluang menang Rp2jt, kondangan, sumbangan warga, iuran kas RT, nongkrong gosip), sambang/ngobrol per tetangga, pinjam uang Rp500rb + bayar utang, dan event warga acak (tetangga sakit, kerja bakti mendadak, numpang parkir, hajatan, WA RT ribut, motor hilang, warung sepi).
 - **PWA/service worker:** cache dinaikkan ke v12; `pwa.js` pakai `updateViaCache: 'none'` + `reg.update()`; precache SW pakai `cache: 'reload'` dengan URL absolut supaya update tidak nyangkut cache HTTP.
 
 ## Fitur baru (Des 2026 — batch 3)
 
-- **Istirahat & Healing (alternatif terapi):** di menu/tab baru **Kehidupan RI → Istirahat**. 8 aksi 1x/bulan: Tidur Cukup (-8), Olahraga Pagi (-6, +4 HP, butuh burnout <80), Curhat/Meditasi (-5, +3 happy), Quality Time Keluarga/Teman (-8, +6 happy), Ngopi Rp50rb (-5), Bioskop Rp100rb (-8), Karaoke Rp150rb (-10), Spa Rp250rb (-15, +6 HP), Healing/Weekend Trip Rp1,5jt (-20, +6 HP). Ditambah pemulihan otomatis work-life balance (-2..-4) kalau bulan lalu tidak lembur.
+- **Istirahat & Healing (alternatif terapi):** di menu/tab baru **Kehidupan RI → Istirahat**. 9 aksi 1x/bulan: Tidur Cukup (-8), Olahraga Pagi (-6, +4 HP, butuh burnout <80), Curhat/Meditasi (-5, +3 happy), Quality Time Keluarga/Teman (-8, +6 happy), Ngopi Rp50rb (-5), Bioskop Rp100rb (-8), Karaoke Rp150rb (-10), Spa Rp250rb (-15, +6 HP), Healing/Weekend Trip Rp1,5jt (-20, +6 HP). Ditambah pemulihan otomatis work-life balance (-2..-4) kalau bulan lalu tidak lembur.
 - **Akses Istirahat:** selain tab **Kehidupan RI → Istirahat**, tersedia tile **Istirahat** di grid Layanan/beranda dan tombol pintas "Buka Tab Istirahat" di tab BPJS.
 - **Kontras peta:** label proyek (`wni-lot-lbl-proj`) sekarang pakai pill gelap + border warna proyek, label kavling kosong lebih terang (`#a7f3d0`), dot POI pakai warna teks otomatis gelap/terang sesuai kontras, dan label POI/kavling lebih tegas di mode malam/dusk.
 - **Perbaikan burnout Dunia Kerja:** `state.healthSys.burnout` jadi sumber utama; `getBurnout()/setBurnout()` sinkron ke worklife. Proyek freelance sekarang bisa diambil saat burnout 0 walau nilai lama di Dunia Kerja masih tinggi; pesan error beda antara kuota bulanan vs burnout tinggi.
@@ -88,6 +106,17 @@ Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang per
 ## Fitur baru (Des 2026 — batch 8)
 
 - **Sinkronisasi LPDP ↔ Pendidikan:** lolos wawancara LPDP S2 sekarang otomatis set `state.degree` gelar S2 resmi, membuat record `state.college` lulus S2 (level S2, universitas luar negeri, IPK, transkrip, `graduatedVia: LPDP`) sehingga menu Pendidikan menampilkan gelar S2 & opsi lanjut S3; `ensureDegreesState()` memigrasikan `state.degree` lama (S1/S2/S3) ke `state.degrees` dan selalu menyamakan `state.degree` dengan gelar tertinggi; tab LPDP di Arsip menampilkan status S1/S2/S3, mengunci tombol jika sudah lulus S2/S3 atau sedang kuliah S2, plus info gelar tersinkron. LPDP S2 menolak pendaftaran ulang jika sudah S2/S3.
+
+## Audit & optimasi (Des 2026 — batch 9)
+
+- **Perbaikan service worker:** navigasi ke halaman lain (mis. `privacy.html`) tidak lagi menimpa cache `./index.html`; hanya navigasi app shell (`/` atau `/index.html`) yang di-cache sebagai index. Cache dinaikkan ke `v48`; precache memakai JS/CSS `.min`, ikon brand `.webp`, dan hanya font latin (latin-ext tetap ada untuk fallback on-demand).
+- **Diaspora/PR:** progres tahunan otomatis (`yearsAbroad`) sekarang jalan baik lewat `+1 Bulan` (rollover Des→Jan) maupun `+1 Tahun`; jumlah tahun PR mengikuti `prYears` negara di `DIASPORA_REG_DB` (sebelumnya selalu fallback 5 tahun karena referensi `COUNTRIES` yang tidak ada), dan status PR otomatis mengisi `diaspora.pr` + hak kerja penuh.
+- **Keamanan (XSS):** teks log Beranda, Kartu Nasib, data KTP (`ttl`), dan log dari save impor sekarang di-escape (`wniEsc`); nama pemain & partai kustom sudah disanitasi sejak awal. Error JSON impor menampilkan pesan ramah, bukan pesan mentah parser.
+- **Cross-hooks hidup lagi:** strip pintasan Beranda, tautan cepat Profil, dan bar Marketplace di Garasi sekarang benar-benar disuntik lewat hook `window.__wniAfterRender` dari `renderActiveApp`/`renderHome` (sebelumnya wrapper `window.render*` tidak pernah terpanggil, dan elemen ditempel di luar kontainer scroll).
+- **Brand mode lebih ringan:** logo parodi dipindah dari base64 di JS ke `assets/icons/brand/*.webp`; `applyBrandMode` tidak lagi dipanggil tiap frame di mode parodi (sebelumnya ~45×/detik di Beranda, ~124 ms per sapuan di Spotify) — observer sekarang hanya menulis ulang subtree yang berubah dan men-cache hasil rewrite teks.
+- **Bersih-bersih:** hapus data KPR statis yang tak terpakai, handler Instagram mati (`toggleLike`/`postIg`), sistem diaspora lama (`DIASPORA_CITIES`, `applyWorkVisa`, `sendRemittance`, `repatriateToId`, `doUmrah`, `doHajj`) dan UI-nya yang sudah di-redirect.
+- **Ukuran lebih ringan:** JS aplikasi 2.279 KB → 1.802 KB (sumber tetap ada; yang dimuat `.min.js`), `app.css` 30,5 KB → 24 KB, logo base64 31,7 KB → 8 file WebP total 14,9 KB, precache tanpa font latin-ext.
+- **Dokumentasi:** jumlah episode Drama WNI (13) dan aksi Istirahat (9) disesuaikan dengan kode.
 
 ## Perbaikan dibanding versi single-file awal
 

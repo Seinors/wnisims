@@ -33,6 +33,7 @@
 
  const SAVE_KEY = 'wni_sim_2027_complete_v2';
  function wniSanitizeName(s){ return String(s == null ? '' : s).replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 48); }
+ function wniEsc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
  const CITIES = [
         { name: 'Jakarta', tier: 'Tier 1 • Pusat', ump: 5729876, priv: 100 },
@@ -2322,7 +2323,6 @@ function getKprCatalog() {
 }
 window.getKprCatalog = getKprCatalog;
 
-const KPR_CATALOG = [{"id": "jp1", "wilayah": "Jakarta Pusat", "name": "Rusunami Kemayoran", "price": 265000000, "dpPct": 0.1, "fixedRate": 5.5, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "jp2", "wilayah": "Jakarta Pusat", "name": "Cempaka Putih Tengah", "price": 1150000000, "dpPct": 0.2, "fixedRate": 7.0, "tenorYears": 15, "tier": "Menengah"}, {"id": "jp3", "wilayah": "Jakarta Pusat", "name": "Rawasari Residence", "price": 920000000, "dpPct": 0.15, "fixedRate": 6.8, "tenorYears": 15, "tier": "Menengah"}, {"id": "jp4", "wilayah": "Jakarta Pusat", "name": "Johar Baru Townhouse", "price": 590000000, "dpPct": 0.15, "fixedRate": 6.5, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "jp5", "wilayah": "Jakarta Pusat", "name": "Bendungan Hilir (Benhil)", "price": 1450000000, "dpPct": 0.2, "fixedRate": 7.2, "tenorYears": 15, "tier": "Premium"}, {"id": "jp6", "wilayah": "Jakarta Pusat", "name": "Kramat Sentiong", "price": 780000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "jp7", "wilayah": "Jakarta Pusat", "name": "Cikini Heritage Cluster", "price": 2350000000, "dpPct": 0.25, "fixedRate": 7.5, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "jp8", "wilayah": "Jakarta Pusat", "name": "Menteng Dalam Garden", "price": 3800000000, "dpPct": 0.25, "fixedRate": 7.9, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "jp9", "wilayah": "Jakarta Pusat", "name": "Sawah Besar Living", "price": 680000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "ju1", "wilayah": "Jakarta Utara", "name": "Rusun Marunda Cilincing", "price": 195000000, "dpPct": 0.05, "fixedRate": 5.0, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "ju2", "wilayah": "Jakarta Utara", "name": "Koja Tugu Utara", "price": 540000000, "dpPct": 0.15, "fixedRate": 6.5, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "ju3", "wilayah": "Jakarta Utara", "name": "Sunter Agung Residence", "price": 1350000000, "dpPct": 0.2, "fixedRate": 7.1, "tenorYears": 15, "tier": "Premium"}, {"id": "ju4", "wilayah": "Jakarta Utara", "name": "Kelapa Gading Boulevard", "price": 2150000000, "dpPct": 0.2, "fixedRate": 7.4, "tenorYears": 20, "tier": "Premium"}, {"id": "ju5", "wilayah": "Jakarta Utara", "name": "Pluit Karang Ayu", "price": 1950000000, "dpPct": 0.2, "fixedRate": 7.3, "tenorYears": 15, "tier": "Premium"}, {"id": "ju6", "wilayah": "Jakarta Utara", "name": "Pantai Indah Kapuk (PIK 1)", "price": 3400000000, "dpPct": 0.25, "fixedRate": 7.8, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "ju7", "wilayah": "Jakarta Utara", "name": "Pademangan Barat", "price": 620000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "ju8", "wilayah": "Jakarta Utara", "name": "Ancol Marina Townhouse", "price": 1750000000, "dpPct": 0.2, "fixedRate": 7.2, "tenorYears": 15, "tier": "Premium"}, {"id": "jb1", "wilayah": "Jakarta Barat", "name": "Cengkareng Timur Residence", "price": 490000000, "dpPct": 0.15, "fixedRate": 6.4, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "jb2", "wilayah": "Jakarta Barat", "name": "Kalideres Permai", "price": 420000000, "dpPct": 0.1, "fixedRate": 6.2, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "jb3", "wilayah": "Jakarta Barat", "name": "Taman Palem Lestari", "price": 1180000000, "dpPct": 0.2, "fixedRate": 7.0, "tenorYears": 15, "tier": "Menengah"}, {"id": "jb4", "wilayah": "Jakarta Barat", "name": "Kebon Jeruk Intercon", "price": 1580000000, "dpPct": 0.2, "fixedRate": 7.2, "tenorYears": 15, "tier": "Premium"}, {"id": "jb5", "wilayah": "Jakarta Barat", "name": "Puri Indah Kembangan", "price": 2650000000, "dpPct": 0.25, "fixedRate": 7.6, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "jb6", "wilayah": "Jakarta Barat", "name": "Green Lake City", "price": 1720000000, "dpPct": 0.2, "fixedRate": 7.3, "tenorYears": 15, "tier": "Premium"}, {"id": "jb7", "wilayah": "Jakarta Barat", "name": "Grogol Petamburan", "price": 890000000, "dpPct": 0.15, "fixedRate": 6.8, "tenorYears": 15, "tier": "Menengah"}, {"id": "jb8", "wilayah": "Jakarta Barat", "name": "Palmerah Kemanggisan", "price": 960000000, "dpPct": 0.15, "fixedRate": 6.9, "tenorYears": 15, "tier": "Menengah"}, {"id": "jb9", "wilayah": "Jakarta Barat", "name": "Meruya Utara Cluster", "price": 1290000000, "dpPct": 0.2, "fixedRate": 7.1, "tenorYears": 15, "tier": "Menengah"}, {"id": "js1", "wilayah": "Jakarta Selatan", "name": "Jagakarsa Asri", "price": 740000000, "dpPct": 0.15, "fixedRate": 6.7, "tenorYears": 15, "tier": "Menengah"}, {"id": "js2", "wilayah": "Jakarta Selatan", "name": "Pasar Minggu Pejaten", "price": 1180000000, "dpPct": 0.2, "fixedRate": 7.0, "tenorYears": 15, "tier": "Menengah"}, {"id": "js3", "wilayah": "Jakarta Selatan", "name": "Tebet Timur Dalam", "price": 1650000000, "dpPct": 0.2, "fixedRate": 7.2, "tenorYears": 15, "tier": "Premium"}, {"id": "js4", "wilayah": "Jakarta Selatan", "name": "Kalibata City Apartment", "price": 420000000, "dpPct": 0.1, "fixedRate": 6.3, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "js5", "wilayah": "Jakarta Selatan", "name": "Cilandak Barat Residence", "price": 2200000000, "dpPct": 0.2, "fixedRate": 7.4, "tenorYears": 20, "tier": "Premium"}, {"id": "js6", "wilayah": "Jakarta Selatan", "name": "Kemang Timur Villa", "price": 2750000000, "dpPct": 0.25, "fixedRate": 7.6, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "js7", "wilayah": "Jakarta Selatan", "name": "Kebayoran Baru Senopati", "price": 4200000000, "dpPct": 0.25, "fixedRate": 8.0, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "js8", "wilayah": "Jakarta Selatan", "name": "Pondok Indah Golf", "price": 4900000000, "dpPct": 0.3, "fixedRate": 8.1, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "js9", "wilayah": "Jakarta Selatan", "name": "Pesanggrahan Bintaro Jaya", "price": 1480000000, "dpPct": 0.2, "fixedRate": 7.1, "tenorYears": 15, "tier": "Premium"}, {"id": "js10", "wilayah": "Jakarta Selatan", "name": "Setiabudi Kuningan", "price": 2450000000, "dpPct": 0.25, "fixedRate": 7.5, "tenorYears": 20, "tier": "Eksklusif"}, {"id": "jt1", "wilayah": "Jakarta Timur", "name": "Rusun Pulogebang", "price": 175000000, "dpPct": 0.05, "fixedRate": 5.0, "tenorYears": 20, "tier": "Ekonomis"}, {"id": "jt2", "wilayah": "Jakarta Timur", "name": "Cakung Jakarta Garden City", "price": 950000000, "dpPct": 0.15, "fixedRate": 6.8, "tenorYears": 15, "tier": "Menengah"}, {"id": "jt3", "wilayah": "Jakarta Timur", "name": "Duren Sawit Klender", "price": 720000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "jt4", "wilayah": "Jakarta Timur", "name": "Rawamangun Pulogadung", "price": 1280000000, "dpPct": 0.2, "fixedRate": 7.0, "tenorYears": 15, "tier": "Premium"}, {"id": "jt5", "wilayah": "Jakarta Timur", "name": "Jatinegara Kampung Melayu", "price": 640000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "jt6", "wilayah": "Jakarta Timur", "name": "Cipayung Setu Residence", "price": 560000000, "dpPct": 0.15, "fixedRate": 6.4, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "jt7", "wilayah": "Jakarta Timur", "name": "Cibubur Ciracas Townhouse", "price": 690000000, "dpPct": 0.15, "fixedRate": 6.6, "tenorYears": 15, "tier": "Menengah"}, {"id": "jt8", "wilayah": "Jakarta Timur", "name": "Kramat Jati Condet", "price": 610000000, "dpPct": 0.15, "fixedRate": 6.5, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "jt9", "wilayah": "Jakarta Timur", "name": "Matraman Utan Kayu", "price": 990000000, "dpPct": 0.15, "fixedRate": 6.9, "tenorYears": 15, "tier": "Menengah"}, {"id": "ks1", "wilayah": "Kepulauan Seribu", "name": "Pulau Pramuka Residence", "price": 380000000, "dpPct": 0.1, "fixedRate": 6.0, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "ks2", "wilayah": "Kepulauan Seribu", "name": "Pulau Tidung Bahari", "price": 320000000, "dpPct": 0.1, "fixedRate": 5.8, "tenorYears": 15, "tier": "Ekonomis"}, {"id": "ks3", "wilayah": "Kepulauan Seribu", "name": "Pulau Harapan Coastal", "price": 410000000, "dpPct": 0.15, "fixedRate": 6.2, "tenorYears": 15, "tier": "Menengah"}, {"id": "ks4", "wilayah": "Kepulauan Seribu", "name": "Pulau Untung Jawa", "price": 450000000, "dpPct": 0.15, "fixedRate": 6.3, "tenorYears": 15, "tier": "Menengah"}, {"id": "ks5", "wilayah": "Kepulauan Seribu", "name": "Pulau Pari Homestay Villa", "price": 590000000, "dpPct": 0.15, "fixedRate": 6.5, "tenorYears": 15, "tier": "Menengah"}];
 
 const ADAT_LIST = ['Jawa', 'Sunda', 'Minang', 'Batak', 'Betawi', 'Bali', 'Modern Nasional'];
 const WEDDING_TIERS = [
@@ -3379,9 +3379,8 @@ function renderHome() {
  const stage = getEducationStage();
  const jobText = state.politics ? state.politics.level : state.job ? `${state.job.title} (${state.job.company})` : stage.label;
  const domLabel = (state.city.name === 'Jakarta' && state.domisili && state.domisili.wilayah) ? `${state.domisili.kecamatan ? state.domisili.kecamatan + ', ' : ''}${state.domisili.wilayah}` : state.city.name;
- const __hc = state.diaspora?.active ? DIASPORA_CITIES.find((c)=>c.id===state.diaspora.cityId) : null;
-        const __heroEl = document.querySelector('#view-home .hero-header');
-        if (__heroEl) __heroEl.style.background = __hc ? __hc.themeBg : '';
+ const __hcC = state.diaspora?.active && typeof getMigCountry === 'function' ? getMigCountry(state.diaspora.countryId || state.diaspora.countryCode || state.diaspora.country) : null;
+ const __hc = __hcC ? { city: state.diaspora.city || __hcC.city, name: __hcC.name, country: __hcC.code || __hcC.name } : null;
         const __domFinal = __hc ? `${__hc.city}, ${__hc.name} (${__hc.country})` : domLabel;
         document.getElementById('profMeta').textContent = `${state.gender || 'WNI'} • ${__domFinal} • ${state.smaTrack || 'SMA'} • ${jobText}`;
         refreshAvatarPreviews();
@@ -3410,8 +3409,8 @@ function renderHome() {
  const logBox = document.getElementById('homeLogs');
  logBox.innerHTML = (state.logs || []).map((l) => `
           <div class="border border-slate-200 rounded-xl px-2.5 py-1.5 bg-[#faf8f2] text-xs">
-            <div class="flex justify-between font-mono-id text-[10px] text-slate-500"><strong>${l.tag}</strong><span>Thn ${l.age} • Bln ${l.month || 1}</span></div>
-            <div class="text-slate-800 leading-snug">${l.text}</div>
+            <div class="flex justify-between font-mono-id text-[10px] text-slate-500"><strong>${wniEsc(l.tag)}</strong><span>Thn ${l.age} • Bln ${l.month || 1}</span></div>
+            <div class="text-slate-800 leading-snug">${wniEsc(l.text)}</div>
           </div>
         `).join('');
  syncHomeLogScrollbar();
@@ -3420,6 +3419,7 @@ function renderHome() {
  const nextY = m >= 12 ? state.age + 1 : state.age;
  document.getElementById('nextMonthLabel').textContent = `Bln ${nextM} (${nextY}t)`;
  document.getElementById('nextAgeLabel').textContent = `-> ${state.age + 1} thn`;
+ try { if (typeof window.__wniAfterRender === 'function') window.__wniAfterRender('home'); } catch (e) {}
       }
 
  function ensureShopeeState() {
@@ -3489,7 +3489,7 @@ function renderHome() {
               <div class="flex justify-between items-start gap-2">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1 flex-wrap mb-0.5">
-                    <span class="font-mono-id text-[9px] font-bold px-1.5 py-0.2 rounded ${it.badge === 'Mall' ? 'bg-[#d0011b] text-white' : 'bg-[#ee4d2d] text-white'}">${it.badge}</span>
+                    <span class="font-mono-id text-[9px] font-bold px-1.5 py-0.5 rounded ${it.badge === 'Mall' ? 'bg-[#d0011b] text-white' : 'bg-[#ee4d2d] text-white'}">${it.badge}</span>
                     ${it.flash ? `<span class="font-mono-id text-[9px] font-bold px-1 rounded bg-[#ffd600] text-[#0f172a]"> -${discPct}%</span>` : ''}
                     <span class="text-[9px] text-slate-500 font-semibold">${it.city}</span>
                   </div>
@@ -5665,7 +5665,7 @@ let myBcaTab = 'beranda';
  window.payBcaLoanInstallment = payBcaLoanInstallment;
  window.bcaDepositoAction = bcaDepositoAction;
 
- const MYBCA_LOGO_DATA = "data:image/jpeg;base64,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";
+ const MYBCA_LOGO_DATA = 'assets/icons/brand/mybca.webp';
 
 
 let bcaVaPhone = '081234567890';
@@ -7484,7 +7484,7 @@ function renderDokumen() {
               <span class="ektp-nik">${k.nik}</span>
             </div>
             <div class="ektp-row"><span>Nama</span><span>:</span><span class="truncate uppercase">${state.name || 'WNI'}</span></div>
-            <div class="ektp-row"><span>Tempat/Tgl Lahir</span><span>:</span><span class="uppercase">${k.ttl}</span></div>
+            <div class="ektp-row"><span>Tempat/Tgl Lahir</span><span>:</span><span class="uppercase">${wniEsc(k.ttl)}</span></div>
             <div class="ektp-row"><span>Jenis Kelamin</span><span>:</span><span class="uppercase">${state.gender === 'P' ? 'PEREMPUAN' : 'LAKI-LAKI'} &nbsp;&nbsp;Gol. Darah: ${k.blood}</span></div>
             <div class="ektp-row"><span>Alamat</span><span>:</span><span class="uppercase truncate">JL. MERDEKA NO. ${(state.age || 1) + 7}</span></div>
             <div class="ektp-row"><span class="pl-2.5">RT/RW</span><span>:</span><span>${k.rt} / ${k.rw}</span></div>
@@ -7583,7 +7583,7 @@ function renderDokumen() {
   `;
 }
 
-const GOJEK_LOGO_DATA = "data:image/jpeg;base64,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";
+ const GOJEK_LOGO_DATA = 'assets/icons/brand/gojek.webp';
 
 let gfMode = 'delivery'; // delivery | jadwalin | pickup
 let gfDeliveryOpt = 'reguler'; // express | reguler | mobil
@@ -8361,7 +8361,7 @@ function renderIDX() {
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5">
                         <span class="font-extrabold text-xs text-white">${a.ticker}</span>
-                        <span class="text-[8px] font-mono-id font-bold px-1 py-0.2 rounded bg-purple-950 text-purple-300 border border-purple-500/40">${a.lev||3}x</span>
+                        <span class="text-[8px] font-mono-id font-bold px-1 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-500/40">${a.lev||3}x</span>
                         ${a.sector==='Global'?'<span class="text-[7.5px] font-bold px-1 rounded bg-sky-950 text-sky-300">US</span>':''}
                       </div>
                       <div class="text-[10px] text-slate-400 truncate">${a.name}</div>
@@ -12461,7 +12461,7 @@ function renderSignal() {
   }
 
   const promoOverlay = __signalRt.showPromo ? `
-    <div class="absolute inset-0 z-30 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-5">
+    <div class="absolute inset-0 z-30 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-5">
       <div class="relative w-full max-w-xs rounded-3xl overflow-hidden bg-gradient-to-b from-[#0284c7] via-[#0ea5e9] to-[#0b4da2] text-white p-5 text-center shadow-2xl space-y-3">
         <button type="button" onclick="sigDismissPromo()" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-slate-900/50 text-white font-black cursor-pointer">×</button>
         <div class="flex items-center justify-center gap-2">${SIGNAL_EMBLEM_SVG(78)}</div>
@@ -13952,6 +13952,8 @@ function renderPajak() {
  showErrorBanner(err && err.message ? err.message : 'Renderer error');
  const el = document.getElementById(`view-${activeApp}`);
  if (el) el.innerHTML = `${stickyHeader('Pemulihan', 'bg-red-600 text-white')}<div class="p-4 text-xs"><button onclick="returnHome()" class="btn-ui bg-[#ffd600] px-3 py-2 rounded-xl font-bold">Kembali ke Home</button></div>`;
+        } finally {
+ try { if (typeof window.__wniAfterRender === 'function') window.__wniAfterRender(activeApp); } catch (e) {}
         }
       }
 
@@ -14167,7 +14169,7 @@ function renderPajak() {
  const parsed = JSON.parse(String(reader.result || ''));
  applyLoadedSaveObject(parsed);
           } catch (err) {
- showToast('[!] ' + (err && err.message ? err.message : 'JSON tidak valid!'));
+ showToast('[!] ' + (err instanceof SyntaxError ? 'Format JSON tidak valid. Pastikan file save dari WNI Simulator 2027.' : (err && err.message ? err.message : 'JSON tidak valid!')));
           }
         };
  reader.onerror = () => showToast('[!] Gagal membaca file.');
@@ -14183,7 +14185,7 @@ function renderPajak() {
  const parsed = JSON.parse(raw);
  applyLoadedSaveObject(parsed);
         } catch (err) {
- showToast('[!] ' + (err && err.message ? err.message : 'Format JSON salah!'));
+ showToast('[!] ' + (err instanceof SyntaxError ? 'Format JSON tidak valid. Pastikan file save dari WNI Simulator 2027.' : (err && err.message ? err.message : 'Format JSON salah!')));
         }
       }
 
@@ -14401,8 +14403,8 @@ function renderPajak() {
                   <span class="font-mono-id text-[9px] font-bold uppercase text-stone-500">ARSIP UMUR ${c.age} &bull; ${c.city}</span>
                   <button type="button" onclick="copyFateCardText('${c.code}')" class="font-mono-id text-[9px] underline text-[#1c1917] cursor-pointer">Salin</button>
                 </div>
-                <div class="font-serif-ed text-xl leading-tight">${c.title}</div>
-                <div class="text-[11px] text-stone-700">${c.subtitle}</div>
+                <div class="font-serif-ed text-xl leading-tight">${wniEsc(c.title)}</div>
+                <div class="text-[11px] text-stone-700">${wniEsc(c.subtitle)}</div>
               </div>
             `).join('') : `<div class="card-ui rounded-xl p-4 bg-white text-center text-xs text-stone-500">Belum ada Kartu Nasib. Lanjutkan perjalananmu!</div>`}
           `;
@@ -19775,8 +19777,6 @@ window.decMenuItemFromCart = (id) => {
  window.setFbmCat = (c) => { fbmCat = c; fbmListings = generateFbm(8, c); renderFBMarket(); };
  window.refreshFbm = () => { state.fbmSeed += 5; fbmListings = generateFbm(8, fbmCat); if (typeof window.__fbmSyncListings==='function') window.__fbmSyncListings(fbmListings, fbmCat); renderFBMarket(); };
  window.buyFbm = (id) => { const idx = fbmListings.findIndex((x)=>x.id===id); if (idx===-1) return; const it = fbmListings[idx]; if (state.balance < it.price) return showToast('Saldo kurang!'); state.balance -= it.price; if (it.isEngine) { state.engineInventory.push(it); showToast('Mesin masuk!'); } else showToast('Deal!'); fbmListings.splice(idx,1); if (typeof window.__fbmSyncListings==='function') window.__fbmSyncListings(fbmListings, fbmCat); saveState(); renderFBMarket(); };
- window.toggleLike = (id) => { const p = state.ig.posts.find((x)=>x.id===id); if (p) { p.liked=!p.liked; p.likes+=p.liked?1:-1; renderInstagram(); } };
- window.postIg = () => { const inp = document.getElementById('igCaption'); if (!inp || !inp.value.trim()) return; state.ig.followers += 150; state.ig.posts.unshift({ id:Date.now(), author:state.name, avatar:'', caption:inp.value.trim(), likes:1, liked:false }); saveState(); renderInstagram(); };
  window.setKarirTab = (t) => { if (t === 'kerja') { openApp('kerja'); return; } karirTab = t; if (activeApp !== 'karir') openApp('karir'); else renderKarir(); };
  window.setUniRegion = (r) => { uniRegionFilter = r; renderKarir(); };
  window.setJobSector = (s) => { jobSectorFilter = s; renderKerja(); };
@@ -21129,38 +21129,6 @@ function ageUp() {
         { id: 'design', label: 'Desain & Kreatif', cert: 'UI/UX Specialist', trainCost: 400000, cost: 3800000 },
         { id: 'eng', label: 'Teknik & Mesin', cert: 'Sertifikasi K3/Insinyur', trainCost: 500000, cost: 5000000 }
       ];
-      const DIASPORA_CITIES = [
-        { id: 'sg', city: 'Singapura', country: 'SG', name: 'Singapura', visaName: 'Employment Pass (EP)', costMult: 2.3, taxRate: 11, salaryMult: 3.1, visaFee: 28000000, minSkill: 4, prYears: 3, themeBg: 'linear-gradient(135deg,#881337 0%,#be123c 100%)', themeAccent: '#fef08a', motif: 'Lion City • Peranakan Red', law: 'Hukum disiplin ketat (denda kebersihan, narkoba berat); wajib CPF/asuransi bagi PR.', umrahCost: 29000000, hajjCost: 115000000, hajjReg: 'MUIS Singapore Quota / Nusuk', hajjWait: 'Antrean MUIS (panjang)' },
-        { id: 'jp', city: 'Tokyo', country: 'JP', name: 'Jepang', visaName: 'Engineer / Specialist Visa', costMult: 1.9, taxRate: 20, salaryMult: 2.7, visaFee: 24000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#1e1b4b 0%,#9f1239 100%)', themeAccent: '#fbcfe8', motif: 'Sakura • Indigo Wa', law: 'Wajib Zairyu Card, asuransi kesehatan & pensiun nasional (Nenkin); aturan lembur & imigrasi ketat.', umrahCost: 36000000, hajjCost: 135000000, hajjReg: 'Nusuk International (Kuota JP)', hajjWait: 'Verifikasi Agen Terakreditasi' },
-        { id: 'kr', city: 'Seoul', country: 'KR', name: 'Korea Selatan', visaName: 'E-7 Specialty Visa', costMult: 1.8, taxRate: 19, salaryMult: 2.6, visaFee: 23000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#0f4c5c 0%,#e36414 100%)', themeAccent: '#fde68a', motif: 'Hanbok Teal • Dancheong', law: 'Wajib ARC (Alien Registration Card), asuransi NHIS & kontrak kerja terdaftar Kementerian Kehakiman.', umrahCost: 35000000, hajjCost: 130000000, hajjReg: 'KMF Korea / Nusuk International', hajjWait: 'Kuota Muslim Korea' },
-        { id: 'uk', city: 'London', country: 'UK', name: 'Inggris (UK)', visaName: 'Skilled Worker Visa', costMult: 2.6, taxRate: 25, salaryMult: 3.3, visaFee: 38000000, minSkill: 5, prYears: 5, themeBg: 'linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#7f1d1d 100%)', themeAccent: '#fde047', motif: 'British Royal Navy', law: 'Wajib bayar IHS (NHS Health Surcharge); aturan sponsor CoS ketat & pajak progresif HMRC.', umrahCost: 32000000, hajjCost: 145000000, hajjReg: 'Nusuk UK Official Portal', hajjWait: 'Undian / Paket Nusuk UK' },
-        { id: 'nl', city: 'Amsterdam', country: 'NL', name: 'Belanda', visaName: 'Kennismigrant (HSM Visa)', costMult: 2.1, taxRate: 28, salaryMult: 2.8, visaFee: 30000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#1e3a8a 0%,#ea580c 100%)', themeAccent: '#ffedd5', motif: 'Oranje • Delft Blue', law: 'Wajib asuransi kesehatan dasar (Zorgverzekering), registrasi BSN gemeente & ambang gaji IND.', umrahCost: 31000000, hajjCost: 140000000, hajjReg: 'Nusuk Netherlands (IND/EU)', hajjWait: 'Kuota Nusuk Eropa' },
-        { id: 'de', city: 'Berlin', country: 'DE', name: 'Jerman', visaName: 'EU Blue Card', costMult: 1.9, taxRate: 30, salaryMult: 2.9, visaFee: 29000000, minSkill: 4, prYears: 4, themeBg: 'linear-gradient(135deg,#18181b 0%,#b91c1c 65%,#d97706 100%)', themeAccent: '#fde68a', motif: 'Bauhaus • Gold Charcoal', law: 'Wajib Anmeldung domisili, asuransi GKV/PKV, jam kerja maksimum ketat & kepatuhan pajak Finanzamt.', umrahCost: 30000000, hajjCost: 138000000, hajjReg: 'Nusuk Germany Official', hajjWait: 'Kuota Nusuk Eropa' },
-        { id: 'fr', city: 'Paris', country: 'FR', name: 'Prancis', visaName: 'Passeport Talent', costMult: 2.2, taxRate: 29, salaryMult: 2.8, visaFee: 31000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#172554 0%,#be123c 100%)', themeAccent: '#f8fafc', motif: 'Parisian Tricolore', law: 'Perlindungan buruh 35 jam/minggu kuat; aturan sekularisme ruang publik & wajib Carte de Sejour.', umrahCost: 31000000, hajjCost: 142000000, hajjReg: 'Nusuk France Platform', hajjWait: 'Kuota Nusuk Eropa' },
-        { id: 'ch', city: 'Zurich', country: 'CH', name: 'Swiss', visaName: 'Permit B (Work Residence)', costMult: 3.1, taxRate: 22, salaryMult: 3.8, visaFee: 42000000, minSkill: 6, prYears: 5, themeBg: 'linear-gradient(135deg,#7f1d1d 0%,#dc2626 100%)', themeAccent: '#ffffff', motif: 'Alpine Crimson', law: 'Kuota visa non-EU sangat ketat, wajib asuransi kesehatan KVG & aturan ketertiban kanton.', umrahCost: 34000000, hajjCost: 160000000, hajjReg: 'Nusuk Switzerland', hajjWait: 'Kuota Ketat Nusuk' },
-        { id: 'se', city: 'Stockholm', country: 'SE', name: 'Swedia', visaName: 'Swedish Work Permit', costMult: 2.1, taxRate: 32, salaryMult: 2.9, visaFee: 27000000, minSkill: 4, prYears: 4, themeBg: 'linear-gradient(135deg,#1d4ed8 0%,#eab308 100%)', themeAccent: '#fef9c3', motif: 'Nordic Azure & Gold', law: 'Wajib Personnummer, gaji sesuai standar serikat pekerja & pajak tinggi dengan jaminan sosial penuh.', umrahCost: 34000000, hajjCost: 145000000, hajjReg: 'Nusuk Sweden / EU', hajjWait: 'Kuota Nusuk Nordik' },
-        { id: 'no', city: 'Oslo', country: 'NO', name: 'Norwegia', visaName: 'Skilled Worker Permit', costMult: 2.5, taxRate: 31, salaryMult: 3.2, visaFee: 29000000, minSkill: 5, prYears: 3, themeBg: 'linear-gradient(135deg,#0c4a6e 0%,#991b1b 100%)', themeAccent: '#f1f5f9', motif: 'Fjord Navy & Crimson', law: 'Wajib registrasi UDI & pajak Skatteetaten; standar upah sektor energi & publik sangat tinggi.', umrahCost: 35000000, hajjCost: 150000000, hajjReg: 'Nusuk Norway', hajjWait: 'Kuota Nusuk Nordik' },
-        { id: 'au', city: 'Melbourne', country: 'AU', name: 'Australia', visaName: 'Skills in Demand (Subclass 482)', costMult: 2.2, taxRate: 24, salaryMult: 3.0, visaFee: 32000000, minSkill: 5, prYears: 3, themeBg: 'linear-gradient(135deg,#064e3b 0%,#ca8a04 100%)', themeAccent: '#fef08a', motif: 'Southern Green & Gold', law: 'Biosekuriti bandara sangat ketat, wajib Superannuation, TFN pajak & sponsor perusahaan disetujui.', umrahCost: 38000000, hajjCost: 148000000, hajjReg: 'Nusuk Australia Portal', hajjWait: 'Paket Resmi AU' },
-        { id: 'nz', city: 'Auckland', country: 'NZ', name: 'Selandia Baru', visaName: 'AEWV (Accredited Employer)', costMult: 2.0, taxRate: 23, salaryMult: 2.7, visaFee: 28000000, minSkill: 4, prYears: 2, themeBg: 'linear-gradient(135deg,#0f172a 0%,#065f46 100%)', themeAccent: '#a7f3d0', motif: 'Koru Emerald & Slate', law: 'Aturan lingkungan & biosekuriti ketat; pemberi kerja wajib terakreditasi Imigrasi NZ.', umrahCost: 42000000, hajjCost: 155000000, hajjReg: 'FIANZ / Nusuk NZ', hajjWait: 'Kuota Terbatas NZ' },
-        { id: 'us', city: 'New York', country: 'US', name: 'Amerika Serikat', visaName: 'H-1B Specialty Occupation', costMult: 2.7, taxRate: 26, salaryMult: 3.6, visaFee: 45000000, minSkill: 5, prYears: 5, themeBg: 'linear-gradient(135deg,#172554 0%,#991b1b 100%)', themeAccent: '#fde047', motif: 'Manhattan Midnight', law: 'Lotre H-1B ketat, sistem kerja at-will, asuransi kesehatan swasta mahal & wajib lapor pajak IRS.', umrahCost: 45000000, hajjCost: 175000000, hajjReg: 'Nusuk USA Official', hajjWait: 'Paket Resmi Nusuk US' },
-        { id: 'ca', city: 'Toronto', country: 'CA', name: 'Kanada', visaName: 'Express Entry / Work Permit', costMult: 2.2, taxRate: 26, salaryMult: 3.0, visaFee: 30000000, minSkill: 5, prYears: 2, themeBg: 'linear-gradient(135deg,#7f1d1d 0%,#b91c1c 100%)', themeAccent: '#fef2f2', motif: 'Maple Crimson', law: 'Sistem poin CRS (usia, S1/S2, bahasa), pajak federal + provinsi & akses kesehatan publik setelah masa tunggu.', umrahCost: 42000000, hajjCost: 168000000, hajjReg: 'Nusuk Canada Portal', hajjWait: 'Paket Resmi Nusuk CA' },
-        { id: 'ae', city: 'Dubai', country: 'AE', name: 'Uni Emirat Arab', visaName: 'UAE Employment / Golden Visa', costMult: 2.0, taxRate: 0, salaryMult: 3.2, visaFee: 26000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#064e3b 0%,#b45309 100%)', themeAccent: '#fde68a', motif: 'Desert Gold & Emerald', law: 'Pajak penghasilan 0%; norma hukum publik & etika digital ketat (cybercrime & privasi foto).', umrahCost: 18000000, hajjCost: 78000000, hajjReg: 'Awqaf UAE / Nusuk', hajjWait: 'Kuota Residen UAE' },
-        { id: 'sa', city: 'Riyadh', country: 'SA', name: 'Arab Saudi', visaName: 'Iqama (Work Residence Permit)', costMult: 1.7, taxRate: 0, salaryMult: 3.0, visaFee: 22000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#052e16 0%,#15803d 100%)', themeAccent: '#fde047', motif: 'Hijaz Emerald & Gold', law: 'Pajak penghasilan 0%; hukum syariah publik, wajib Iqama aktif & izin Tasreh untuk masuk Makkah musim Haji.', umrahCost: 6500000, hajjCost: 32000000, hajjReg: 'Nusuk / Tasreh Domestik SA', hajjWait: 'Langsung (Syarat Iqama Aktif)' },
-        { id: 'qa', city: 'Doha', country: 'QA', name: 'Qatar', visaName: 'QID Work Permit', costMult: 1.9, taxRate: 0, salaryMult: 3.1, visaFee: 24000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#4c0519 0%,#881337 100%)', themeAccent: '#fde68a', motif: 'Qatar Maroon Pearl', law: 'Pajak penghasilan 0%; wajib QID, kontrak sponsor terdaftar & menghormati hukum kesopanan publik.', umrahCost: 17000000, hajjCost: 72000000, hajjReg: 'Awqaf Qatar / Nusuk', hajjWait: 'Kuota Residen QA' },
-        { id: 'my', city: 'Kuala Lumpur', country: 'MY', name: 'Malaysia', visaName: 'Employment Pass (Cat I-III)', costMult: 1.1, taxRate: 14, salaryMult: 1.7, visaFee: 14000000, minSkill: 3, prYears: 5, themeBg: 'linear-gradient(135deg,#1e3a8a 0%,#ca8a04 100%)', themeAccent: '#fef08a', motif: 'Songket Royal Blue', law: 'Kedekatan budaya Melayu; aturan imigrasi ketat terhadap izin kerja & hukum berat narkotika.', umrahCost: 26000000, hajjCost: 92000000, hajjReg: 'Tabung Haji / Nusuk', hajjWait: 'Antrean Kuota MY' },
-        { id: 'th', city: 'Bangkok', country: 'TH', name: 'Thailand', visaName: 'Non-Immigrant B + Work Permit', costMult: 1.0, taxRate: 15, salaryMult: 1.5, visaFee: 13000000, minSkill: 3, prYears: 5, themeBg: 'linear-gradient(135deg,#312e81 0%,#b45309 100%)', themeAccent: '#fde68a', motif: 'Siam Gold & Indigo', law: 'Wajib lapor 90 hari (TM.47) ke imigrasi; larangan keras penghinaan simbol negara.', umrahCost: 28000000, hajjCost: 102000000, hajjReg: 'Nusuk / Agen Muslim TH', hajjWait: 'Kuota Haji Thailand' },
-        { id: 'vn', city: 'Ho Chi Minh', country: 'VN', name: 'Vietnam', visaName: 'LD2 Work Visa + TRC', costMult: 0.9, taxRate: 15, salaryMult: 1.4, visaFee: 12000000, minSkill: 3, prYears: 5, themeBg: 'linear-gradient(135deg,#7f1d1d 0%,#d97706 100%)', themeAccent: '#fef08a', motif: 'Red River Lacquer', law: 'Wajib Temporary Residence Card (TRC) & izin kerja DOLISA; registrasi tempat tinggal di polisi lokal.', umrahCost: 30000000, hajjCost: 112000000, hajjReg: 'Nusuk International (VN)', hajjWait: 'Agen Terakreditasi' },
-        { id: 'tw', city: 'Taipei', country: 'TW', name: 'Taiwan', visaName: 'Taiwan Employment Gold Card', costMult: 1.4, taxRate: 16, salaryMult: 2.2, visaFee: 19000000, minSkill: 4, prYears: 3, themeBg: 'linear-gradient(135deg,#0f766e 0%,#1e3a8a 100%)', themeAccent: '#fde68a', motif: 'Formosa Jade & Ink', law: 'Akses asuransi kesehatan NHI sangat bagus setelah masa tunggu; kepatuhan pajak & ARC wajib.', umrahCost: 34000000, hajjCost: 125000000, hajjReg: 'CMA Taiwan / Nusuk', hajjWait: 'Kuota Komunitas TW' },
-        { id: 'hk', city: 'Hong Kong', country: 'HK', name: 'Hong Kong', visaName: 'GEP (General Employment Policy)', costMult: 2.4, taxRate: 15, salaryMult: 3.1, visaFee: 28000000, minSkill: 4, prYears: 7, themeBg: 'linear-gradient(135deg,#7f1d1d 0%,#0f172a 100%)', themeAccent: '#fda4af', motif: 'Bauhinia Neon Ink', law: 'Pajak penghasilan rendah & biaya hunian tinggi; wajib HKID dan kepatuhan ketat kontrak sponsor.', umrahCost: 32000000, hajjCost: 122000000, hajjReg: 'Incorporated Trustees HK / Nusuk', hajjWait: 'Kuota Muslim HK' },
-        { id: 'tr', city: 'Istanbul', country: 'TR', name: 'Turki', visaName: 'Calisma Izni (Work Permit)', costMult: 1.1, taxRate: 20, salaryMult: 1.6, visaFee: 16000000, minSkill: 3, prYears: 5, themeBg: 'linear-gradient(135deg,#991b1b 0%,#0e7490 100%)', themeAccent: '#fde68a', motif: 'Iznik Turquoise & Red', law: 'Wajib rasio 5 pekerja lokal per 1 WNA di perusahaan sponsor; perhatikan inflasi Lira lokal.', umrahCost: 22000000, hajjCost: 85000000, hajjReg: 'Diyanet / Nusuk TR', hajjWait: 'Undian Diyanet Turki' },
-        { id: 'it', city: 'Milan', country: 'IT', name: 'Italia', visaName: 'Permesso di Soggiorno (Lavoro)', costMult: 1.8, taxRate: 28, salaryMult: 2.4, visaFee: 25000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#14532d 0%,#991b1b 100%)', themeAccent: '#f8fafc', motif: 'Terracotta & Cypress', law: 'Wajib Codice Fiscale, registrasi Questura (Permesso) & kepatuhan kontrak nasional CCNL.', umrahCost: 30000000, hajjCost: 135000000, hajjReg: 'Nusuk Italy Platform', hajjWait: 'Kuota Nusuk Eropa' },
-        { id: 'es', city: 'Madrid', country: 'ES', name: 'Spanyol', visaName: 'Ley de Emprendedores / Blue Card', costMult: 1.6, taxRate: 26, salaryMult: 2.3, visaFee: 24000000, minSkill: 4, prYears: 5, themeBg: 'linear-gradient(135deg,#991b1b 0%,#ca8a04 100%)', themeAccent: '#fef08a', motif: 'Iberian Terracotta', law: 'Wajib nomor NIE, Empadronamiento domisili kota & akses kesehatan publik Seguridad Social.', umrahCost: 30000000, hajjCost: 134000000, hajjReg: 'Nusuk Spain Platform', hajjWait: 'Kuota Nusuk Eropa' }      ];
-      const EXEC_ROLES = [
-        { id: 'cfo', title: 'CFO (Keuangan)', salary: 35000000, perk: 'Potong denda/pajak & stabilkan kas' },
-        { id: 'cto', title: 'CTO (Teknologi)', salary: 40000000, perk: 'Boost inovasi & profit usaha' },
-        { id: 'hrd', title: 'HRD (SDM & Serikat)', salary: 22000000, perk: 'Redam demo & jaga moral tim' },
-        { id: 'legal', title: 'Legal Counsel', salary: 30000000, perk: 'Peluang menang sidang +22%' }
-      ];
       const BPJS_PLANS = [
         { id: 'none', name: 'Non-Aktif', fee: 0, cover: 0, minAge: 0, minBal: 0 },
         { id: 'k3', name: 'BPJS Kelas 3', fee: 35000, cover: 55, minAge: 0, minBal: 0 },
@@ -21216,7 +21184,7 @@ function ageUp() {
         if (!state.research) state.research = { journals: 0, scopus: 0, patents: 0, grants: 0, conferences: 0, lastGrantAge: -1, lastJournalKey: '', activeRole: 'Umum' };
         if (!state.celeb) state.celeb = { path: 'Belum Memilih', fame: 0, sponsors: 0, trophies: 0, royaltyMonthly: 0, lastTourneyKey: '', lastSponsorAge: -1, sponsorCountYear: 0, scandal: null };
         if (!state.corpTeam) state.corpTeam = { executives: [], morale: 75, strikeActive: false, whistleblowerRisk: 12 };
-        if (!state.diaspora) state.diaspora = { active: false, cityId: null, status: 'Domestik', yearsAbroad: 0, remittanceTotal: 0 };
+        if (!state.diaspora) state.diaspora = { active: false, status: 'Domestik', yearsAbroad: 0 };
       }
 
       function addTimelineMilestone(title, desc) {
@@ -21368,10 +21336,10 @@ function ageUp() {
         }
 
         // 8. Diaspora progres otomatis (sinkron dengan prYears negara, Arsip, & Trofi)
-        if (state.diaspora.active && months === 12) {
+        if (state.diaspora.active && (months === 12 || state.month === 1)) {
           state.diaspora.yearsAbroad += 1;
-          const dpCountry = (typeof COUNTRIES !== 'undefined' && Array.isArray(COUNTRIES))
-            ? COUNTRIES.find((c) => c.code === state.diaspora.countryCode || c.name === state.diaspora.country)
+          const dpCountry = (typeof DIASPORA_REG_DB !== 'undefined' && Array.isArray(DIASPORA_REG_DB))
+            ? DIASPORA_REG_DB.find((c) => c.id === state.diaspora.countryId || c.code === state.diaspora.countryCode || c.name === state.diaspora.country)
             : null;
           const reqPr = (dpCountry && dpCountry.prYears) ? dpCountry.prYears : 5;
           const alreadyPr = /PR|Permanent Resident/i.test(state.diaspora.status || '');
@@ -21379,6 +21347,8 @@ function ageUp() {
             state.diaspora.status = 'Permanent Resident (PR)';
             state.diaspora.prAchievedAge = state.age;
             state.diaspora.prCountryName = dpCountry ? `${dpCountry.city}, ${dpCountry.name}` : (state.diaspora.country || 'Luar Negeri');
+            state.diaspora.pr = { active: true, countryId: dpCountry ? dpCountry.id : ((state.diaspora.pr && state.diaspora.pr.countryId) || ''), achievedAge: state.age, renewalDueAge: state.age + 5 };
+            if (state.diaspora.permit) { state.diaspora.permit.active = true; state.diaspora.permit.workRights = 'Penuh (PR)'; }
             addTimelineMilestone('Raih Status PR Luar Negeri', `Resmi menjadi Permanent Resident (PR) di ${state.diaspora.prCountryName} setelah ${state.diaspora.yearsAbroad} tahun.`);
             if (typeof checkWniAchievements === 'function') checkWniAchievements();
             if (typeof pushWaSystemMsg === 'function') {
@@ -23232,62 +23202,10 @@ function ageUp() {
               <button type="button" onclick="corpDramaAction('insider')" class="btn-ui bg-red-700 text-white py-2.5 rounded-xl font-bold">Insider Trading (Risiko Tinggi)</button>
             </div>`;
         } else {
-          const dp = state.diaspora;
-          const activeCountry = dp.active ? DIASPORA_CITIES.find((c) => c.id === dp.cityId) : null;
-          const hasS1 = !!(state.degrees && state.degrees.s1);
-          const hasS2 = !!(state.degrees && state.degrees.s2);
-          const slikOk = state.slik.kol <= 2;
-          const legalOk = !state.legal.lawsuit;
-          const hajjState = state.hajj || { umrahCount: 0, hajjDone: false, regStatus: 'Belum Daftar' };
-          const hInfo = activeCountry
-            ? { loc: `${activeCountry.name} (${activeCountry.country})`, umrah: activeCountry.umrahCost, hajj: activeCountry.hajjCost, reg: activeCountry.hajjReg, wait: activeCountry.hajjWait }
-            : { loc: 'Indonesia (ID)', umrah: 28000000, hajj: 56000000, reg: 'Kemenag RI / SISKOPATUH', wait: 'Antrean Reguler 18–25 thn' };
-          const bannerStyle = activeCountry ? `style="background:${activeCountry.themeBg};color:${activeCountry.themeAccent}"` : '';
-
           openApp('diaspora'); return;
-          body = `
-            <div class="card-ui rounded-2xl p-4 ${activeCountry?'':'bg-[#0b1220] text-white'} space-y-1.5 text-xs" ${bannerStyle}>
-              <div class="font-mono-id text-[9px] uppercase tracking-wider opacity-90">${activeCountry ? `${activeCountry.country} • ${activeCountry.motif}` : 'DIASPORA &amp; 25 NEGARA ASLI'}</div>
-              <div class="font-display text-lg font-bold text-white">${activeCountry ? `${activeCountry.city}, ${activeCountry.name}` : 'Domisili: Indonesia'}</div>
-              <div class="text-[10px] font-mono-id text-white/90">${dp.status}${dp.active ? ` • ${activeCountry.visaName} • ${/PR|Permanent Resident/i.test(dp.status||'') ? `<span class="text-emerald-300 font-bold">PR Resmi (${dp.yearsAbroad} thn menetap)</span>` : `${Math.min(dp.yearsAbroad, activeCountry.prYears)}/${activeCountry.prYears} thn menuju PR`}` : ''}</div>
-              ${activeCountry ? `<div class="mt-1.5 rounded-xl bg-black/25 p-2 text-[10px] text-white"><strong>Hukum &amp; Regulasi:</strong> ${activeCountry.law}</div>` : `<div class="text-[10px] font-mono-id text-slate-300">Syarat: 21th=${state.age>=21?'OK':'X'} • S1=${hasS1?'OK':'X'} • SLIK=${slikOk?'OK':'X'} • Bebas Kasus=${legalOk?'OK':'X'} • Skill=${getMaxSkillLevel()}</div>`}
-              ${dp.active ? `<div class="grid grid-cols-2 gap-1.5 pt-1.5"><button type="button" onclick="sendRemittance()" class="btn-ui bg-amber-400 text-slate-950 py-1.5 rounded-xl font-bold text-[10px]">Remitansi Rp5jt</button><button type="button" onclick="repatriateToId()" class="btn-ui bg-white/20 text-white py-1.5 rounded-xl font-bold text-[10px]">Pulang ke RI</button></div>` : ''}
-            </div>
-
-            <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2 text-xs">
-              <div class="flex justify-between items-center">
-                <strong class="font-display text-sm">Haji &amp; Umrah (Sesuai Domisili)</strong>
-                <span class="font-mono-id text-[9px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">${hajjState.hajjDone?'HAJI SELESAI':`Umrah ${hajjState.umrahCount}x`}</span>
-              </div>
-              <div class="text-[10px] text-slate-600">Berangkat dari: <strong>${hInfo.loc}</strong> • Regulasi: <strong>${hInfo.reg}</strong> • Estimasi: <strong>${hInfo.wait}</strong></div>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" onclick="doUmrah()" class="btn-ui bg-emerald-700 text-white py-2 rounded-xl font-bold text-[10px]">Daftar Umrah (${formatRp(hInfo.umrah)})</button>
-                <button type="button" onclick="doHajj()" class="btn-ui ${hajjState.hajjDone?'bg-slate-200 text-slate-500':'bg-[#0b1220] text-amber-300'} py-2 rounded-xl font-bold text-[10px]">${hajjState.hajjDone?'Sudah Haji':`Haji (${formatRp(hInfo.hajj)})`}</button>
-              </div>
-            </div>
-
-            <div class="font-mono-id text-[10px] font-bold uppercase text-slate-500 px-0.5">Daftar 25 Negara Tujuan &amp; Aplikasi Visa Asli</div>
-            <div class="space-y-1.5">${DIASPORA_CITIES.map((dc)=>{
-              const ok = state.age >= 21 && state.hasKtp && hasS1 && slikOk && legalOk && getMaxSkillLevel() >= dc.minSkill;
-              const isHere = dp.active && dp.cityId === dc.id;
-              return `<div class="card-ui rounded-xl p-3 bg-white space-y-1.5 text-xs ${isHere?'border-2 border-emerald-600':''}">
-                <div class="flex justify-between items-start gap-2">
-                  <div class="min-w-0">
-                    <div class="font-bold">${dc.country} • ${dc.name} (${dc.city})</div>
-                    <div class="text-[10px] font-mono-id text-indigo-700 font-bold">${dc.visaName}</div>
-                    <div class="text-[10px] text-slate-500">Min Skill Lv.${dc.minSkill} • Pajak ${dc.taxRate}% • Biaya ${dc.costMult}x • PR ${dc.prYears} thn</div>
-                  </div>
-                  <button type="button" onclick="applyWorkVisa('${dc.id}')" class="btn-ui shrink-0 ${isHere?'bg-emerald-600 text-white':ok?'bg-slate-900 text-amber-300':'bg-slate-200 text-slate-500'} px-2.5 py-1.5 rounded-lg text-[10px] font-bold">${isHere?'Domisili':ok?formatRp(dc.visaFee):'Terkunci'}</button>
-                </div>
-                <div class="text-[10px] text-slate-600 bg-slate-50 rounded-lg px-2 py-1">${dc.law}</div>
-              </div>`;
-            }).join('')}</div>`;
         }
 
-        const __ac = state.diaspora?.active ? DIASPORA_CITIES.find((c)=>c.id===state.diaspora.cityId) : null;
-        const __hdrStyle = __ac ? `style="background:${__ac.themeBg};color:${__ac.themeAccent}"` : '';
-        const __hdrCls = __ac ? 'text-white' : 'bg-[#0b1220] text-amber-300';
-        el.innerHTML = `<div class="sticky-appbar px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 ${__hdrCls}" ${__hdrStyle}><button type="button" onclick="returnHome()" class="bg-white/15 border border-white/25 text-white font-mono-id text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer">&larr; Kembali</button><div class="font-display font-bold text-sm truncate">${__ac?`${__ac.country} • Ekspansi`:'Ekspansi Karier'}</div><span class="font-mono-id text-[9px] font-bold opacity-90">${__ac?__ac.country:'ID'}</span></div><div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${tabBar}${body}</div>`;
+        el.innerHTML = `<div class="sticky-appbar px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-[#0b1220] text-amber-300"><button type="button" onclick="returnHome()" class="bg-white/15 border border-white/25 text-white font-mono-id text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer">&larr; Kembali</button><div class="font-display font-bold text-sm truncate">Ekspansi Karier</div><span class="font-mono-id text-[9px] font-bold opacity-90">ID</span></div><div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3">${tabBar}${body}</div>`;
       }
 
       // ---- ACTION HANDLERS (HARDCORE & PROGRESSION-GATED) ----
@@ -23545,32 +23463,6 @@ function ageUp() {
           else { state.legal.lawsuit = { title: 'Investigasi OJK & KPK', desc: 'Terindikasi transaksi orang dalam.', fine: 150000000 }; state.slik.score -= 35; syncSlikLabel(); showToast('TERCIDUK! Kasus masuk Kehidupan -> Hukum & SLIK anjlok.'); }
         }
         saveState(); renderEkspansi();
-      };
-      window.applyWorkVisa = (cid) => {
-        ensureImmersiveState(); const dc = DIASPORA_CITIES.find((x)=>x.id===cid); if (!dc) return;
-        const hasS1 = !!(state.degrees && state.degrees.s1);
-        const hasS2 = !!(state.degrees && state.degrees.s2);
-        if (state.age < 21 || !state.hasKtp || !hasS1) return showToast('Wajib usia 21+, e-KTP, dan lulus minimal S1.');
-        if (state.slik.kol >= 3) return showToast('Ditolak: SLIK OJK sedang blacklist (KOL 3–5).');
-        if (state.legal.lawsuit) return showToast('Ditolak: masih ada gugatan hukum aktif!');
-        if (getMaxSkillLevel() < dc.minSkill) return showToast(`Minimal salah satu Skill mencapai Lv.${dc.minSkill}.`);
-        if (state.balance < dc.visaFee) return showToast(`Butuh biaya visa ${formatRp(dc.visaFee)}.`);
-        state.balance -= dc.visaFee;
-        const approveChance = 0.45 + (hasS2 ? 0.25 : 0) + (state.slik.kol === 1 ? 0.15 : 0);
-        if (Math.random() < approveChance) {
-          state.diaspora.active = true; state.diaspora.cityId = cid; state.diaspora.status = 'Visa Kerja'; state.diaspora.yearsAbroad = 0;
-          addTimelineMilestone(`Visa Kerja ${dc.city}`, `Resmi bekerja sebagai diaspora di ${dc.city}.`);
-          showToast(`DISetujui! Visa kerja ${dc.city} aktif.`);
-        } else {
-          showToast(`Visa ${dc.city} ditolak imigrasi. Biaya hangus — tingkatkan S2/SLIK lalu coba lagi.`);
-        }
-        saveState(); renderEkspansi();
-      };
-      window.sendRemittance = () => {
-        if (state.balance < 5000000) return showToast('Saldo kurang.');
-        state.balance -= 5000000; state.diaspora.remittanceTotal += 5000000; state.stats.happy = clamp(state.stats.happy + 10);
-        if (state.relations && Array.isArray(state.relations.family)) state.relations.family.forEach((f) => { if (typeof f.closeness === 'number') f.closeness = Math.min(100, f.closeness + 8); });
-        saveState(); renderEkspansi(); showToast('Remitansi Rp5jt terkirim & kedekatan keluarga naik!');
       };
 
       
@@ -24019,46 +23911,6 @@ if (document.getElementById('introFunnySub')) {
         activePsiCase = null; saveState(); renderMedis();
       };
 
-      window.repatriateToId = () => {
-        if (!state || !state.diaspora?.active) return;
-        state.diaspora.active = false; state.diaspora.cityId = null; state.diaspora.status = 'Domestik';
-        saveState(); renderEkspansi(); renderHome(); showToast('Selamat datang kembali di Indonesia!');
-      };
-      window.doUmrah = () => {
-        ensureImmersiveState();
-        if (!state.hajj) state.hajj = { umrahCount: 0, hajjDone: false };
-        const ac = state.diaspora?.active ? DIASPORA_CITIES.find((c)=>c.id===state.diaspora.cityId) : null;
-        const cost = ac ? ac.umrahCost : 28000000;
-        const via = ac ? ac.hajjReg : 'Kemenag RI / SISKOPATUH';
-        if (ac && ac.id === 'sa' && state.diaspora.status === 'Domestik') return showToast('Wajib Iqama aktif untuk Umrah domestik Saudi.');
-        openPaymentModal({
-          title: `Umrah via ${via}`, merchant: via, amount: cost, defaultMethod: 'mybca',
-          onSuccess: () => {
-            state.hajj.umrahCount += 1; state.stats.happy = clamp(state.stats.happy + 22);
-            state.legal.reputation = Math.min(100, state.legal.reputation + 6);
-            addTimelineMilestone('Menunaikan Umrah', `Berangkat dari ${ac ? ac.name : 'Indonesia'} melalui ${via}.`);
-            saveState(); renderEkspansi(); showToast('Alhamdulillah! Ibadah Umrah selesai.');
-          }
-        });
-      };
-      window.doHajj = () => {
-        ensureImmersiveState();
-        if (!state.hajj) state.hajj = { umrahCount: 0, hajjDone: false };
-        if (state.hajj.hajjDone) return showToast('Kamu sudah menunaikan ibadah Haji.');
-        if (state.age < 18 || !state.hasKtp) return showToast('Minimal usia 18 tahun & dokumen paspor/e-KTP valid.');
-        const ac = state.diaspora?.active ? DIASPORA_CITIES.find((c)=>c.id===state.diaspora.cityId) : null;
-        const cost = ac ? ac.hajjCost : 56000000;
-        const via = ac ? ac.hajjReg : 'Kemenag RI / SISKOPATUH';
-        openPaymentModal({
-          title: `Haji via ${via}`, merchant: via, amount: cost, defaultMethod: 'mybca',
-          onSuccess: () => {
-            state.hajj.hajjDone = true; state.stats.happy = clamp(state.stats.happy + 35);
-            state.legal.reputation = Math.min(100, state.legal.reputation + 15);
-            addTimelineMilestone('Menunaikan Ibadah Haji', `Berangkat dari ${ac ? ac.name : 'Indonesia'} melalui ${via}.`);
-            saveState(); renderEkspansi(); showToast('Alhamdulillah! Ibadah Haji mabrur selesai.');
-          }
-        });
-      };
 
       initCreateScreen();
  try {
@@ -24170,12 +24022,12 @@ function updateShareAlbumUrl(val) {
 function getAlbumCityInfo() {
   const cityName = (state && state.city && state.city.name) ? state.city.name : 'Jakarta';
   const cityTier = (state && state.city && state.city.tier) ? state.city.tier : 'Tier 1 • Pusat';
-  if (state && state.diaspora && state.diaspora.active && typeof DIASPORA_CITIES !== 'undefined') {
-    const dc = DIASPORA_CITIES.find((c) => c.id === state.diaspora.cityId);
+  if (state && state.diaspora && state.diaspora.active && typeof getMigCountry === 'function') {
+    const dc = getMigCountry(state.diaspora.countryId || state.diaspora.countryCode || state.diaspora.country);
     if (dc) {
       return {
-        label: `${dc.city}, ${dc.name}`,
-        sub: `Diaspora • ${dc.country}`,
+        label: `${state.diaspora.city || dc.city}, ${dc.name}`,
+        sub: `Diaspora • ${dc.code || dc.name}`,
         theme: CITY_ALBUM_THEMES.Diaspora
       };
     }
