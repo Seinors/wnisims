@@ -85,6 +85,10 @@ Setelah mengubah class di `index.html` atau `assets/js/*.js`, jalankan ulang per
 
 - **KPR per kota (randomized):** katalog KPR tidak lagi statis Jakarta; `getKprCatalog()` membangkitkan 20 perumahan acak yang stabil per kota/domisili/generasi untuk 7 kota (Jakarta per wilayah, Bandung, Surabaya, Medan, Makassar, Balikpapan, Kupang) dengan toponim lokal masing-masing (mis. Bandung → Dago, Braga, Cibiru, Buahbatu, Gedebage; Surabaya → Darmo, Rungkut, MERR, Wiyung), nama perumahan random (Rusunami/Cluster/Griya/Taman + toponim + Asri/Permai/Regency), harga berjenjang sesuai kota (Ekonomis–Super Eksklusif), DP, bunga fixed & tenor. Wilayah domisili diprioritaskan di urutan atas; filter wilayah & tombol Lihat Semua memakai jumlah katalog dinamis; `applyKpr` membaca katalog kota aktif dan properti tercatat di kota domisili; kota di luar daftar memakai fallback wilayah domisili/kota.
 
+## Fitur baru (Des 2026 — batch 8)
+
+- **Sinkronisasi LPDP ↔ Pendidikan:** lolos wawancara LPDP S2 sekarang otomatis set `state.degree` gelar S2 resmi, membuat record `state.college` lulus S2 (level S2, universitas luar negeri, IPK, transkrip, `graduatedVia: LPDP`) sehingga menu Pendidikan menampilkan gelar S2 & opsi lanjut S3; `ensureDegreesState()` memigrasikan `state.degree` lama (S1/S2/S3) ke `state.degrees` dan selalu menyamakan `state.degree` dengan gelar tertinggi; tab LPDP di Arsip menampilkan status S1/S2/S3, mengunci tombol jika sudah lulus S2/S3 atau sedang kuliah S2, plus info gelar tersinkron. LPDP S2 menolak pendaftaran ulang jika sudah S2/S3.
+
 ## Perbaikan dibanding versi single-file awal
 
 - **Performa:** HTML 4,17 MB → ~115 KB; JS inti tidak lagi memblokir render (`defer`); BGM & SFX jadi file `.mp3` terpisah; Tailwind, font, dan Leaflet tidak lagi memuat dari CDN; splash intro hanya tampil sekali per sesi.

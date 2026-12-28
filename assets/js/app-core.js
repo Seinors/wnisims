@@ -14408,11 +14408,16 @@ function renderPajak() {
           `;
         } else if (arsipTab === 'paspor') {
  const hasS1 = Boolean(state.degrees?.s1);
+ const hasS2 = Boolean(state.degrees?.s2);
+ const hasS3 = Boolean(state.degrees?.s3);
+ const lpdpS2Done = hasS2 || hasS3;
+ const lpdpBusyS2 = Boolean(state.college && !state.college.graduated && state.college.level === 'S2');
  body = `
             <div class="card-ui rounded-xl p-3 bg-[#0f2942] text-white space-y-1.5 text-xs">
               <div class="font-mono-id text-[9px] text-amber-300 tracking-widest">BEASISWA LPDP S2 &bull; 30 UNIVERSITAS DUNIA</div>
               <div class="font-serif-ed text-xl leading-none">${s.abroad ? `Sedang di ${s.abroad.flag} ${s.abroad.uniName || s.abroad.city}` : `Berdomisili di ID ${state.city.name}`}</div>
-              <div class="text-[10px] text-slate-300">LPDP khusus <strong>S2 (Magister)</strong> &amp; wajib lolos <strong>Wawancara Panelis</strong>. Status S1: ${hasS1 ? `<strong class="text-emerald-300">[OK] Lulus (${state.degrees.s1.code})</strong>` : `<strong class="text-amber-300">[TERKUNCI] Belum Lulus S1</strong>`}</div>
+              <div class="text-[10px] text-slate-300">LPDP khusus <strong>S2 (Magister)</strong> &amp; wajib lolos <strong>Wawancara Panelis</strong>.<br>Status: S1 ${hasS1 ? `<strong class="text-emerald-300">[OK] (${state.degrees.s1.code})</strong>` : `<strong class="text-amber-300">[BELUM]</strong>`} &bull; S2 ${hasS2 ? `<strong class="text-emerald-300">[OK] ${state.degrees.s2.code}${state.degrees.s2.uni ? ' • ' + state.degrees.s2.uni : ''}</strong>` : `<strong class="text-amber-300">[BELUM]</strong>`}${hasS3 ? ` &bull; S3 <strong class="text-emerald-300">[OK] ${state.degrees.s3.code}</strong>` : ''}</div>
+              ${hasS2 ? `<div class="rounded-xl bg-emerald-500/15 border border-emerald-300/40 p-2 text-[10px] text-emerald-100 leading-relaxed"><strong>Sinkron Pendidikan:</strong> ${state.degrees.s2.full} (${state.degrees.s2.code})${state.degrees.s2.uni ? ' — ' + state.degrees.s2.uni : ''}. ${hasS3 ? 'Lanjut sudah S3.' : 'Lanjut S3 lewat Pendidikan → Kuliah → Program Doktor S3.'}</div>` : ''}
               ${s.abroad ? `<button type="button" onclick="returnToIndonesia()" class="btn-ui mt-1 w-full bg-amber-300 text-slate-900 py-1.5 rounded-lg font-bold text-[11px]">ID Pulang ke ${state.city.name}</button>` : ''}
             </div>
             <div class="card-ui rounded-2xl p-3.5 bg-white space-y-2.5 text-xs">
@@ -14428,8 +14433,8 @@ function renderPajak() {
                   ${FOREIGN_MAJORS_12.map((m)=>`<option value="${m.id}" ${lpdpSelectedMajor===m.id?'selected':''}>${m.name} — ${m.deg} (${m.full})</option>`).join('')}
                 </select>
               </div>
-              <button type="button" onclick="startLpdpInterview()" ${hasS1?'':'disabled'} class="btn-ui w-full bg-emerald-600 text-white py-2.5 rounded-xl font-extrabold text-xs">
-                ${hasS1 ? '️ Mulai Wawancara Beasiswa LPDP S2' : '[TERKUNCI] Lulus S1 Dulu untuk Daftar LPDP S2'}
+              <button type="button" onclick="startLpdpInterview()" ${(hasS1 && !lpdpS2Done && !lpdpBusyS2) ? '' : 'disabled'} class="btn-ui w-full ${lpdpS2Done ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : (hasS1 && !lpdpBusyS2 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600')} py-2.5 rounded-xl font-extrabold text-xs">
+                ${lpdpS2Done ? `[OK] ${hasS3 ? 'Sudah Lulus S3 (Doktor)' : 'Sudah Lulus S2 (' + state.degrees.s2.code + ')'} — Sinkron dengan Pendidikan` : !hasS1 ? '[TERKUNCI] Lulus S1 Dulu untuk Daftar LPDP S2' : lpdpBusyS2 ? '[SELESAIKAN] Kuliah S2 di Pendidikan Dulu' : 'Mulai Wawancara Beasiswa LPDP S2'}
               </button>
             </div>
           `;
@@ -14555,12 +14560,61 @@ function renderPajak() {
 
  function ensureDegreesState() {
  if (!state) return;
- if (!state.degrees) state.degrees = { s1: null, s2: null, s3: null };
- if (state.degree && !state.degrees.s1 && state.college?.majorId) {
- const d = DEGREE_MAP[state.college.majorId] || DEGREE_MAP.if;
- state.degrees.s1 = { code: d.s1, full: d.s1Full, majorId: state.college.majorId, majorName: d.name, uni: state.college.uniName || 'Universitas', title: state.college.thesisTitle || '' };
-        }
+ if (!state.degrees || typeof state.degrees !== 'object') state.degrees = { s1: null, s2: null, s3: null };
+ const d = state.degrees;
+ if (!('s1' in d)) d.s1 = null;
+ if (!('s2' in d)) d.s2 = null;
+ if (!('s3' in d)) d.s3 = null;
+ const legacy = String(state.degree || '').trim();
+ const S2_CODE_RE = /\((?:M\.|M\.M\.|M\.T\.|M\.Kom|M\.Kes|M\.H\.|M\.Pd|M\.Psi|LL\.M|M\.B\.A|M\.Sc|M\.Eng|M\.Phil|M\.P\.H|M\.P\.P|M\.Fin|M\.Arch|M\.Ed|M\.Des|M\.A\.)/;
+ if (legacy) {
+   if (!d.s1 && state.college?.majorId) {
+     const dm = DEGREE_MAP[state.college.majorId] || DEGREE_MAP.if;
+     d.s1 = { code: dm.s1, full: dm.s1Full, majorId: state.college.majorId, majorName: dm.name, uni: state.college.uniName || 'Universitas', title: state.college.thesisTitle || '' };
+   }
+   if (!d.s1 && !/^(Doktor|Doctor|Dr\.)/i.test(legacy) && !S2_CODE_RE.test(legacy)) {
+     const mm = legacy.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+     d.s1 = { code: mm ? mm[2] : 'S1', full: mm ? mm[1] : legacy, majorId: (state.college && state.college.majorId) || 'if', majorName: (state.college && state.college.majorName) || 'Sarjana', uni: (state.college && state.college.uniName) || 'Universitas', title: (state.college && state.college.thesisTitle) || '' };
+   }
+   if (!d.s2 && S2_CODE_RE.test(legacy)) {
+     const mm = legacy.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+     d.s2 = { code: mm ? mm[2] : 'M.', full: mm ? mm[1] : legacy, majorId: (state.college && state.college.majorId) || 'if', majorName: (state.college && state.college.majorName) || 'Magister', uni: (state.college && state.college.uniName) || 'Universitas', title: (state.college && state.college.thesisTitle) || '' };
+   }
+   if (!d.s3 && /^(Doktor|Doctor|Dr\.)/i.test(legacy)) {
+     const mm = legacy.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+     d.s3 = { code: mm ? mm[2] : 'Dr.', full: mm ? mm[1] : legacy, majorId: (state.college && state.college.majorId) || 'if', majorName: (state.college && state.college.majorName) || 'Doktor', uni: (state.college && state.college.uniName) || 'Universitas', title: (state.college && state.college.thesisTitle) || '' };
+   }
+ }
+ const highest = d.s3 ? `${d.s3.full} (${d.s3.code})` : d.s2 ? `${d.s2.full} (${d.s2.code})` : d.s1 ? `${d.s1.full} (${d.s1.code})` : '';
+ if (highest && state.degree !== highest) state.degree = highest;
       }
+ const LPDP_DEGREE_MAP = { fm_cs: 'if', fm_mba: 'mnj', fm_eng: 'ts', fm_law: 'fh', fm_mph: 'fk', fm_mpp: 'ip', fm_fin: 'ekon', fm_arch: 'ars', fm_ed: 'pend', fm_des: 'dkv', fm_ma: 'hi', fm_phil: 'mipa' };
+ function syncLpdpS2ToPendidikan(uni, maj, score) {
+   if (!state) return;
+   ensureDegreesState();
+   const mapId = LPDP_DEGREE_MAP[maj.id] || 'if';
+   const full = `${maj.full} (${maj.name})`;
+   const code = maj.deg;
+   state.degrees.s2 = {
+     code, full, majorId: mapId, majorName: maj.name, uni: uni.name,
+     title: `LPDP S2 Thesis at ${uni.name}`, source: 'LPDP',
+     foreignMajorId: maj.id, foreignDegree: maj.deg, foreignMajorName: maj.name,
+     country: uni.country, flag: uni.flag, city: uni.city, score: score || 0
+   };
+   state.degree = `${full} (${code})`;
+   state.college = {
+     level: 'S2', uniName: uni.name, region: (uni.country || 'Luar Negeri'), admissionPath: 'LPDP',
+     majorId: mapId, majorName: maj.name, semester: 4, ipk: 3.85, ukt: 0, uktDebt: 0,
+     skripsi: 100, thesisTitle: `LPDP S2 Thesis at ${uni.name}`, graduated: true,
+     graduatedVia: 'LPDP', scholarship: 'LPDP', foreignUniId: uni.id, foreignMajorId: maj.id,
+     transcript: [
+       { code: 'S2-701', name: 'Metodologi Riset Lanjut', sks: 3, grade: 'A' },
+       { code: 'S2-702', name: `Seminar ${maj.name}`, sks: 4, grade: 'A' },
+       { code: 'S2-703', name: `Tesis LPDP — ${uni.name}`, sks: 6, grade: 'A' }
+     ]
+   };
+ }
+ window.syncLpdpS2ToPendidikan = syncLpdpS2ToPendidikan;
 
  function getFormattedFullName() {
  if (!state) return 'WNI';
@@ -18187,6 +18241,8 @@ window.__stopLegacyBgm = stopBgm;
 
  function startLpdpInterview() {
  ensureDegreesState();
+ if (state.degrees?.s2 || state.degrees?.s3) return showToast(`Kamu sudah lulus ${state.degrees.s3 ? 'S3 (Doktor)' : 'S2 (Magister)'} — tidak perlu LPDP S2 lagi. Lanjut S3 di Pendidikan bila mau.`);
+ if (state.college && !state.college.graduated && state.college.level === 'S2') return showToast('Selesaikan dulu kuliah S2 yang sedang berjalan di Pendidikan!');
  if (!state.degrees || !state.degrees.s1) return showToast('[TERKUNCI] LPDP S2 wajib lulus S1 terlebih dahulu!');
  const uni = FOREIGN_UNIS_30.find((u) => u.id === lpdpSelectedUni) || FOREIGN_UNIS_30[0];
  const maj = FOREIGN_MAJORS_12.find((m) => m.id === lpdpSelectedMajor) || FOREIGN_MAJORS_12[0];
@@ -18228,13 +18284,16 @@ window.__stopLegacyBgm = stopBgm;
  if (total >= 75) {
  ensureSeandainyaState(); ensureDegreesState();
  state.seandainya.abroad = { id: uni.id, name: uni.country, flag: uni.flag, city: uni.city, mode: 'Beasiswa LPDP S2', sinceAge: state.age, uniName: uni.name };
- state.degrees.s2 = { code: maj.deg, full: `${maj.full} (${maj.name})`, majorId: maj.id, majorName: maj.name, uni: uni.name, title: `LPDP S2 Thesis at ${uni.name}` };
+ syncLpdpS2ToPendidikan(uni, maj, score);
  state.stats.happy = clamp(state.stats.happy + 18);
  state.stats.smart = clamp(state.stats.smart + 12);
  addFateCard('lpdp_s2_' + uni.id, `Awardee LPDP S2 — ${maj.deg}`, `${uni.flag} ${uni.name} • ${maj.name} (Skor Wawancara ${score}/100)`, 'emerald');
  captureBranch(`LPDP S2 ${uni.name}`);
- addLog('LPDP S2', ` LOLOS Wawancara LPDP S2 (${score}/100)! Kuliah di ${uni.name} — resmi menyandang gelar ${maj.deg}.`);
- saveState(); renderArsip(); showToast(` LOLOS LPDP S2! Gelar ${maj.deg} diraih!`);
+ addLog('LPDP S2', ` LOLOS Wawancara LPDP S2 (${score}/100)! Kuliah di ${uni.name} — resmi menyandang gelar ${maj.deg}. Gelar tersinkron ke Pendidikan.`);
+ saveState();
+ if (activeApp === 'arsip') renderArsip();
+ if (activeApp === 'karir') renderKarir();
+ showToast(` LOLOS LPDP S2! Gelar ${maj.deg} diraih & tersinkron ke Pendidikan!`);
         } else {
  state.stats.happy = clamp(state.stats.happy - 6);
  addLog('LPDP S2', `Belum lolos wawancara LPDP S2 ke ${uni.name} (Skor ${score}/100). Persiapkan esai & jawaban lebih matang!`);
