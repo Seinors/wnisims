@@ -96,6 +96,51 @@
 
     const bodyHtml = `
       <div class="space-y-3 text-xs text-slate-800">
+        <!-- Gaya Antarmuka (Orisinal WNI Simulator) -->
+        <div class="rounded-xl bg-white border border-slate-200 p-2.5 space-y-2 shadow-xs">
+          <div class="flex items-center justify-between">
+            <div class="font-mono-id text-[9px] font-black uppercase tracking-wider text-slate-500">Gaya Antarmuka</div>
+            <span class="text-[9px] font-mono-id font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80">${(typeof getWniUiTheme!=='function'||getWniUiTheme()!=='basic')?'KACA CAIR':'KLASIK'}</span>
+          </div>
+          <div class="wni-style-switch">
+            <button type="button" onclick="if(typeof setWniUiTheme==='function'){setWniUiTheme('basic');openSettingsModal();}" class="wni-style-opt ${(typeof getWniUiTheme==='function'&&getWniUiTheme()==='basic')?'is-on':''}">
+              <span class="wni-style-ico is-classic">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h6"/></svg>
+              </span>
+              <span class="text-left min-w-0">
+                <span class="block text-[10.5px] font-extrabold leading-tight">Klasik Arsip</span>
+                <span class="block text-[9px] opacity-70 leading-tight mt-0.5">Bersih &amp; tajam</span>
+              </span>
+            </button>
+            <button type="button" onclick="if(typeof setWniUiTheme==='function'){setWniUiTheme('liquid');openSettingsModal();}" class="wni-style-opt ${(typeof getWniUiTheme!=='function'||getWniUiTheme()!=='basic')?'is-on':''}">
+              <span class="wni-style-ico is-glass">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </span>
+              <span class="text-left min-w-0">
+                <span class="block text-[10.5px] font-extrabold leading-tight">Kaca Cair</span>
+                <span class="block text-[9px] opacity-70 leading-tight mt-0.5">Transparan &amp; membal</span>
+              </span>
+            </button>
+          </div>
+          ${(typeof getWniUiTheme!=='function'||getWniUiTheme()!=='basic') ? `
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+            <span class="text-[9.5px] font-bold text-slate-600">Gerak Animasi</span>
+            <div class="inline-flex rounded-full bg-slate-100 p-0.5 border border-slate-200/80 gap-0.5">
+              <button type="button" onclick="if(typeof setWniGlassMotion==='function'){setWniGlassMotion('soft');openSettingsModal();}" class="px-2.5 py-0.5 rounded-full text-[9.5px] font-bold cursor-pointer transition ${(typeof getWniGlassMotion==='function'&&getWniGlassMotion()==='soft')?'bg-[#0b1220] text-amber-300 shadow-sm':'text-slate-600'}">Halus</button>
+              <button type="button" onclick="if(typeof setWniGlassMotion==='function'){setWniGlassMotion('bouncy');openSettingsModal();}" class="px-2.5 py-0.5 rounded-full text-[9.5px] font-bold cursor-pointer transition ${(typeof getWniGlassMotion!=='function'||getWniGlassMotion()!=='soft')?'bg-[#0b1220] text-amber-300 shadow-sm':'text-slate-600'}">Lincah</button>
+            </div>
+          </div>` : ''}
+        </div>
+        <!-- Multi Save Slot (3 Karakter Sekaligus) -->
+        <div class="rounded-xl bg-white border border-slate-200 p-2.5 space-y-2 shadow-xs">
+          <div class="flex items-center justify-between">
+            <div class="font-mono-id text-[9px] font-black uppercase tracking-wider text-slate-500">Slot Karakter</div>
+            <span class="text-[9px] font-mono-id font-bold text-slate-500">Aktif: Slot ${typeof window.getActiveSaveSlot==='function'?window.getActiveSaveSlot():1}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${(typeof window.renderSaveSlotsHtml==='function') ? window.renderSaveSlotsHtml() : ''}
+          </div>
+        </div>
         <!-- Mode & Quick Controls -->
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2">
           <div class="font-mono-id text-[9px] font-black uppercase tracking-wider text-slate-600">Preferensi Game</div>

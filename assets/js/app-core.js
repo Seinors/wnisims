@@ -14929,13 +14929,6 @@ function renderPajak() {
  openModal('Save & Load Arsip (.JSON)', `
           <div class="space-y-3 text-xs">
             ${metaHtml}
-            <div class="rounded-xl bg-white border border-slate-200 p-2.5 space-y-2 shadow-xs">
-              <div class="flex items-center justify-between">
-                <div class="font-mono-id text-[9px] font-black uppercase tracking-wider text-slate-500">Slot Karakter (3 Sekaligus)</div>
-                <span class="text-[9px] font-mono-id font-bold text-slate-500">Aktif: Slot ${typeof window.getActiveSaveSlot==='function'?window.getActiveSaveSlot():1}</span>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5">${(typeof window.renderSaveSlotsHtml==='function') ? window.renderSaveSlotsHtml() : ''}</div>
-            </div>
             <div class="bg-stone-100 border border-stone-300 rounded-xl p-2 flex items-center justify-between gap-2 my-2">
               <div class="text-[10.5px] font-bold text-stone-700 leading-tight">Mode Aplikasi<div class="font-mono-id text-[9px] font-normal text-stone-500">Parodi atau Realism</div></div>
               <div class="flex gap-1 shrink-0">

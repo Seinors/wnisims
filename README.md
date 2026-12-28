@@ -163,6 +163,13 @@ Sinkronisasi fitur baru dari situs asli (wnisims.web.id) + penggabungan dengan f
 - **Profil & Beranda ikut sinkron:** Profil menampilkan baris **Kas Luar Negeri (HSBC + Bank Lokal)** bila ada, baris **Pekerjaan Saat Ini** memakai jabatan/sponsor kontrak luar negeri aktif, dan debt `bankPaylater` ikut dihitung di Total Utang Aktif. Beranda (`profMeta`) menampilkan jabatan luar negeri aktif alih-alih status sekolah/kerja domestik.
 - **8 prestasi baru** untuk fitur-fitur baru (total 24): Bos Berasisten, Butler VVIP, Global Banker (HSBC wallet terisi), Terbang Tinggi (e-ticket pesawat), Pekerja Global (kontrak LN aktif), Kreator Berpenghasilan (monetisasi digital), Pionir EV (kendaraan listrik di garasi), Mahasiswa Global (Study Abroad aktif/lulus).
 
+## Pembaruan (Des 2026 — batch 15)
+
+- **Tema antarmuka ala situs asli (`ui-theme.js`):** dua gaya tampilan — **Kaca Cair (Liquid Glass)** sebagai default (dock bawah melayang dengan lensa kaca, slider droplet, ripple saat tab ditekan, lensa geser di navigasi bawah Beranda, efek scroll compact/lift) dan **Klasik Arsip** (flat). Preferensi tersimpan di `localStorage` (`wni_ui_theme_v1`), plus pengaturan **Gerak Animasi** Halus/Lincah (`wni_glass_motion_v1`).
+- **Settings modal disamakan dengan asli:** kartu **Gaya Antarmuka** (switch Klasik Arsip / Kaca Cair + Gerak Animasi) dan kartu **Slot Karakter (3 slot)** ditambahkan ke modal Settings; kartu slot dihapus dari modal JSON supaya tidak dobel. Urutan & tampilan mengikuti situs asli: Gaya Antarmuka → Slot Karakter → Preferensi Game → Perangkat & Kompatibilitas → Lapor Bug.
+- **Markup & CSS:** `<nav>` Beranda diberi `id="homeBottomNav"` (target lensa kaca), CSS Liquid Glass (±27 KB) digabung ke `app.css`, `ui-theme.min.js` dimuat & di-precache, SW cache bump ke `wnisims-v58` (ditambah `ui-theme.min.js`).
+- **Perbaikan kecil:** `tailwind.css` di-rebuild setelah perubahan markup settings.
+
 ## Perbaikan dibanding versi single-file awal
 
 - **Performa:** HTML 4,17 MB → ~115 KB; JS inti tidak lagi memblokir render (`defer`); BGM & SFX jadi file `.mp3` terpisah; Tailwind, font, dan Leaflet tidak lagi memuat dari CDN; splash intro hanya tampil sekali per sesi.
