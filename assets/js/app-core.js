@@ -1871,7 +1871,7 @@ window.addEventListener('unhandledrejection', (ev) => {
  const avgSma = Number(state.edu.raporAvg.SMA || state.stats.smart || 76);
  const gradSma = state.edu.gradScores.sma12;
  const smart = state.stats.smart || 60;
- const flw = (state.ig && state.ig.followers) || 0;
+ const flw = getSocialFollowers();
  const hasPartner = state.relations && Array.isArray(state.relations.partners) && state.relations.partners.length > 0;
  const track = state.smaTrack || 'IPA';
 
@@ -7164,7 +7164,7 @@ function renderKerjaJobBoard(el) {
                 <div>
                   <div class="font-mono-id text-[10px] text-emerald-700 font-bold">PEKERJAAN AKTIF</div>
                   <div class="font-extrabold text-sm">${state.job.title} — ${state.job.company}</div>
-                  <div class="font-mono-id text-[10px] text-slate-600">Gaji Kotor ~${formatRp(cityUmp * state.job.mult)}/bln &bull; Pengalaman: ${state.workExp || 0} thn</div>
+                  <div class="font-mono-id text-[10px] text-slate-600">Gaji Kotor ~${formatRp(calcJobGross(state.job))}/bln &bull; Pengalaman: ${state.workExp || 0} thn</div>
                 </div>
                 <button onclick="resignJob()" class="btn-ui bg-red-600 text-white px-3 py-1.5 rounded-xl font-bold shrink-0">Resign</button>
               </div>
@@ -7210,7 +7210,7 @@ function renderKerjaJobBoard(el) {
                 <div class="card-ui rounded-xl p-3 bg-white flex justify-between items-center gap-2 text-xs">
                   <div class="min-w-0">
                     <div class="font-extrabold truncate">${j.title} &bull; ${j.company}</div>
-                    <div class="font-mono-id text-[10px] text-slate-500">${j.sector} &bull; ~${formatRp(cityUmp * j.mult)}/bln &bull; Min ${j.minAge}th &bull; ${j.eduReq} &bull; Cerdas ${j.minSmart}${j.reqSimC ? ', SIM C' : ''}</div>
+                    <div class="font-mono-id text-[10px] text-slate-500">${j.sector} &bull; ~${formatRp(calcJobGross(j))}/bln &bull; Min ${j.minAge}th &bull; ${j.eduReq} &bull; Cerdas ${j.minSmart}${j.reqSimC ? ', SIM C' : ''}</div>
                   </div>
                   <button ${!isUnlocked() ? 'disabled' : ''} onclick="applyJob('${j.id}')" class="btn-ui bg-[#00aa13] text-white px-3 py-1.5 rounded-lg font-bold shrink-0">Lamar</button>
                 </div>
@@ -11226,15 +11226,38 @@ function calcVehiclePkb(v) {
 }
 window.calcVehiclePkb = calcVehiclePkb;
 
+function recordPph21(amount) {
+  const amt = Math.max(0, Math.round(Number(amount) || 0));
+  if (!amt || !state) return;
+  state.totalPph21 = (state.totalPph21 || 0) + amt;
+  if (!state.pphPaidByAge || typeof state.pphPaidByAge !== 'object') state.pphPaidByAge = {};
+  const k = String(state.age || 0);
+  state.pphPaidByAge[k] = (state.pphPaidByAge[k] || 0) + amt;
+}
+function recordBpjs(amount) {
+  const amt = Math.max(0, Math.round(Number(amount) || 0));
+  if (!amt || !state) return;
+  state.totalBpjs = (state.totalBpjs || 0) + amt;
+  if (!state.bpjsPaidByAge || typeof state.bpjsPaidByAge !== 'object') state.bpjsPaidByAge = {};
+  const k = String(state.age || 0);
+  state.bpjsPaidByAge[k] = (state.bpjsPaidByAge[k] || 0) + amt;
+}
+
 function calcCoretaxTaxBreakdown() {
   ensureMacroState();
   const ump = (state.city && state.city.ump) ? state.city.ump : 5000000;
-  const annualSalary = (state.job && isUnlocked()) ? Math.round(ump * 12 * (state.job.mult || 1)) : 0;
+  const annualSalary = (state.job && isUnlocked()) ? Math.round(calcJobGross(state.job) * 12) : 0;
   const ptkp = getCoretaxPtkp();
   const pkp = Math.max(0, annualSalary - ptkp.amount);
   const pphYear = typeof calcPph21Annual === 'function' ? Math.round(calcPph21Annual(annualSalary)) : Math.round(pkp * 0.05);
-  const pphPaid = Math.round(state.totalPph21 || 0);
+  const __yearKey = String(state.age || 0);
+  const __hasPphLedger = state.pphPaidByAge && typeof state.pphPaidByAge === 'object';
+  const pphPaid = Math.round(__hasPphLedger ? (state.pphPaidByAge[__yearKey] || 0) : (state.totalPph21 || 0));
   const pphUnderpaid = Math.max(0, pphYear - pphPaid);
+  const __hasBpjsLedger = state.bpjsPaidByAge && typeof state.bpjsPaidByAge === 'object';
+  const bpjsPaid = Math.round(__hasBpjsLedger ? (state.bpjsPaidByAge[__yearKey] || 0) : (state.totalBpjs || 0));
+  const foreignIncomeIdr = Math.round((state.diaspora && state.diaspora.finance && state.diaspora.finance.totalEarnedIdr) || 0);
+  const ppnCollected = Math.round(state.totalPpn || 0);
 
   const bizRevYear = (state.company && state.company.monthlyProfit > 0) ? Math.round(state.company.monthlyProfit * 12) : 0;
   const umkmTaxable = Math.max(0, bizRevYear - 500000000);
@@ -11251,7 +11274,7 @@ function calcCoretaxTaxBreakdown() {
   const vehTax = vehTaxItems.filter((it) => !it.paidThisYear).reduce((sum, it) => sum + it.total, 0);
   const vehTaxPaidCount = vehTaxItems.filter((it) => it.paidThisYear).length;
 
-  return { annualSalary, ptkp, pkp, pphYear, pphPaid, pphUnderpaid, pphUmkm, pbbEst, vehTax, vehTaxItems, vehTaxPaidCount, ppnRate: state.macro.ppn || 12 };
+  return { annualSalary, ptkp, pkp, pphYear, pphPaid, pphUnderpaid, bpjsPaid, foreignIncomeIdr, ppnCollected, pphUmkm, pbbEst, vehTax, vehTaxItems, vehTaxPaidCount, ppnRate: state.macro.ppn || 12 };
 }
 
 function ctGo(scr) {
@@ -11389,7 +11412,7 @@ function ctPayBilling(billId, label, amount, method) {
     amount,
     defaultMethod: mappedMethod,
     onSuccess: () => {
-      if (billId === 'pph21') state.totalPph21 = (state.totalPph21 || 0) + amount;
+      if (billId === 'pph21') recordPph21(amount);
       if (billId === 'pbb') {
         state.coretax.pbbPaidAge = state.age;
         setSlikScore(getSlikScore() + 8);
@@ -13583,7 +13606,7 @@ function renderPajak() {
       </div>
 
       <div class="grid grid-cols-2 gap-2 text-xs">
-        <div class="bg-white rounded-2xl p-3 border border-slate-200"><div class="text-[9.5px] text-slate-500">PPh 21 Terpotong</div><div class="font-mono-id font-extrabold text-sm text-[#172554] mt-0.5">${formatRp(tb.pphPaid)}</div></div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-200"><div class="text-[9.5px] text-slate-500">PPh 21 Terpotong (Thn Ini)</div><div class="font-mono-id font-extrabold text-sm text-[#172554] mt-0.5">${formatRp(tb.pphPaid)}</div></div>
         <div class="bg-white rounded-2xl p-3 border border-slate-200"><div class="text-[9.5px] text-slate-500">Est. PPh/Thn (UU HPP)</div><div class="font-mono-id font-extrabold text-sm text-rose-700 mt-0.5">${formatRp(tb.pphYear)}</div></div>
         <div class="bg-white rounded-2xl p-3 border border-slate-200"><div class="text-[9.5px] text-slate-500">PPN Aktif</div><div class="font-mono-id font-extrabold text-sm text-sky-700 mt-0.5">${tb.ppnRate}%</div></div>
         <div class="bg-white rounded-2xl p-3 border border-slate-200"><div class="text-[9.5px] text-slate-500">PPh Final UMKM (0,5%)</div><div class="font-mono-id font-extrabold text-sm text-emerald-700 mt-0.5">${formatRp(tb.pphUmkm)}</div></div>
@@ -13593,6 +13616,8 @@ function renderPajak() {
         <div class="font-extrabold text-slate-900">Ringkasan Kewajiban Satu Atap</div>
         <div class="flex justify-between font-mono-id"><span class="text-slate-600">Kurang Bayar PPh OP</span><strong class="${tb.pphUnderpaid > 0 ? 'text-rose-700' : 'text-emerald-700'}">${formatRp(tb.pphUnderpaid)}</strong></div>
         <div class="flex justify-between font-mono-id"><span class="text-slate-600">PBB Properti Terpantau</span><strong>${formatRp(tb.pbbEst)}</strong></div>
+        <div class="flex justify-between font-mono-id"><span class="text-slate-600">BPJS Dipotong (Thn Ini)</span><strong>${formatRp(tb.bpjsPaid)}</strong></div>
+        <div class="flex justify-between font-mono-id"><span class="text-slate-600">PPN Belanja Tercatat</span><strong>${formatRp(tb.ppnCollected)}</strong></div>
         <div class="flex justify-between items-center font-mono-id"><span class="text-slate-600">PKB Kendaraan/Thn</span><button type="button" onclick="openApp('signal')" class="text-[#0b4da2] font-extrabold underline cursor-pointer">${tb.vehTax > 0 ? formatRp(tb.vehTax) + ' • SIGNAL' : 'Lunas • SIGNAL'}</button></div>
       </div>`;
   } else if (__coretaxRt.tab === 'spt') {
@@ -13605,6 +13630,8 @@ function renderPajak() {
           <div class="flex justify-between"><span class="text-slate-500">PKP Kena Pajak</span><strong>${formatRp(tb.pkp)}</strong></div>
           <div class="flex justify-between"><span class="text-slate-500">PPh Terutang (UU HPP)</span><strong>${formatRp(tb.pphYear)}</strong></div>
           <div class="flex justify-between"><span class="text-slate-500">Kredit PPh 21 Dipotong</span><strong class="text-emerald-700">${formatRp(tb.pphPaid)}</strong></div>
+          ${tb.foreignIncomeIdr > 0 ? `<div class="flex justify-between"><span class="text-slate-500">Penghasilan LN Neto (pajak di negara tujuan)</span><strong>${formatRp(tb.foreignIncomeIdr)}</strong></div>` : ''}
+          <div class="flex justify-between"><span class="text-slate-500">BPJS Dipotong (Thn Ini)</span><strong class="text-emerald-700">${formatRp(tb.bpjsPaid)}</strong></div>
           <div class="flex justify-between pt-1.5 border-t border-slate-200 font-extrabold"><span>Status Kurang Bayar</span><strong class="${tb.pphUnderpaid > 0 ? 'text-rose-700' : 'text-emerald-700'}">${formatRp(tb.pphUnderpaid)}</strong></div>
         </div>
         <button type="button" onclick="ctFileSpt()" ${sptDone ? 'disabled' : ''} class="w-full py-2.5 rounded-xl font-extrabold text-xs cursor-pointer ${sptDone ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-[#172554] text-[#facc15]'}">
@@ -14335,7 +14362,7 @@ function renderPajak() {
  spotify: { plan: 'free', autoRenew: true },
  bankAccounts: { bca: { status:'none', limit:0, note:'Belum apply KYC' } },
  vehicles: [], engineInventory: [], jobTask: null, portfolio: {}, assets: JSON.parse(JSON.stringify(IDX_ASSETS)),
- totalPph21: 0, totalBpjs: 0, totalPpn: 0, fbmSeed: 1, celebRelations: {},
+ totalPph21: 0, totalBpjs: 0, totalPpn: 0, totalPphFinal: 0, pphPaidByAge: {}, bpjsPaidByAge: {}, fbmSeed: 1, celebRelations: {},
  ig: { followers: 80 + prevGen * 120, posts: [{ id:1, author:'arsip.keluarga', avatar:'', caption:`Generasi ke-${prevGen+1} keluarga ${surname} memulai babak baru di ${city.name}.`, likes:120, liked:false }] },
  stats: { health:100, happy:clamp(70 + happyBonus), smart:clamp(52 + smartBonus), look:clamp(55 + randInt(-8,12)) },
  relations: { partners:[], friends:[], family:[] },
@@ -16407,7 +16434,7 @@ window.execBizOfficialPayout = function(mode) {
     c.cash -= grossPool;
     c.valuation = Math.max(2000000, Math.round(c.valuation * 0.98));
     state.balance += (draw - tax);
-    state.totalPph21 = (state.totalPph21 || 0) + tax;
+    state.totalPphFinal = (state.totalPphFinal || 0) + tax;
     addMutasi(`Dividen RUPS ${c.name} (pot. PPh Final 10%)`, draw - tax, 'credit');
     if (typeof pushWaSystemMsg === 'function') {
       pushWaSystemMsg('bank_bca', `<strong>Dana Masuk — Dividen RUPS</strong><br>Dari: <strong>${c.name}</strong><br>Diterima bersih: <strong>${formatRp(draw - tax)}</strong> (PPh Final 10%: ${formatRp(tax)})`);
@@ -16423,7 +16450,7 @@ window.execBizOfficialPayout = function(mode) {
     c.cash -= gross;
     c.lastDirPayoutKey = curKey;
     state.balance += (gross - tax);
-    state.totalPph21 = (state.totalPph21 || 0) + tax;
+    recordPph21(tax);
     addMutasi(`Gaji Direktur ${c.name} (pot. PPh 21 5%)`, gross - tax, 'credit');
     if (typeof pushWaSystemMsg === 'function') {
       pushWaSystemMsg('bank_bca', `<strong>Dana Masuk — Gaji Direktur</strong><br>Dari: <strong>${c.name}</strong><br>Diterima bersih: <strong>${formatRp(gross - tax)}</strong> (PPh 21 5%: ${formatRp(tax)})`);
@@ -17247,7 +17274,7 @@ function redeemSecretCode() {
           { label:'Tolak dengan sopan', fn:()=>{ state.stats.happy=clamp(state.stats.happy+2); addLog('Sekolah','Memilih tidak ikut lomba tahun ini.'); } }
         ]},
         { id:'ev_pajak_audit', minAge:20, title:'Surat Cinta dari Kantor Pajak', text:'DJP mengirim notifikasi klarifikasi data SPT & transaksi rekening tahunan.', choices:[
-          { label:'Kooperatif & bayar kurang bayar', fn:()=>{ const fee=Math.min(Math.round(state.balance*0.03)+500000, 15000000); state.balance=Math.max(0,state.balance-fee); state.totalPph21=(state.totalPph21||0)+fee; addLog('Pajak',`Klarifikasi SPT selesai, kurang bayar ${formatRp(fee)}.`); } },
+          { label:'Kooperatif & bayar kurang bayar', fn:()=>{ const fee=Math.min(Math.round(state.balance*0.03)+500000, 15000000); state.balance=Math.max(0,state.balance-fee); recordPph21(fee); addLog('Pajak',`Klarifikasi SPT selesai, kurang bayar ${formatRp(fee)}.`); } },
           { label:'Sewa konsultan pajak (Rp2jt)', fn:()=>{ state.balance=Math.max(0,state.balance-2000000); state.stats.smart=clamp(state.stats.smart+3); addLog('Pajak','Konsultan pajak membereskan SPT tanpa denda tambahan.'); } }
         ]},
         { id:'ev_rezeki', minAge:10, title:'Rezeki Tak Terduga!', text:'Barang koleksimu dulu ternyata diburu kolektor dan ditawar harga tinggi.', choices:[
@@ -19997,7 +20024,9 @@ window.decMenuItemFromCart = (id) => {
       const expBonus = Math.min(0.28, (state.workExp || 0) * 0.05);
       const degBonus = state.degree ? 0.14 : 0;
       const smartBonus = Math.min(0.18, Math.max(0, (state.stats.smart - j.minSmart) * 0.01));
-      const acceptChance = Math.min(0.88, Math.max(0.22, (j.mult >= 3 ? 0.28 : (j.mult >= 1.8 ? 0.42 : 0.56)) + expBonus + degBonus + smartBonus));
+      const __jsk = jobSkillInfo(j);
+      const skillBonus = Math.min(0.10, Math.max(0, (__jsk.level - 1) * 0.012) + (__jsk.certified ? 0.04 : 0));
+      const acceptChance = Math.min(0.92, Math.max(0.22, (j.mult >= 3 ? 0.28 : (j.mult >= 1.8 ? 0.42 : 0.56)) + expBonus + degBonus + smartBonus + skillBonus));
       if (Math.random() <= acceptChance) {
         state.job = j;
         state.jobTask = null;
@@ -20163,14 +20192,13 @@ window.decMenuItemFromCart = (id) => {
  if (state.job && isUnlocked()) {
    state.workMonths = (state.workMonths || 0) + 1;
  if (state.creditCard && state.creditCard.active && state.creditCard.used > 0) { const _ccInt = Math.round(state.creditCard.used * 0.0175); state.creditCard.used += _ccInt; addLog('Bank', `Bunga Kartu Kredit 1,75%: +${formatRp(_ccInt)}.`); }
-   const expMult = 1 + Math.min(0.6, (state.workExp || 0) * 0.04);
-   const g = Math.round(state.city.ump * state.job.mult * expMult);
+   const g = calcJobGross(state.job);
    const t = Math.round(calcPph21Annual(g * 12) / 12);
    const bpjsTk = Math.round(g * 0.03); // JHT 2% + JP 1%
    state.bpjsJhtBalance = (state.bpjsJhtBalance || 0) + bpjsTk + Math.round(g * 0.037);
    const bpjsKes = Math.min(120000, Math.round(g * 0.01));
    const net = Math.max(0, g - t - bpjsTk - bpjsKes);
-   state.balance += net; state.totalPph21 += t;
+   state.balance += net; recordPph21(t); recordBpjs(bpjsTk + bpjsKes);
    addMutasi(`Gaji Bersih ${state.job.company} (pot. PPh+BPJS)`, net, 'credit');
    if (typeof pushWaSystemMsg === 'function') {
      pushWaSystemMsg('bank_bca', `<strong>Dana Masuk — Gaji Bulanan</strong><br>Dari: <strong>${state.job.company}</strong><br>Diterima bersih: <strong>${formatRp(net)}</strong><br>Pot. PPh 21: ${formatRp(t)} • BPJS: ${formatRp(bpjsTk + bpjsKes)}`);
@@ -20191,7 +20219,7 @@ window.decMenuItemFromCart = (id) => {
      const depNet = depGross - depTax;
      if (depNet > 0) {
        state.balance += depNet;
-       state.totalPph21 = (state.totalPph21 || 0) + depTax;
+       recordPph21(depTax);
        addMutasi('Bunga Deposito myBCA 4,25% (pot. PPh Final 20%)', depNet, 'credit');
        if (typeof pushWaSystemMsg === 'function') {
          pushWaSystemMsg('bank_bca', `<strong>Bunga Deposito myBCA</strong><br>Pokok: ${formatRp(state.deposito)} (4,25% p.a.)<br>Bunga bersih: <strong>${formatRp(depNet)}</strong> (pot. PPh Final 20%: ${formatRp(depTax)})`);
@@ -20207,7 +20235,7 @@ window.decMenuItemFromCart = (id) => {
      ? Math.max(500000, Math.round((rawBase + childCost) * idxMult))
      : (state.balance > 2500000 ? Math.round(rawBase) : 0);
    if (hasIncome && state.job && isUnlocked()) {
-     const estNet = Math.round(umpNow * (state.job.mult || 1) * 0.85);
+     const estNet = Math.round(calcJobGross(state.job) * 0.85);
      if (estNet > 0 && livingCost > Math.round(estNet * 0.35)) livingCost = Math.round(estNet * 0.35);
    }
    if (livingCost > 0 && state.balance >= livingCost) {
@@ -20310,7 +20338,7 @@ function ageUp() {
  state.age += 1; state.month = 1; state.currentYear = (state.currentYear || (state.startYear || 2026)) + 1;
  if (typeof notifySignalAnnualReminder === 'function') notifySignalAnnualReminder();
  advanceCollegeBySemesters(2);
- if (state.job && isUnlocked()) { const g = Math.round(state.city.ump*12*state.job.mult); const t = calcPph21Annual(g); state.balance += g - t; state.totalPph21 += t; state.workExp += 1; }
+ if (state.job && isUnlocked()) { const g = calcJobGross(state.job) * 12; const t = calcPph21Annual(g); const bpjsTk = Math.round(g * 0.03); const bpjsKes = Math.min(1440000, Math.round(g * 0.01)); state.bpjsJhtBalance = (state.bpjsJhtBalance || 0) + bpjsTk + Math.round(g * 0.037); state.balance += Math.max(0, g - t - bpjsTk - bpjsKes); recordPph21(t); recordBpjs(bpjsTk + bpjsKes); state.workExp += 1; }
  if (state.age >= 18) { const _hasInc = Boolean((state.job && isUnlocked()) || (state.company && (state.company.monthlyProfit || 0) > 0)); const yrCost = _hasInc ? Math.round(state.city.ump * 1.6) : (state.balance > 2500000 ? Math.round(state.city.ump * 0.3) : 0); if (yrCost > 0 && state.balance >= yrCost) { state.balance -= yrCost; addMutasi(_hasInc ? 'Biaya Hidup Tahunan (Makan & Kebutuhan Pokok)' : 'Uang Makan Tahunan (Ringan)', yrCost, 'debit'); } else if (!_hasInc && typeof showToast === 'function') { showToast('Saldo aman ditanggung keluarga! Buka app Pekerjaan / Side Hustle untuk mulai dapat gaji.'); } }
  tickAssets(0.14);
  tickForbesAndBiz(12);
@@ -20512,7 +20540,7 @@ function ageUp() {
  spotify: { plan: 'free', autoRenew: true },
  bankAccounts: { bca: { status:'none', limit:0, note:'Belum apply KYC' } },
  vehicles: [], engineInventory: [], jobTask: null, portfolio: {}, assets: JSON.parse(JSON.stringify(IDX_ASSETS)),
- totalPph21: 0, totalBpjs: 0, totalPpn: 0, fbmSeed: 1, celebRelations: {},
+ totalPph21: 0, totalBpjs: 0, totalPpn: 0, totalPphFinal: 0, pphPaidByAge: {}, bpjsPaidByAge: {}, fbmSeed: 1, celebRelations: {},
  ig: { followers: 120, posts: [{ id:1, author:'jakarta.info', avatar:'️', caption:'Macet Sudirman sore ini tetap estetik.', likes:4820, liked:false }] },
  stats: { health:100, happy:selectedPreset.happy, smart:selectedPreset.smart, look:selectedPreset.look },
  relations: { partners:[], friends:[], family:[] },
@@ -21144,6 +21172,45 @@ function ageUp() {
           (state.company && state.company.name)
         ));
       }
+      const JOB_SECTOR_SKILL = {
+        Teknologi: 'coding', Tech: 'coding', 'Tech & AI': 'coding', 'Cloud & AI': 'coding', 'E-Commerce & Cloud': 'coding',
+        'Data Center': 'coding', Semiconductors: 'coding', 'Consumer Tech': 'coding', 'EV & AI': 'coding',
+        Kreatif: 'design', Media: 'design', Desain: 'design',
+        Keuangan: 'finance', Perbankan: 'finance', Asuransi: 'finance', Pengadaan: 'finance',
+        Manajemen: 'nego', Marketing: 'nego', Sales: 'nego', Retail: 'nego', Konsultan: 'nego',
+        Logistik: 'eng', 'Supply Chain': 'eng', Teknik: 'eng', Teknisi: 'eng', Manufaktur: 'eng', Otomotif: 'eng',
+        Konstruksi: 'eng', Proyek: 'eng', Energi: 'eng', Pertambangan: 'eng', Industri: 'eng', Telekomunikasi: 'eng', Transportasi: 'eng',
+        HR: 'public', Hukum: 'public', Pemerintahan: 'public', Pendidikan: 'public', Kesehatan: 'public', Medis: 'public',
+        Farmasi: 'public', Riset: 'public', 'F&B': 'public', Perhotelan: 'public', Pariwisata: 'public',
+        'Domestik & Keluarga': 'public', Agribisnis: 'public', Keamanan: 'public'
+      };
+      function jobSkillInfo(job) {
+        const skillId = JOB_SECTOR_SKILL[job && job.sector] || 'public';
+        const sk = (state && state.skills && state.skills[skillId]) || { level: 1, certified: false };
+        const level = Math.max(1, Number(sk.level) || 1);
+        const pct = Math.min(0.30, (level - 1) * 0.03) + (sk.certified ? 0.06 : 0);
+        return { skillId, level, certified: Boolean(sk.certified), pct };
+      }
+      function calcJobGross(job) {
+        if (!job) return 0;
+        const expMult = 1 + Math.min(0.6, (state.workExp || 0) * 0.04);
+        const sk = jobSkillInfo(job);
+        return Math.round((state.city && state.city.ump ? state.city.ump : 5000000) * (job.mult || 1) * expMult * (1 + sk.pct));
+      }
+      window.calcJobGross = calcJobGross;
+      function getSocialFollowers() {
+        if (!state) return 0;
+        const dg = state.digital || {};
+        const digital = Math.max(Number(dg.followersTikTok) || 0, Number(dg.followersYT) || 0);
+        const legacy = (state.ig && Number(state.ig.followers)) || 0;
+        return Math.max(digital, legacy);
+      }
+      function syncSocialFollowers(dg) {
+        const f = Math.max(Number(dg && dg.followersTikTok) || 0, Number(dg && dg.followersYT) || 0);
+        if (!state.ig) state.ig = { followers: f, posts: [] };
+        else state.ig.followers = f;
+        return f;
+      }
       function getMaxSkillLevel() {
         if (!state || !state.skills) return 1;
         return Math.max(1, ...Object.values(state.skills).map((x) => x.level || 1));
@@ -21394,6 +21461,9 @@ function ageUp() {
             if (__emp.monthsLeft <= 0) {
               __emp.monthsLeft = 0;
               __emp.contractDone = true;
+              const __expYr = Math.max(1, Math.round((__emp.monthsTotal || 12) / 12));
+              state.workExp = (state.workExp || 0) + __expYr;
+              addLog('Kerja LN', `Kontrak ${__emp.role} selesai: pengalaman kerja +${__expYr} thn.`);
               if (typeof migNotify === 'function') migNotify('Kontrak Kerja Selesai', `Kontrak ${__emp.role} di ${__emp.city || __dep.city || __dep.country} selesai. Perpanjang atau cari kerja baru di tab Kerja LN.`, 'work');
             }
           }
@@ -21585,8 +21655,7 @@ function ageUp() {
 
       function worklifeGross() {
         if (!state.job) return 0;
-        const expMult = 1 + Math.min(0.6, (state.workExp || 0) * 0.04);
-        return Math.round((state.city?.ump || 5000000) * (state.job.mult || 1) * expMult);
+        return calcJobGross(state.job);
       }
       function worklifeDeductions() {
         const g = worklifeGross();
@@ -22676,6 +22745,12 @@ function ageUp() {
         dg.cancelRisk = clamp(dg.cancelRisk, 0, 100);
         if (!dg.keys || typeof dg.keys !== 'object') dg.keys = {};
         if (!Array.isArray(dg.contentHistory)) dg.contentHistory = [];
+        if (!dg.igLinked) {
+          const legacy = Math.max(0, Number(state.ig && state.ig.followers) || 0);
+          if (legacy > Math.max(dg.followersTikTok || 0, dg.followersYT || 0)) dg.followersTikTok = legacy;
+          dg.igLinked = true;
+        }
+        if ((dg.followersTikTok || 0) > 0 || (dg.followersYT || 0) > 0) syncSocialFollowers(dg);
         return dg;
       }
       function digitalMaxFollowers() {
@@ -22777,7 +22852,7 @@ function ageUp() {
           showToast(`Endorse masuk: ${dg.offers.brand} (${formatRp(amount)})!`);
         }
         if (dg.offers) addFateCard('digital_first_endorse', 'Tawaran Endorse Pertama', `${dg.offers.brand} menawarkan ${formatRp(dg.offers.amount)}.`, 'amber');
-        saveState(); renderDigital();
+        syncSocialFollowers(dg); saveState(); renderDigital();
         if (!dg.offers) showToast(viral ? `VIRAL! ${views.toLocaleString('id-ID')} views, +${gainF.toLocaleString('id-ID')} followers.${cancelMsg}` : `${title}: ${views.toLocaleString('id-ID')} views, +${gainF.toLocaleString('id-ID')} followers.${cancelMsg}`);
       };
       window.digitalLive = () => {
@@ -22798,7 +22873,7 @@ function ageUp() {
         dg.viewsMonth = (dg.viewsMonth || 0) + Math.round(tips / 2 + gainF * 80);
         digitalLog(`🔴 Live ${dg.platform}: tips ${formatRp(tips)}, +${gainF} followers, burnout +8.`);
         addLog('Digital', `Live streaming: +${formatRp(tips)} tips, +${gainF} followers.`);
-        saveState(); renderDigital(); showToast(`Live selesai! Tips ${formatRp(tips)} & +${gainF} followers.`);
+        syncSocialFollowers(dg); saveState(); renderDigital(); showToast(`Live selesai! Tips ${formatRp(tips)} & +${gainF} followers.`);
       };
       window.digitalCollab = () => {
         ensureImmersiveState();
@@ -22817,7 +22892,7 @@ function ageUp() {
         dg.viewsMonth = (dg.viewsMonth || 0) + gainF * 35;
         digitalLog(`🤝 Kolab kreator: +${gainF} followers, engagement +6.`);
         addLog('Digital', `Kolab kreator: +${gainF} followers.`);
-        saveState(); renderDigital(); showToast(`Kolab seru! +${gainF.toLocaleString('id-ID')} followers.`);
+        syncSocialFollowers(dg); saveState(); renderDigital(); showToast(`Kolab seru! +${gainF.toLocaleString('id-ID')} followers.`);
       };
       window.digitalAcceptOffer = () => {
         const dg = ensureDigitalState(); const o = dg.offers; if (!o) return;
@@ -22828,14 +22903,14 @@ function ageUp() {
           dg.followersTikTok = Math.max(0, (dg.followersTikTok || 0) - lost); dg.followersYT = Math.max(0, (dg.followersYT || 0) - lost);
           digitalLog(`Endorse ${o.brand} (produk jelek): followers -${lost}, cancel risk +35.`);
           addLog('Digital', `Endorse ${o.brand} produk jelek: kena backlash, -${lost} followers.`);
-          saveState(); renderDigital(); return showToast(`Produk ${o.brand} jelek! Followers turun & cancel risk naik.`);
+          syncSocialFollowers(dg); saveState(); renderDigital(); return showToast(`Produk ${o.brand} jelek! Followers turun & cancel risk naik.`);
         }
         state.balance += o.amount; addMutasi(`Endorse ${o.brand}`, o.amount, 'credit');
         if (o.pq === 'Bagus') { const add = Math.round(digitalMaxFollowers() * 0.03) + 100; if (dg.platform === 'YouTube') dg.followersYT = (dg.followersYT || 0) + add; else dg.followersTikTok = (dg.followersTikTok || 0) + add; }
         dg.engagement = clamp((dg.engagement || 50) + 2, 0, 100);
         digitalLog(`Endorse ${o.brand} (${o.pq}): +${formatRp(o.amount)}.`);
         addLog('Digital', `Endorse ${o.brand} diterima: +${formatRp(o.amount)}.`);
-        saveState(); renderDigital(); showToast(`Endorse ${o.brand} cair +${formatRp(o.amount)}!`);
+        syncSocialFollowers(dg); saveState(); renderDigital(); showToast(`Endorse ${o.brand} cair +${formatRp(o.amount)}!`);
       };
       window.digitalRejectOffer = () => {
         const dg = ensureDigitalState(); if (!dg.offers) return;
@@ -23356,7 +23431,7 @@ function ageUp() {
         if (![3,4,12].includes(state.month)) return showToast('THR hanya cair pada bulan Lebaran/Libur (3, 4, atau 12).');
         if (state.mudik.lastThrAge === state.age) return showToast('THR tahun ini sudah diklaim.');
         if (!state.job && !playerHasCompany()) return showToast('Harus bekerja atau memiliki usaha untuk mendapat THR.');
-        const base = state.job ? Math.round(state.city.ump * state.job.mult) : Math.round(state.city.ump * 0.8);
+        const base = state.job ? calcJobGross(state.job) : Math.round(state.city.ump * 0.8);
         state.balance += base; state.mudik.thrReceived += base; state.mudik.lastThrAge = state.age;
         addMutasi('THR Tahunan', base, 'credit'); saveState(); renderKehidupan(); showToast(`THR cair ${formatRp(base)}!`);
       };
@@ -24733,7 +24808,7 @@ function renderShareAlbumCanvas() {
   ctx.fillText('KELUARGA & REPUTASI', rx + 26, y + 34);
   const spouseStr = state.spouse ? `Menikah • ${state.spouse.name || 'Pasangan'}` : 'Status: Lajang';
   const kidsArr = Array.isArray(state.children) ? state.children : [];
-  const followers = (state.ig && state.ig.followers) ? state.ig.followers : 0;
+  const followers = getSocialFollowers();
   const workMo = state.workMonths || 0;
 
   const famLines = [
