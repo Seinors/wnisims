@@ -815,3 +815,427 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 /* Map HUD: pastikan teks & tombol di panel kaca tetap kebaca di atas peta terang */
 #world3dOverlay [class*="backdrop-blur"] { box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35); }
 #world3dOverlay .text-slate-300 { color: #e2e8f0; }
+
+/* Travel / E-Ticket / Asisten styles */
+  #travelFlightOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    display: flex;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.55);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  }
+  #travelFlightOverlay.hidden { display: none !important; }
+  .tvl-shell {
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #f2f5f8;
+    color: #0f172a;
+    overflow: hidden;
+    position: relative;
+  }
+  .tvl-header {
+    background: linear-gradient(180deg, #0094f3 0%, #0184de 100%);
+    color: #fff;
+    padding: 12px 12px 0;
+    flex-shrink: 0;
+  }
+  .tvl-date-strip {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 2px;
+    margin-top: 8px;
+  }
+  .tvl-date-strip::-webkit-scrollbar { display: none; }
+  .tvl-date-tab {
+    flex: 0 0 auto;
+    min-width: 96px;
+    padding: 7px 8px 8px;
+    text-align: center;
+    border-radius: 10px 10px 0 0;
+    color: rgba(255,255,255,0.92);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .tvl-date-tab.is-active {
+    background: #fff;
+    color: #0f172a;
+    font-weight: 800;
+  }
+  .tvl-chip-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .tvl-chip-bar::-webkit-scrollbar { display: none; }
+  .tvl-chip {
+    flex-shrink: 0;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tvl-chip.is-on {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0369a1;
+  }
+  .tvl-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .tvl-card:active { transform: scale(0.985); }
+  .tvl-card.is-picked { border: 1.5px solid #0194f3; background: #f8fcff; }
+  .tvl-split-rail {
+    display: grid;
+    grid-template-columns: 98px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .tvl-left-rail {
+    background: #eaf4fc;
+    border-right: 1px solid #cbd5e1;
+    overflow-y: auto;
+    padding: 8px 5px;
+    min-width: 0;
+  }
+  .tvl-rail-item {
+    padding: 7px 5px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: rgba(255,255,255,0.78);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 10px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .tvl-home-hero {
+    background: linear-gradient(135deg, #0092d9 0%, #34b6e4 52%, #a7e063 100%);
+    padding: 14px 14px 36px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .tvl-search-card {
+    background: #fff;
+    border-radius: 16px;
+    margin: -22px 12px 0;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.12);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+  }
+  .tvl-home-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+  }
+  .tvl-home-tab {
+    padding: 11px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    color: #64748b;
+    border-bottom: 2.5px solid transparent;
+    cursor: pointer;
+  }
+  .tvl-home-tab.is-active {
+    color: #0194f3;
+    border-bottom-color: #0194f3;
+  }
+  .tvl-field-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-bottom: 1px solid #eef2f6;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .tvl-field-row:active { background: #f8fafc; }
+  .tvl-cal-overlay {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tvl-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px 2px;
+    text-align: center;
+  }
+  .tvl-cal-cell {
+    padding: 5px 1px;
+    border-radius: 9px;
+    cursor: pointer;
+    min-width: 0;
+    user-select: none;
+  }
+  .tvl-cal-cell.is-sel {
+    background: #0194f3;
+    color: #fff !important;
+  }
+  .tvl-cal-cell.is-range {
+    background: #dff2ff;
+    color: #0070c0;
+    border-radius: 4px;
+  }
+  .tvl-cal-cell.is-sel .tvl-cal-p,
+  .tvl-cal-cell.is-sel .tvl-cal-d { color: #fff !important; }
+  .tvl-price-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    text-align: center;
+  }
+  .tvl-price-tbl th, .tvl-price-tbl td {
+    border: 1px solid #e2e8f0;
+    padding: 8px 4px;
+  }
+  .tvl-price-tbl td {
+    cursor: pointer;
+    font-weight: 700;
+    color: #0f172a;
+    background: #fff;
+  }
+  .tvl-price-tbl td.is-active {
+    background: #0194f3;
+    color: #fff;
+  }
+  .tvl-price-tbl td.is-low {
+    color: #059669;
+  }
+  .tvl-rail-item.is-active {
+    background: #fff;
+    border-color: #0194f3;
+    box-shadow: 0 2px 6px rgba(1,148,243,0.16);
+  }
+  .tvl-sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15,23,42,0.48);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .tvl-sheet {
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    max-height: 86%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .tvl-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tvl-footer {
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    padding: 10px 14px max(12px, env(safe-area-inset-bottom, 12px));
+    flex-shrink: 0;
+  }
+  .tvl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 9.5px;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+  .tvl-badge.is-sale { background: #fff1f2; color: #e11d48; border-color: #fecdd3; }
+  .tvl-badge.is-promo { background: #f0f9ff; color: #0284c7; border-color: #bae6fd; }
+  /* Hard exclude Traveloka Flight overlay from Liquid Glass transforms */
+  #travelFlightOverlay button { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+  /* Authentic Traveloka-style E-Ticket Modal (IMG_1912.webp) */
+  #tvlEticketOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 270;
+    background: rgba(15, 23, 42, 0.72);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: 16px 10px 28px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  }
+  #tvlEticketOverlay.hidden { display: none !important; }
+  .etk-sheet {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    color: #1e293b;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .etk-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 16px 0 10px 16px;
+    gap: 8px;
+  }
+  .etk-ribbon {
+    background: linear-gradient(135deg, #1ea8e8 0%, #0194f3 100%);
+    color: #fff;
+    padding: 12px 18px 12px 24px;
+    clip-path: polygon(14% 0, 100% 0, 100% 100%, 0% 100%);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+  .etk-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    border-top: 1.5px solid #1e293b;
+    border-bottom: 1.5px solid #1e293b;
+    padding: 9px 12px;
+    margin: 10px 14px;
+    font-size: 8.5px;
+    line-height: 1.25;
+    color: #334155;
+  }
+  .etk-strip-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .etk-pnr {
+    color: #1ba0e2;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+  }
+  .etk-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+  }
+  .etk-table th {
+    text-align: left;
+    padding: 6px 6px;
+    font-size: 9.5px;
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  .etk-table td {
+    padding: 7px 6px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+  }
+  .etk-bottom-banner {
+    background: #e2e5e9;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  @media print {
+    body > *:not(#tvlEticketOverlay) { display: none !important; }
+    #tvlEticketOverlay { position: static; background: #fff; padding: 0; }
+    .etk-actions { display: none !important; }
+    .etk-sheet { box-shadow: none; max-width: 100%; border-radius: 0; }
+  }
+
+  .ast-hero {
+    background: linear-gradient(135deg, #2d0618 0%, #6d0d34 55%, #9d174d 100%);
+    color: #fff;
+    padding: 12px 14px 20px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .ast-card {
+    background: #fff;
+    border: 1px solid #eadce3;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.045);
+  }
+  .ast-tier-card {
+    background: #fff;
+    border: 1.5px solid #e7dde2;
+    border-radius: 16px;
+    padding: 12px;
+    transition: transform .12s ease, border-color .15s ease;
+  }
+  .ast-tier-card.is-hired {
+    border-color: #831843;
+    background: linear-gradient(180deg, #fff9fb 0%, #ffffff 100%);
+    box-shadow: 0 4px 16px rgba(131, 24, 67, 0.14);
+  }
+  .ast-toggle {
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .16s ease;
+    border: none;
+  }
+  .ast-toggle.is-on { background: #831843; }
+  .ast-toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #fff;
+    transition: transform .16s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+  }
+  .ast-toggle.is-on::after { transform: translateX(16px); }

@@ -1909,6 +1909,7 @@ window.addEventListener('unhandledrejection', (ev) => {
             <div class="grid grid-cols-1 gap-2">
               <button onclick="choosePostSma('kuliah_dn')" class="btn-ui bg-emerald-600 text-white py-2.5 px-3 rounded-xl font-extrabold text-left"> Lanjut Kuliah (Dalam Negeri — SNBP / SNBT / Mandiri)</button>
               <button onclick="choosePostSma('kuliah_ln')" class="btn-ui bg-[#1877f2] text-white py-2.5 px-3 rounded-xl font-extrabold text-left">️ Lanjut Luar Negeri (20 Kampus Global)</button>
+              <button onclick="choosePostSma('kuliah_ln');setTimeout(()=>{if(typeof openStudyAbroadHub==='function')openStudyAbroadHub();},350)" class="btn-ui bg-indigo-600 text-white py-2.5 px-3 rounded-xl font-extrabold text-left">Study Abroad Hub (S1/S2/S3 Global • LPDP • 28 Negara)</button>
               <button onclick="choosePostSma('gap_year')" class="btn-ui bg-[#ffd600] text-[#0f172a] py-2.5 px-3 rounded-xl font-extrabold text-left"> Gap Year (+5 Cerdas &amp; +4 Senang, Siap UTBK)</button>
               <button onclick="choosePostSma('kerja')" class="btn-ui bg-[#0f2942] text-white py-2.5 px-3 rounded-xl font-extrabold text-left"> Ga Kuliah / Kerja Langsung</button>
             </div>
@@ -2163,7 +2164,7 @@ window.addEventListener('unhandledrejection', (ev) => {
 
  window.openApp = (appName) => {
  activeApp = appName;
- ['home', 'gojek', 'shopee', 'spotify', 'ytmusic', 'netflix', 'wa', 'bank', 'idx', 'garage', 'aset', 'fbmarket', 'karir', 'kerja', 'politik', 'dokumen', 'pajak', 'signal', 'diaspora', 'relasi', 'arsip', 'profil', 'kehidupan', 'ekspansi', 'medis', 'wniplus', 'worklife', 'drama', 'tetangga', 'sport', 'digital'].forEach((v) => {
+ ['home', 'gojek', 'shopee', 'spotify', 'ytmusic', 'netflix', 'wa', 'bank', 'idx', 'garage', 'aset', 'fbmarket', 'karir', 'kerja', 'politik', 'dokumen', 'pajak', 'signal', 'diaspora', 'relasi', 'arsip', 'profil', 'kehidupan', 'ekspansi', 'medis', 'wniplus', 'worklife', 'drama', 'tetangga', 'sport', 'digital', 'asisten', 'hsbc'].forEach((v) => {
  const el = document.getElementById(`view-${v}`);
  if (el) el.classList.toggle('hidden', v !== appName);
         });
@@ -9309,6 +9310,122 @@ function renderIDX() {
             { id: 'hy_stargazer', name: 'STARGAZER X', tab: 'MPV', price: 335800000, isNew: false, spec1: '1.5L Smartstream', spec2: '7 Seater', spec3: 'Hyundai SmartSense', img: 'https://imgcdn.oto.com/large/gallery/exterior/15/2613/hyundai-stargazer-side-view-122455.jpg', vars: ['Active','Prime','X Style'] }
           ]
         },
+        byd: {
+          key: 'byd', domain: 'bydofficialjakarta.id', name: 'BYD Indonesia', sub: 'Build Your Dreams',
+          cat: 'Mobil', vehCat: 'Mobil', sim: 'A',
+          primary: '#1d3a8a', dark: '#0f172a', accent: '#f59e0b', heroBg: 'linear-gradient(135deg,#0f172a 0%,#1d3a8a 65%,#0284c7 100%)',
+          merchant: 'PT BYD Motor Indonesia', acc: '8880112233',
+          tabs: ['EV', 'SUV', 'MPV', 'Hybrid'],
+          hero: { tag: 'OTR JAKARTA • GARANSI BATERAI 8 THN', title: 'BYD M6 DM & SEALION 7', desc: 'Blade Battery EV & Dual Mode Hybrid. Garansi kendaraan 6 thn / 150.000 km.', img: 'https://www.byd.com/material/__CN/id_atto1/BYD%20ATTO%201%20WEBSITE%20BANNER%20ATTO%201.jpg' },
+          phone: '0821-8992-9680', address: 'BYD BIPO Jatinegara, Jl. Jatinegara, Jakarta Timur',
+          items: [
+            {
+              id: 'byd_atto1', name: 'BYD ATTO 1 (VIN26)', tab: 'EV', price: 199000000, isNew: true,
+              spec1: '300 km / 30 kWh', spec2: 'Blade Battery EV', spec3: 'Garansi 8 Thn / 160rb km',
+              img: 'https://imgcdn.oto.com/large/gallery/exterior/177/3260/byd-atto-1-front-angle-low-view-785269.jpg?tr=w-510,h-340',
+              vars: ['Standard', 'Dynamic', 'Premium'],
+              varPrices: [199000000, 210000000, 245000000],
+              varSpecs: [
+                { spec1: '300 km / 30 kWh', spec2: 'Blade Battery EV', spec3: 'OTR Jakarta VIN26' },
+                { spec1: '300 km / 30 kWh', spec2: 'Dynamic Trim EV', spec3: 'Garansi 8 Thn / 160rb km' },
+                { spec1: '380 km / 38,88 kWh', spec2: 'Extended Range EV', spec3: 'Garansi 8 Thn / 160rb km' }
+              ]
+            },
+            {
+              id: 'byd_dolphin', name: 'BYD DOLPHIN', tab: 'EV', price: 369000000, isNew: false,
+              spec1: '410 km / 44,9 kWh', spec2: 'Hatchback EV', spec3: 'Blade Battery 8 Thn',
+              img: 'https://www.byd.com/material/__EU/byd-site/eu-v3/model/dolphin/pc/exterior/1.webp',
+              vars: ['Dynamic', 'Premium'],
+              varPrices: [369000000, 429000000],
+              varSpecs: [
+                { spec1: '410 km / 44,9 kWh', spec2: 'Dynamic Hatchback EV', spec3: 'Blade Battery 8 Thn' },
+                { spec1: '490 km / 60,48 kWh', spec2: 'Premium Long Range', spec3: 'Blade Battery 8 Thn' }
+              ]
+            },
+            {
+              id: 'byd_seal', name: 'BYD SEAL', tab: 'EV', price: 639000000, isNew: true,
+              spec1: '650 km / 82,56 kWh', spec2: 'Sedan EV Sport', spec3: 'Lavender Grey Available',
+              img: 'https://imgcdn.oto.com/large/gallery/exterior/177/2882/byd-seal-front-angle-low-view-332440.jpg',
+              vars: ['Premium', 'Performance', 'Extended Range (Lavender Grey)'],
+              varPrices: [639000000, 750000000, 869000000],
+              varSpecs: [
+                { spec1: '650 km / 82,56 kWh', spec2: 'RWD Long Range', spec3: 'Blade Battery 8 Thn' },
+                { spec1: '580 km / 82,56 kWh', spec2: 'AWD Performance', spec3: 'Dual Motor Sport' },
+                { spec1: 'Extended Range', spec2: 'Lavender Grey Edition', spec3: 'Limited OTR Jakarta' }
+              ]
+            },
+            {
+              id: 'byd_atto3', name: 'BYD ATTO 3', tab: 'SUV', price: 415000000, isNew: false,
+              spec1: '410 km / 49,92 kWh', spec2: 'Compact SUV EV', spec3: 'Garansi 6 Thn / 150rb km',
+              img: 'https://www.byd.com/material/byd-site/id/product/atto3/atto3-section1-pc.png',
+              vars: ['Advance Plus'],
+              varPrices: [415000000]
+            },
+            {
+              id: 'byd_sealion7', name: 'BYD SEALION 7', tab: 'SUV', price: 629000000, isNew: true,
+              spec1: '667 km / 82,56 kWh', spec2: 'SUV Coupe EV', spec3: 'Lavender Grey Available',
+              img: 'https://www.byd.com/material/byd-site/en-qa/product/sealion-7/xl/byd-sealion-7-charging-01-xl.jpg',
+              vars: ['Premium', 'Performance', 'Extended Range (Lavender Grey)'],
+              varPrices: [629000000, 719000000, 879000000],
+              varSpecs: [
+                { spec1: '667 km / 82,56 kWh', spec2: 'Premium Long Range', spec3: 'SUV Coupe EV' },
+                { spec1: '542 km / 82,56 kWh', spec2: 'AWD Performance', spec3: 'Dual Motor Sport' },
+                { spec1: 'Extended Range', spec2: 'Lavender Grey Edition', spec3: 'Limited OTR Jakarta' }
+              ]
+            },
+            {
+              id: 'byd_m6', name: 'BYD M6', tab: 'MPV', price: 395000000, isNew: true,
+              spec1: '450 km / 58 kWh', spec2: 'OTR Normal • Promo Sup 423jt / CS 433jt', spec3: 'Captain Seat Opsional',
+              img: 'https://bydofficialjakarta.id/wp-content/uploads/2026/05/M6-MB-NEW.jpg',
+              vars: ['Standard', 'Superior', 'Superior (Capt. Seat)'],
+              varPrices: [395000000, 435000000, 445000000],
+              varSpecs: [
+                { spec1: '450 km / 58 kWh', spec2: '7 Seater MPV EV', spec3: 'Garansi Baterai 8 Thn' },
+                { spec1: '530 km / 71,8 kWh', spec2: '7 Seater Long Range', spec3: 'Garansi Baterai 8 Thn' },
+                { spec1: '530 km / 71,8 kWh', spec2: '6 Seater Captain Seat', spec3: 'Garansi Baterai 8 Thn' }
+              ]
+            },
+            {
+              id: 'byd_m6dm', name: 'BYD M6 DM (Dual Mode)', tab: 'Hybrid', price: 298000000, isNew: true,
+              spec1: 'DM-i Plug-in Hybrid', spec2: 'EV + Bensin', spec3: 'Garansi 6 Thn / 150rb km',
+              img: 'https://bydofficialjakarta.id/wp-content/uploads/2026/05/M6-DM-MB-NEW.jpg',
+              vars: ['Classic Standard', 'Classic Dynamic', 'Cross Advanced', 'Cross Superior 7', 'Cross Captain Seat 6'],
+              varPrices: [298000000, 318000000, 360000000, 380000000, 390000000]
+            },
+            {
+              id: 'byd_titan7dm', name: 'BYD TITAN 7 DM', tab: 'Hybrid', price: 639000000, isNew: true,
+              spec1: 'Dual Mode Hybrid', spec2: 'SUV Flagship', spec3: 'Garansi 6 Thn / 150rb km',
+              img: 'https://www.byd.com/material/__APAC/byd-site/id/titan-7/hero/pc-ti7-hero-2.png',
+              vars: ['Premium', 'Performance'],
+              varPrices: [639000000, 739000000]
+            }
+          ]
+        },
+        denza: {
+          key: 'denza', domain: 'denza.com/id', name: 'Denza Indonesia (BYD Group)', sub: 'Luxury Electric Mobility',
+          cat: 'Luxury', vehCat: 'SUV/MPV', sim: 'A', isDark: true,
+          primary: '#d4af37', dark: '#0b0f19', accent: '#38bdf8', heroBg: 'linear-gradient(135deg,#05070d 0%,#111827 65%,#1e293b 100%)',
+          merchant: 'PT Denza Motor Indonesia (BYD Group)', acc: '8880991100',
+          tabs: ['MPV', 'GT'],
+          hero: { tag: 'BYD LUXURY FLAGSHIP', title: 'DENZA D9 & Z9 GT', desc: 'Kemewahan EV kelas eksekutif dengan teknologi BYD e-Platform 3.0.', img: 'https://images.carexpert.com.au/resize/3000/-/cms/v1/media/2026-04-denza-z9-gt-2.jpg' },
+          phone: '0821-8992-9680', address: 'BYD Denza Gallery, Jakarta',
+          items: [
+            {
+              id: 'dz_d9', name: 'DENZA D9', tab: 'MPV', price: 1095000000, isNew: true,
+              spec1: 'Luxury MPV EV', spec2: 'Captain Seat Lounge', spec3: 'Garansi Baterai 8 Thn',
+              img: 'https://imgcdn.oto.com/large/gallery/exterior/177/2910/byd-denza-d9-front-angle-low-view-521393.jpg',
+              vars: ['Denza D9', 'Denza D9 Premium'],
+              varPrices: [1095000000, 1200000000]
+            },
+            {
+              id: 'dz_z9gt', name: 'DENZA Z9 GT', tab: 'GT', price: 2250000000, isNew: true,
+              spec1: 'Flagship GT EV', spec2: 'Tri-Motor e3', spec3: 'Ultra Luxury Cabin',
+              img: 'https://imgcdn.oto.com/large/gallery/exterior/177/3202/byd-denza-z9-gt-65952.jpg',
+              vars: ['Denza Z9 GT'],
+              varPrices: [2250000000]
+            }
+          ]
+        },
         suzuki: {
           key: 'suzuki', domain: 'suzuki.co.id', name: 'Suzuki Indomobil Sales', sub: 'Way of Life!',
           cat: 'Motor', vehCat: 'Motor Harian', sim: 'C',
@@ -9559,7 +9676,26 @@ function renderIDX() {
         if (key === 'azimut') return `<svg aria-hidden="true" focusable="false" width="${sz}" height="${sz}" viewBox="0 0 64 64" fill="none"><rect x="6" y="10" width="52" height="44" rx="10" fill="#0369a1"/><path d="M16 40Q32 18 48 40" stroke="#fff" stroke-width="3.5" fill="none"/><text x="32" y="48" text-anchor="middle" fill="#fff" font-size="7" font-weight="900" font-family="Arial,sans-serif">AZIMUT</text></svg>`;
         if (key === 'sunseeker') return `<svg aria-hidden="true" focusable="false" width="${sz}" height="${sz}" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/><path d="M16 38H48L42 46H22Z" fill="#fff"/><path d="M24 22L40 34H24Z" fill="#38bdf8"/></svg>`;
         if (key === 'ferretti') return `<svg aria-hidden="true" focusable="false" width="${sz}" height="${sz}" viewBox="0 0 64 64" fill="none"><path d="M12 10H52V40Q42 54 32 58Q22 54 12 40Z" fill="#1e3a8a" stroke="#cbd5e1" stroke-width="2"/><text x="32" y="36" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" font-family="Georgia,serif">FY</text></svg>`;
+        if (key === 'byd') return `<svg width="${Math.round(sz*1.4)}" height="${Math.round(sz*0.64)}" viewBox="0 0 96 42" fill="none"><rect x="1" y="4" width="94" height="34" rx="8" fill="#1d3a8a"/><text x="48" y="28" text-anchor="middle" fill="#fff" font-size="20" font-weight="900" font-family="Arial,sans-serif" letter-spacing="4">BYD</text></svg>`;
+        if (key === 'denza') return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#0b0f19" stroke="#d4af37" stroke-width="2.5"/><path d="M18 40L32 16L46 40H18Z" stroke="#d4af37" stroke-width="2.5" fill="none"/><text x="32" y="51" text-anchor="middle" fill="#d4af37" font-size="6.5" font-weight="900" font-family="Georgia,serif" letter-spacing="1">DENZA</text></svg>`;
         return '';
+      }
+
+      function getMultiVariantPrice(m, idx = 0) {
+        if (!m) return 0;
+        if (Array.isArray(m.varPrices) && m.varPrices[idx] != null) return Number(m.varPrices[idx]);
+        const vars = Array.isArray(m.vars) ? m.vars : [];
+        if (vars.length <= 1 || idx <= 0) return Number(m.price) || 0;
+        return Math.round((Number(m.price) * (1 + idx * 0.06)) / 500000) * 500000;
+      }
+      function getMultiVariantSpec(m, idx = 0) {
+        if (!m) return { spec1: '', spec2: '', spec3: '' };
+        const ov = (Array.isArray(m.varSpecs) && m.varSpecs[idx]) ? m.varSpecs[idx] : null;
+        return {
+          spec1: (ov && ov.spec1) || m.spec1 || '',
+          spec2: (ov && ov.spec2) || m.spec2 || '',
+          spec3: (ov && ov.spec3) || m.spec3 || ''
+        };
       }
 
       window.openMultiDealer = (key, tab = '') => {
@@ -9579,25 +9715,413 @@ function renderIDX() {
         const m = d && d.items.find(x => x.id === multiDealerSelectedId);
         if (!d || !m) return;
         const vName = (m.vars && m.vars[multiDealerVar]) ? ' ' + m.vars[multiDealerVar] : '';
+        const activePrice = getMultiVariantPrice(m, multiDealerVar);
         const fullName = `${m.name}${vName}`;
         const finish = () => {
-          state.vehicles.push(normalizeVehicleRecord({ name: fullName, emoji: '', cat: d.vehCat, sim: d.sim, mode: 'OTR', price: m.price }));
-          if (typeof addMutasi === 'function') addMutasi(`Beli ${fullName} (${d.name})`, m.price, 'debit');
+          state.vehicles.push(normalizeVehicleRecord({ name: fullName, emoji: '', cat: d.vehCat, sim: d.sim, mode: 'OTR', price: activePrice }));
+          if (typeof addMutasi === 'function') addMutasi(`Beli ${fullName} (${d.name})`, activePrice, 'debit');
           saveState();
           showToast(`${fullName} resmi masuk ke Garasi Aset!`);
           renderGarage();
         };
         if (typeof openPaymentModal === 'function') {
           openPaymentModal({
-            title: `Pembelian Unit • ${fullName}`, merchant: d.merchant, amount: m.price,
-            defaultMethod: 'bca', targetAccount: d.acc, targetName: d.merchant, onSuccess: finish
+            title: `Pembelian Unit • ${fullName}`, merchant: d.merchant, amount: activePrice,
+            defaultMethod: 'mybca', targetAccount: d.acc, targetName: d.merchant, onSuccess: finish
           });
         } else {
-          if (state.balance < m.price) return showToast('Saldo tidak cukup!');
-          state.balance -= m.price; finish();
+          if (state.balance < activePrice) return showToast('Saldo tidak cukup!');
+          state.balance -= activePrice; finish();
         }
       };
 
+
+      // ==================== BYD OFFICIAL JAKARTA 100% (bydofficialjakarta.id) ====================
+      let bydPage = 'home'; // 'home' | 'model' | 'promo' | 'galeri' | 'detail'
+      let bydMenuOpen = false;
+      let bydPricelistOpen = false;
+      let bydSlideIdx = 0;
+      let bydSelectedId = '';
+      let bydSelectedVar = 0;
+      let bydDpPct = 20;
+      let bydTenor = 36;
+
+      window.openBydOfficial = (page = 'home') => {
+        dealerView = 'byd_official';
+        bydPage = page;
+        bydMenuOpen = false;
+        bydPricelistOpen = false;
+        if (page !== 'detail') bydSelectedId = '';
+        renderGarage();
+      };
+      window.toggleBydMenu = (v) => { bydMenuOpen = (typeof v === 'boolean') ? v : !bydMenuOpen; renderGarage(); };
+      window.toggleBydPricelist = (v) => { bydPricelistOpen = (typeof v === 'boolean') ? v : !bydPricelistOpen; renderGarage(); };
+      window.setBydSlide = (idx) => {
+        const total = 5;
+        bydSlideIdx = ((idx % total) + total) % total;
+        renderGarage();
+      };
+      window.openBydDetail = (id) => {
+        bydSelectedId = id;
+        bydSelectedVar = 0;
+        bydPage = 'detail';
+        bydMenuOpen = false;
+        bydPricelistOpen = false;
+        renderGarage();
+      };
+      window.setBydVar = (i) => { bydSelectedVar = i; renderGarage(); };
+      window.setBydDp = (v) => { bydDpPct = Number(v) || 20; renderGarage(); };
+      window.setBydTenor = (v) => { bydTenor = Number(v) || 36; renderGarage(); };
+
+      function getAllBydFamilyItems() {
+        const bydItems = (MULTI_DEALERS.byd && MULTI_DEALERS.byd.items) ? MULTI_DEALERS.byd.items.map(x => ({ ...x, _brand: 'BYD', _dealer: MULTI_DEALERS.byd })) : [];
+        const dzItems = (MULTI_DEALERS.denza && MULTI_DEALERS.denza.items) ? MULTI_DEALERS.denza.items.map(x => ({ ...x, _brand: 'DENZA', _dealer: MULTI_DEALERS.denza })) : [];
+        return [...bydItems, ...dzItems];
+      }
+
+      window.buyBydUnit = (mode = 'cash') => {
+        const all = getAllBydFamilyItems();
+        const m = all.find(x => x.id === bydSelectedId);
+        if (!m) return;
+        const vName = (m.vars && m.vars[bydSelectedVar]) ? ' ' + m.vars[bydSelectedVar] : '';
+        const activePrice = getMultiVariantPrice(m, bydSelectedVar);
+        const dp = Math.round(activePrice * (bydDpPct / 100));
+        const charge = mode === 'kredit' ? dp : activePrice;
+        const fullName = `${m.name}${vName}`;
+        const finish = () => {
+          state.vehicles.push(normalizeVehicleRecord({
+            name: fullName, emoji: '', cat: m._dealer.vehCat || 'Mobil',
+            sim: 'A', mode: mode === 'kredit' ? 'KREDIT' : 'OTR', price: activePrice
+          }));
+          if (typeof addMutasi === 'function') addMutasi(`${mode === 'kredit' ? 'DP Kredit' : 'Beli'} ${fullName} (BYD Official Jakarta)`, charge, 'debit');
+          saveState();
+          showToast(`${fullName} resmi masuk ke Garasi Aset!`);
+          renderGarage();
+        };
+        if (typeof openPaymentModal === 'function') {
+          openPaymentModal({
+            title: mode === 'kredit' ? `DP Kredit (${bydDpPct}%) • ${fullName}` : `Pembelian Unit • ${fullName}`,
+            merchant: 'BYD BIPO Jatinegara (bydofficialjakarta.id)',
+            amount: charge,
+            defaultMethod: 'mybca',
+            targetAccount: m._dealer.acc || '8880112233',
+            targetName: m._dealer.merchant || 'PT BYD Motor Indonesia',
+            onSuccess: finish
+          });
+        } else {
+          if (state.balance < charge) return showToast('Saldo tidak cukup!');
+          state.balance -= charge; finish();
+        }
+      };
+
+      function svgBydWordmark(color = '#4b5563', h = 16) {
+        const w = Math.round(h * 4.4);
+        return `<svg width="${w}" height="${h}" viewBox="0 0 132 30" fill="none" aria-label="BYD">
+          <path d="M4 5H27C33 5 36 8 36 11.5C36 13.8 34.6 15.2 32.5 15.8C35 16.5 36.8 18.2 36.8 20.8C36.8 24.6 33.4 27 27.5 27H4V22.5H27C29.8 22.5 31.4 21.5 31.4 19.9C31.4 18.3 29.8 17.5 27 17.5H4V13.4H26.4C29.1 13.4 30.6 12.6 30.6 11.2C30.6 9.8 29.1 9 26.4 9H4V5Z" fill="${color}"/>
+          <path d="M49 5H55V13.5H77V5H83V14.5C83 17.2 81.2 18.8 78.2 18.8H69V27H63V18.8H53.8C50.8 18.8 49 17.2 49 14.5V5Z" fill="${color}"/>
+          <path d="M96 5H116C123.8 5 128 9.2 128 16C128 22.8 123.8 27 116 27H96V22.4H115.6C120.2 22.4 122.4 19.9 122.4 16C122.4 12.1 120.2 9.6 115.6 9.6H96V5Z" fill="${color}"/>
+        </svg>`;
+      }
+
+      function renderBydOfficial(el) {
+        const allItems = getAllBydFamilyItems();
+        const bydOnly = allItems.filter(x => x._brand === 'BYD');
+        const fmtNum = (n) => Math.round(n).toLocaleString('id-ID');
+        const fmtRp = (n) => 'IDR ' + fmtNum(n);
+
+        const slides = [
+          {
+            id: 'byd_m6dm', tag: 'DUAL MODE • ONE JOURNEY', title: 'BYD M6 DM',
+            sub: 'Listrik untuk efisiensi, bensin untuk jarak tanpa batas. Mulai Rp 298 Juta.',
+            img: (bydOnly.find(x => x.id === 'byd_m6dm') || {}).img || '',
+            bg: 'linear-gradient(125deg,#0f172a 0%,#1d3a8a 60%,#0284c7 100%)'
+          },
+          {
+            id: 'byd_atto1', tag: 'VIN26 • NEW LAUNCH', title: 'BYD ATTO 1',
+            sub: 'City EV lincah & hemat energi. Standard Rp 199 Jt · Premium Rp 245 Jt.',
+            img: (MULTI_DEALERS.byd && MULTI_DEALERS.byd.hero && MULTI_DEALERS.byd.hero.img) || '',
+            bg: 'linear-gradient(125deg,#1e293b 0%,#26328c 65%,#65a30d 100%)'
+          },
+          {
+            id: 'byd_sealion7', tag: 'SUV COUPE EV', title: 'BYD SEALION 7',
+            sub: 'Extended Range Lavender Grey Edition · OTR Jakarta Rp 879 Juta.',
+            img: (bydOnly.find(x => x.id === 'byd_sealion7') || {}).img || '',
+            bg: 'linear-gradient(125deg,#0f172a 0%,#1e3a8a 70%,#38bdf8 100%)'
+          },
+          {
+            id: 'byd_seal', tag: 'ELECTRIC SPORTS SEDAN', title: 'BYD SEAL',
+            sub: 'Jarak tempuh hingga 650 km · Extended Range Lavender Grey Rp 869 Juta.',
+            img: (bydOnly.find(x => x.id === 'byd_seal') || {}).img || '',
+            bg: 'linear-gradient(125deg,#09090b 0%,#1e293b 55%,#4f46e5 100%)'
+          },
+          {
+            id: 'dz_d9', tag: 'LUXURY MPV EV', title: 'DENZA D9',
+            sub: 'BYD Group Flagship MPV • OTR Jakarta mulai Rp 1.095.000.000.',
+            img: (allItems.find(x => x.id === 'dz_d9') || {}).img || '',
+            bg: 'linear-gradient(125deg,#09090b 0%,#1e293b 70%,#b45309 100%)'
+          }
+        ];
+        const curSlide = slides[bydSlideIdx % slides.length];
+
+        const topAddrBar = `<div class="shrink-0 bg-[#26328c] text-white px-3 py-1.5 flex items-center justify-between text-[10px]">
+          <button type="button" onclick="openDealerHub()" class="flex items-center gap-1.5 truncate max-w-[74%] cursor-pointer text-left">
+            <span class="shrink-0 text-amber-300 font-bold">←</span>
+            <span class="truncate">BYD BIPO Jatinegara, Jl. Jatinegara...</span>
+          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="showToast('Call Center BYD BIPO: 0821-8992-9680')" class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center text-[11px] cursor-pointer" title="Telepon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3.1 5.18 2 2 0 0 1 5.09 3h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L9 10.7a16 16 0 0 0 4.3 4.3l1.25-1.29a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65a2 2 0 0 1 1.72 2.01z"/></svg>
+            </button>
+            <button type="button" onclick="showToast('WhatsApp Sales ANDI: 0821-8992-9680')" class="w-6 h-6 rounded-full bg-[#22c55e] flex items-center justify-center cursor-pointer" title="WhatsApp">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </button>
+          </div>
+        </div>`;
+
+        const header = `<div class="shrink-0 bg-white border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between z-30">
+          <button type="button" onclick="openBydOfficial('home')" class="cursor-pointer flex items-center">${svgBydWordmark('#4b5563', 18)}</button>
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="toggleBydMenu()" class="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer" aria-label="Menu BYD">
+              <svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"><line x1="2" y1="3" x2="22" y2="3"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="2" y1="17" x2="22" y2="17"/></svg>
+            </button>
+            <button type="button" onclick="openBydOfficial('galeri')" class="w-9 h-9 rounded-full border-2 border-[#26328c]/30 overflow-hidden bg-slate-100 shrink-0 cursor-pointer">
+              <img src="${(bydOnly.find(x => x.id === 'byd_m6') || {}).img || ''}" alt="BYD BIPO" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+            </button>
+          </div>
+        </div>`;
+
+        const drawer = bydMenuOpen ? `<div class="shrink-0 bg-white border-b-2 border-[#26328c] shadow-lg z-30 divide-y divide-slate-200 text-[13px] font-bold tracking-wide text-slate-800">
+          <button type="button" onclick="openBydOfficial('home')" class="w-full px-4 py-3 text-left flex items-center justify-between cursor-pointer ${bydPage==='home'?'text-[#26328c] bg-blue-50/60':''}">HOME</button>
+          <button type="button" onclick="openBydOfficial('model')" class="w-full px-4 py-3 text-left flex items-center justify-between cursor-pointer ${bydPage==='model'?'text-[#26328c] bg-blue-50/60':''}">
+            <span>MODEL</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#26328c"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7zm2.5 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+          </button>
+          <button type="button" onclick="openBydOfficial('promo')" class="w-full px-4 py-3 text-left flex items-center justify-between cursor-pointer ${bydPage==='promo'?'text-[#26328c] bg-blue-50/60':''}">PROMO BYD</button>
+          <button type="button" onclick="openBydOfficial('galeri')" class="w-full px-4 py-3 text-left flex items-center justify-between cursor-pointer ${bydPage==='galeri'?'text-[#26328c] bg-blue-50/60':''}">GALERI</button>
+          <button type="button" onclick="openDealerHub()" class="w-full px-4 py-2.5 text-left text-[11px] font-semibold text-slate-500 cursor-pointer bg-slate-50">← Kembali ke Semua Dealer</button>
+        </div>` : '';
+
+        const blueModelCard = (m) => {
+          const vCount = (m.vars && m.vars.length) || 1;
+          return `<div class="bg-[#26328c] rounded-sm p-2.5 flex flex-col justify-between text-white shadow-sm">
+            <button type="button" onclick="openBydDetail('${m.id}')" class="w-full bg-white rounded-lg overflow-hidden h-24 flex items-center justify-center p-1 cursor-pointer">
+              <img src="${m.img}" alt="${m.name}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain" />
+            </button>
+            <div class="flex flex-col items-center text-center mt-2.5">
+              <span class="bg-white text-[#1e293b] font-black text-[12px] px-3.5 py-0.5 rounded-full shadow tracking-tight">${fmtNum(m.price)}</span>
+              <button type="button" onclick="openBydDetail('${m.id}')" class="font-extrabold text-[12.5px] mt-2 leading-tight cursor-pointer hover:underline">${m.name.replace(' (Dual Mode)','').replace(' (VIN26)','')}</button>
+              <div class="text-[10.5px] text-blue-100/90 mt-0.5">${vCount} Tipe</div>
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-1">
+              <button type="button" onclick="openBydOfficial('promo')" class="bg-[#f59e0b] hover:bg-[#fbbf24] text-white font-bold text-[10px] px-3 py-1 rounded-full cursor-pointer">Promo</button>
+              <button type="button" onclick="openBydDetail('${m.id}')" class="w-7 h-7 rounded-full border border-white/80 flex items-center justify-center text-white text-[13px] cursor-pointer hover:bg-white hover:text-[#26328c] transition">→</button>
+            </div>
+          </div>`;
+        };
+
+        let body = '';
+        if (bydPage === 'home') {
+          const homeGrid = ['byd_sealion7','byd_seal','byd_dolphin','byd_m6','byd_atto1','byd_atto3','byd_m6dm','byd_titan7dm']
+            .map(id => bydOnly.find(x => x.id === id)).filter(Boolean);
+          body = `
+            <div class="bg-white">
+              <div class="relative overflow-hidden" style="background:${curSlide.bg}; height:196px;">
+                <img src="${curSlide.img}" alt="${curSlide.title}" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-85" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+                <button type="button" onclick="setBydSlide(${bydSlideIdx - 1})" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/75 text-slate-900 font-black flex items-center justify-center cursor-pointer shadow">‹</button>
+                <button type="button" onclick="setBydSlide(${bydSlideIdx + 1})" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/75 text-slate-900 font-black flex items-center justify-center cursor-pointer shadow">›</button>
+                <div class="absolute bottom-3 left-3 right-3 text-white">
+                  <div class="text-[9px] font-black tracking-widest uppercase text-amber-300">${curSlide.tag}</div>
+                  <div class="text-[17px] font-black leading-tight">${curSlide.title}</div>
+                  <div class="text-[10px] text-white/90 leading-snug mt-0.5">${curSlide.sub}</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-center gap-2 py-2.5 bg-white">
+                ${slides.map((s, i) => `<button type="button" onclick="setBydSlide(${i})" class="w-2.5 h-2.5 rounded-full cursor-pointer transition ${i===bydSlideIdx?'bg-[#26328c] scale-110':'bg-slate-400/70'}"></button>`).join('')}
+              </div>
+              <div class="h-4 bg-[#26328c]"></div>
+              <div class="p-3 bg-white grid grid-cols-2 gap-3">
+                ${homeGrid.map(blueModelCard).join('')}
+              </div>
+              <div class="bg-[#26328c] text-white text-[10.5px] font-semibold px-3 py-1.5 overflow-hidden whitespace-nowrap">
+                Dapatkan Informasi Promo Menarik Khusus Pembelian BYD 2026 • DP Ringan 15% • Bunga 0% • Free Wall Charging • Trade-in All Brand
+              </div>
+              <div class="px-3.5 py-5 bg-white space-y-3">
+                <h3 class="text-center text-[17px] font-bold text-slate-900">Apa Kata Mereka</h3>
+                <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                  <img src="${(bydOnly.find(x => x.id === 'byd_seal') || {}).img || ''}" alt="Serah terima BYD" referrerpolicy="no-referrer" class="w-full h-36 object-cover" />
+                  <div class="p-3 bg-white space-y-1">
+                    <div class="font-extrabold text-[13px] text-slate-900">Pak Budi Suryanto</div>
+                    <div class="text-[#26328c] text-[12px] tracking-widest">★★★★★</div>
+                    <div class="text-[11px] text-slate-500 italic">"Pelayanan cepat, unit mulus, garansi baterai 8 tahun bikin tenang!"</div>
+                  </div>
+                </div>
+              </div>
+              <div class="px-3.5 pb-6 bg-white">
+                <button type="button" onclick="toggleBydPricelist(true)" class="w-full py-2.5 rounded-xl bg-[#26328c] text-white font-extrabold text-[12px] cursor-pointer">Lihat Pricelist Lengkap BYD &amp; Denza</button>
+              </div>
+            </div>`;
+        } else if (bydPage === 'model') {
+          body = `<div class="bg-white p-3.5 pb-20 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-[16px] font-black text-[#26328c] tracking-wide">MODEL BYD &amp; DENZA</h2>
+              <button type="button" onclick="toggleBydPricelist(true)" class="text-[10.5px] font-bold text-[#26328c] border border-[#26328c] px-2.5 py-1 rounded-full cursor-pointer">Pricelist</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              ${allItems.map(m => `<button type="button" onclick="openBydDetail('${m.id}')" class="bg-[#f3f4f6] rounded-lg overflow-hidden border border-slate-200 text-center pb-2.5 cursor-pointer hover:border-[#26328c] transition">
+                <div class="bg-white h-24 p-1.5 flex items-center justify-center overflow-hidden">
+                  <img src="${m.img}" alt="${m.name}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain" />
+                </div>
+                <div class="font-extrabold text-[11.5px] text-[#26328c] mt-2 px-1 leading-tight">${m.name.replace(' (Dual Mode)','').replace(' (VIN26)','')}</div>
+                <div class="text-[9.5px] text-slate-600 mt-0.5 font-semibold">${fmtRp(m.price)}</div>
+              </button>`).join('')}
+            </div>
+          </div>`;
+        } else if (bydPage === 'promo') {
+          const promos = [
+            { id: 'byd_m6dm', title: 'Promo Byd M6 DM Terbaru Jakarta 2026', desc: 'DP mulai 15%, Bunga 0%, Free Test Drive & Trade-in All Brand.' },
+            { id: 'byd_atto3', title: 'Promo Byd Atto 3 Terbaru Jakarta 2026', desc: 'Free Wall Charging, Cash Bertahap 50:50, Tenor hingga 6 tahun.' },
+            { id: 'byd_atto1', title: 'Promo Byd Atto 1 Terbaru Jakarta 2026', desc: 'OTR mulai Rp 199 Juta (VIN26), Garansi baterai 8 thn / 160rb km.' },
+            { id: 'byd_sealion7', title: 'Promo Byd Sealion 7 Terbaru Jakarta 2026', desc: 'Lavender Grey Edition tersedia terbatas, free wallbox AC.' }
+          ];
+          body = `<div class="bg-white pb-20">
+            <div class="bg-[#26328c] text-white text-[10px] font-semibold px-3 py-1.5 truncate">Dapatkan Informasi Promo Menarik Khusus Pembelian BYD 2026...</div>
+            <div class="p-3.5 space-y-3">
+              <h2 class="text-center text-[18px] font-extrabold text-slate-900 tracking-wide">PROMO BYD</h2>
+              <div class="grid grid-cols-2 gap-3">
+                ${promos.map(p => {
+                  const m = allItems.find(x => x.id === p.id) || allItems[0];
+                  return `<button type="button" onclick="openBydDetail('${m.id}')" class="rounded-lg overflow-hidden border border-slate-200 bg-white text-left shadow-sm cursor-pointer">
+                    <div class="relative h-24 bg-slate-100 overflow-hidden">
+                      <img src="${m.img}" alt="${p.title}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+                      <div class="absolute inset-0 bg-black/35 flex flex-col items-center justify-center text-white">
+                        <span class="text-[22px] font-black leading-none">02</span>
+                        <span class="text-[10px] font-bold">Agu 2026</span>
+                      </div>
+                    </div>
+                    <div class="p-2">
+                      <div class="text-[9px] font-bold text-[#26328c]">Kat : PROMO BYD</div>
+                      <div class="text-[11px] font-extrabold text-slate-900 leading-snug mt-0.5">${p.title}</div>
+                      <div class="text-[9.5px] text-slate-500 mt-1 leading-snug">${p.desc}</div>
+                    </div>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>`;
+        } else if (bydPage === 'galeri') {
+          body = `<div class="bg-white p-3.5 pb-20 space-y-3">
+            <h2 class="text-center text-[17px] font-extrabold text-[#26328c]">GALERI SERAH TERIMA BYD</h2>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${allItems.slice(0, 8).map(m => `<button type="button" onclick="openBydDetail('${m.id}')" class="rounded-lg overflow-hidden border border-slate-200 bg-slate-50 cursor-pointer">
+                <img src="${m.img}" alt="${m.name}" referrerpolicy="no-referrer" class="w-full h-28 object-cover" />
+                <div class="p-1.5 text-[10px] font-bold text-slate-800 truncate">${m.name}</div>
+              </button>`).join('')}
+            </div>
+          </div>`;
+        } else if (bydPage === 'detail') {
+          const m = allItems.find(x => x.id === bydSelectedId) || allItems[0];
+          const activePrice = getMultiVariantPrice(m, bydSelectedVar);
+          const activeSpec = getMultiVariantSpec(m, bydSelectedVar);
+          const dp = Math.round(activePrice * (bydDpPct / 100));
+          const cicilan = Math.round(((activePrice - dp) * (1 + 0.0045 * bydTenor)) / bydTenor);
+          body = `<div class="bg-white p-3.5 pb-20 space-y-3">
+            <button type="button" onclick="openBydOfficial('model')" class="text-[11px] font-bold text-[#26328c] cursor-pointer">‹ Kembali ke Model</button>
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200 flex items-center justify-center overflow-hidden">
+              <img src="${m.img}" alt="${m.name}" referrerpolicy="no-referrer" class="w-full h-44 object-contain" />
+            </div>
+            <div>
+              <div class="text-[9.5px] font-black text-[#26328c] uppercase tracking-wider">${m._brand} • ${m.tab}</div>
+              <h2 class="text-[20px] font-black text-slate-900 leading-tight">${m.name}</h2>
+              <div class="text-[10.5px] text-slate-500 mt-0.5">OTR Jakarta • ${m.vars && m.vars[bydSelectedVar] ? m.vars[bydSelectedVar] : 'Standard'}</div>
+              <div class="text-[22px] font-black text-[#26328c]">${fmtRp(activePrice)}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[9.5px]">
+              <div class="bg-blue-50/70 border border-blue-100 rounded-lg p-2"><div class="text-slate-500">Jarak / Baterai</div><div class="font-bold text-slate-900">${activeSpec.spec1}</div></div>
+              <div class="bg-blue-50/70 border border-blue-100 rounded-lg p-2"><div class="text-slate-500">Tipe</div><div class="font-bold text-slate-900">${activeSpec.spec2}</div></div>
+              <div class="bg-blue-50/70 border border-blue-100 rounded-lg p-2"><div class="text-slate-500">Garansi</div><div class="font-bold text-slate-900">${activeSpec.spec3}</div></div>
+            </div>
+            <div>
+              <div class="text-[10.5px] font-bold text-slate-700 mb-1.5">Pilih Tipe / Varian:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${(m.vars || []).map((v, i) => `<button type="button" onclick="setBydVar(${i})" class="px-2.5 py-1.5 rounded-lg text-left text-[10px] font-bold border cursor-pointer ${i===bydSelectedVar?'bg-[#26328c] text-white border-[#26328c]':'bg-white text-slate-700 border-slate-300'}"><div>${v}</div><div class="text-[8.5px] opacity-85">${fmtRp(getMultiVariantPrice(m, i))}</div></button>`).join('')}
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 bg-slate-50 space-y-2 text-[10.5px]">
+              <div class="font-extrabold text-[#26328c]">Simulasi Kredit BYD (OTR Jakarta)</div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block"><span class="text-slate-500">DP</span><select onchange="setBydDp(this.value)" class="w-full mt-0.5 border rounded-lg px-2 py-1 bg-white font-bold">${[15,20,30,40].map(p=>`<option value="${p}" ${bydDpPct===p?'selected':''}>${p}% (${fmtNum(activePrice*p/100)})</option>`).join('')}</select></label>
+                <label class="block"><span class="text-slate-500">Tenor</span><select onchange="setBydTenor(this.value)" class="w-full mt-0.5 border rounded-lg px-2 py-1 bg-white font-bold">${[12,24,36,48,60].map(t=>`<option value="${t}" ${bydTenor===t?'selected':''}>${t} Bulan</option>`).join('')}</select></label>
+              </div>
+              <div class="flex justify-between pt-1 border-t border-slate-200"><span class="text-slate-600">Estimasi Cicilan</span><strong class="text-[#26328c]">${fmtRp(cicilan)}/bln</strong></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="buyBydUnit('kredit')" class="py-2.5 rounded-xl bg-[#f59e0b] text-white font-extrabold text-[11px] cursor-pointer">Kredit (DP ${bydDpPct}%)</button>
+              <button type="button" onclick="buyBydUnit('cash')" class="py-2.5 rounded-xl bg-[#26328c] text-white font-extrabold text-[11px] cursor-pointer">Beli Tunai</button>
+            </div>
+            <div class="text-[9.5px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2">
+              Garansi: <strong>Baterai 8 thn / 160.000 km</strong> (SOH &gt; 70%) · <strong>Motor 8 thn / 150.000 km</strong> · <strong>Kendaraan 6 thn / 150.000 km</strong>
+            </div>
+          </div>`;
+        }
+
+        const pricelistModal = bydPricelistOpen ? `<div class="absolute inset-0 z-50 bg-black/50 flex flex-col justify-end">
+          <div class="bg-white rounded-t-2xl max-h-[85%] flex flex-col overflow-hidden shadow-2xl">
+            <div class="shrink-0 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+              <span class="font-black text-[13px] text-[#26328c]">PRICELIST BYD &amp; DENZA JAKARTA</span>
+              <button type="button" onclick="toggleBydPricelist(false)" class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-black cursor-pointer">×</button>
+            </div>
+            <div class="flex-1 overflow-y-auto px-4 py-2 divide-y divide-slate-200">
+              ${allItems.map(m => `<div class="py-2">
+                <div class="text-center font-extrabold text-[13px] text-[#26328c] py-1.5">${m.name.replace(' (Dual Mode)','').replace(' (VIN26)','')}</div>
+                <div class="divide-y divide-slate-100">
+                  ${(m.vars || []).map((v, i) => `<button type="button" onclick="openBydDetail('${m.id}');setBydVar(${i});" class="w-full py-2 flex items-center justify-between text-[11.5px] cursor-pointer hover:bg-blue-50/60 px-1 rounded">
+                    <span class="text-slate-700 font-semibold text-left uppercase">${v}</span>
+                    <span class="font-bold text-slate-900 text-right shrink-0 ml-2">${fmtRp(getMultiVariantPrice(m, i))}</span>
+                  </button>`).join('')}
+                </div>
+              </div>`).join('')}
+            </div>
+            <div class="shrink-0 p-3 border-t border-slate-200 bg-white flex justify-center">
+              <button type="button" onclick="showToast('Pricelist BYD & Denza Jakarta berhasil diunduh!');toggleBydPricelist(false);" class="px-8 py-2.5 rounded-md bg-[#26328c] text-white font-extrabold text-[12px] tracking-wider cursor-pointer">DOWNLOAD</button>
+            </div>
+          </div>
+        </div>` : '';
+
+        const bottomDock = `<div class="shrink-0 relative bg-white border-t border-slate-200 px-2 pt-2 pb-2 grid grid-cols-3 divide-x divide-slate-200 z-30">
+          <div class="absolute -top-6 right-2 flex items-center gap-1 pointer-events-none">
+            <span class="bg-[#26328c] text-white text-[9.5px] font-bold px-2.5 py-0.5 rounded-full shadow">07:00 - 22:00 WIB</span>
+            <span class="bg-[#22c55e] text-white text-[9.5px] font-black px-2 py-0.5 rounded-full shadow">BUKA</span>
+          </div>
+          <button type="button" onclick="toggleBydPricelist()" class="flex flex-col items-center justify-center gap-0.5 py-1 cursor-pointer">
+            <span class="w-8 h-8 rounded-full bg-[#26328c] text-white flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            </span>
+            <span class="text-[10px] font-bold text-slate-700">Pricelist</span>
+          </button>
+          <button type="button" onclick="showToast('Telepon BYD BIPO: 0821-8992-9680')" class="flex flex-col items-center justify-center gap-0.5 py-1 cursor-pointer">
+            <span class="w-8 h-8 rounded-full bg-[#26328c] text-white flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.86 19.86 0 0 1 3.1 5.18 2 2 0 0 1 5.09 3h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L9 10.7a16 16 0 0 0 4.3 4.3l1.25-1.29a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65a2 2 0 0 1 1.72 2.01z"/></svg>
+            </span>
+            <span class="text-[10px] font-bold text-slate-700">Telepon</span>
+          </button>
+          <button type="button" onclick="showToast('WhatsApp Sales ANDI: 0821-8992-9680')" class="flex flex-col items-center justify-center gap-0.5 py-1 cursor-pointer">
+            <span class="w-8 h-8 rounded-full bg-[#26328c] text-white flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </span>
+            <span class="text-[10px] font-bold text-slate-700">WhatsApp</span>
+          </button>
+        </div>`;
+
+        el.innerHTML = `<div class="relative flex flex-col h-full overflow-hidden bg-white">
+          ${topAddrBar}
+          ${header}
+          ${drawer}
+          <div class="flex-1 overflow-y-auto custom-scroll">${body}</div>
+          ${bottomDock}
+          ${pricelistModal}
+        </div>`;
+      }
 
       // ==================== HYUNDAI INDONESIA OFFICIAL 100% (hyundai.com) ====================
       let hyPage = 'home'; // 'home' | 'cars' | 'detail' | 'dealer' | 'finance' | 'about' | 'personalisasi'
@@ -9876,6 +10400,8 @@ function renderIDX() {
         let body = '';
         if (multiDealerSelectedId) {
           const m = d.items.find(x => x.id === multiDealerSelectedId) || d.items[0];
+          const activePrice = getMultiVariantPrice(m, multiDealerVar);
+          const activeSpec = getMultiVariantSpec(m, multiDealerVar);
           body = `<div class="p-3.5 space-y-3 ${isDark?'bg-[#141416] text-white':'bg-white text-slate-900'}">
             <button type="button" onclick="setMultiTab('${m.tab}')" class="text-[10.5px] font-bold cursor-pointer" style="color:${d.primary}">← Kembali ke ${m.tab}</button>
             <div class="rounded-2xl p-2 bg-white border border-slate-200 flex items-center justify-center">
@@ -9884,17 +10410,17 @@ function renderIDX() {
             <div>
               ${m.isNew?`<span class="inline-block text-[8.5px] font-black px-2 py-0.5 rounded text-white mb-1" style="background:${d.primary}">NEW MODEL</span>`:''}
               <h2 class="text-lg font-black">${m.name}</h2>
-              <div class="text-xs opacity-65">Harga OTR Jakarta mulai</div>
-              <div class="text-xl font-black" style="color:${d.primary}">${fmt(m.price)}</div>
+              <div class="text-xs opacity-65">Harga OTR Jakarta • ${m.vars && m.vars[multiDealerVar] ? m.vars[multiDealerVar] : 'Standard'}</div>
+              <div class="text-xl font-black" style="color:${d.primary}">${fmt(activePrice)}</div>
             </div>
             <div class="grid grid-cols-3 gap-1.5 text-center text-[9.5px]">
-              <div class="p-2 rounded-lg border ${isDark?'bg-zinc-900 border-zinc-700':'bg-slate-50 border-slate-200'}"><div class="opacity-60">Spek 1</div><div class="font-bold">${m.spec1}</div></div>
-              <div class="p-2 rounded-lg border ${isDark?'bg-zinc-900 border-zinc-700':'bg-slate-50 border-slate-200'}"><div class="opacity-60">Performa</div><div class="font-bold">${m.spec2}</div></div>
-              <div class="p-2 rounded-lg border ${isDark?'bg-zinc-900 border-zinc-700':'bg-slate-50 border-slate-200'}"><div class="opacity-60">Fitur</div><div class="font-bold">${m.spec3}</div></div>
+              <div class="p-2 rounded-lg border ${isDark?'bg-zinc-900 border-zinc-700':'bg-slate-50 border-slate-200'}"><div class="opacity-60">Spek 1</div><div class="font-bold">${activeSpec.spec1}</div></div>
+              <div class="p-2 rounded-lg border ${isDark?'bg-zinc-900 border-zinc-700':'bg-slate-50 border-slate-200'}"><div class="opacity-60">Performa</div><div class="font-bold">${activeSpec.spec2}</div></div>
+              <div class="p-2 rounded-lg border ${isDark?'bg-zinc-900 border-zinc-700':'bg-slate-50 border-slate-200'}"><div class="opacity-60">Fitur</div><div class="font-bold">${activeSpec.spec3}</div></div>
             </div>
             ${m.vars && m.vars.length ? `<div><div class="text-[10px] font-bold opacity-70 mb-1.5">Pilih Varian:</div>
               <div class="flex flex-wrap gap-1.5">${m.vars.map((v,i)=>`<button type="button" onclick="setMultiVar(${i})" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold border cursor-pointer" style="${i===multiDealerVar?`background:${d.primary};color:#fff;border-color:${d.primary};`:''}">${v}</button>`).join('')}</div></div>`:''}
-            <button type="button" onclick="buyMultiUnit('${key}')" class="w-full py-3 rounded-xl text-white font-extrabold text-xs cursor-pointer shadow" style="background:${d.primary}">Beli Unit Resmi (${fmt(m.price)}) →</button>
+            <button type="button" onclick="buyMultiUnit('${key}')" class="w-full py-3 rounded-xl text-white font-extrabold text-xs cursor-pointer shadow" style="background:${d.primary}">Beli Unit Resmi (${fmt(activePrice)}) →</button>
           </div>`;
         } else {
           const list = d.items.filter(x => x.tab === multiDealerTab);
@@ -9965,6 +10491,7 @@ function renderIDX() {
         if (dealerView === 'honda') return renderHondaWebsite(el);
         if (dealerView === 'harley') return renderHarleyWebsite(el);
         if (dealerView === 'hyundai_official') return renderHyundaiOfficial(el);
+        if (dealerView === 'byd_official') return renderBydOfficial(el);
         if (dealerView.startsWith('multi_')) return renderMultiDealerWebsite(el, dealerView.slice(6));
         if (dealerView === 'brand') return renderGenericBrandDealer(el);
 
@@ -9990,7 +10517,7 @@ function renderIDX() {
             badge: 'WEB RESMI 100%', accent: d.primary, bg: (d.isDark||d.key==='ducati')?'#141416':'#fff',
             logo: `<div class="w-16 h-12 ${(d.isDark||d.key==='ducati')?'bg-black border-zinc-700':'bg-white border-slate-200'} rounded-lg border flex items-center justify-center shrink-0">${svgBrandLogo(d.key, 32)}</div>`,
             desc: `${d.items.length} model asli: ${d.items.slice(0,3).map(x=>x.name).join(', ')}`,
-            action: d.key==='hyundai' ? `openHyundaiOfficial('home')` : `openMultiDealer('${d.key}')`
+            action: d.key==='hyundai' ? `openHyundaiOfficial('home')` : (d.key==='byd' ? `openBydOfficial('home')` : `openMultiDealer('${d.key}')`)
           }))
         ].filter(f => (dealerHubCat === 'Semua' || f.cat === dealerHubCat) && (!q || f.title.toLowerCase().includes(q) || f.domain.includes(q)));
 
@@ -11182,6 +11709,7 @@ function ensureCoretaxState() {
   if (!Array.isArray(ct.sptFiledAges)) ct.sptFiledAges = [];
   if (!Array.isArray(ct.bpeReceipts)) ct.bpeReceipts = [];
   if (!Array.isArray(ct.paidBills)) ct.paidBills = [];
+  if (!ct.umkmPaidByAge || typeof ct.umkmPaidByAge !== 'object') ct.umkmPaidByAge = {};
   // Default login ala myBCA: akun Wajib Pajak otomatis dibuat dari NIK/nama, tanpa registrasi.
   const __defNik = String(state.nik || '3174000000000001').replace(/\D/g, '').padStart(16, '0').slice(0, 16);
   if (!ct.account || typeof ct.account !== 'object') {
@@ -11261,7 +11789,9 @@ function calcCoretaxTaxBreakdown() {
 
   const bizRevYear = (state.company && state.company.monthlyProfit > 0) ? Math.round(state.company.monthlyProfit * 12) : 0;
   const umkmTaxable = Math.max(0, bizRevYear - 500000000);
-  const pphUmkm = Math.round(umkmTaxable * ((state.macro.pphUmkm || 0.5) / 100));
+  const __umkmPaid = (state.coretax && state.coretax.umkmPaidByAge && Number(state.coretax.umkmPaidByAge[__yearKey])) || 0;
+  const pphUmkmRaw = Math.round(umkmTaxable * ((state.macro.pphUmkm || 0.5) / 100));
+  const pphUmkm = Math.max(0, pphUmkmRaw - Math.round(__umkmPaid));
 
   const propCount = (state.realEstate || []).length + (Array.isArray(state.cityProjects) ? state.cityProjects.length : 0);
   const pbbPaidNow = state.coretax && state.coretax.pbbPaidAge === state.age;
@@ -11274,7 +11804,8 @@ function calcCoretaxTaxBreakdown() {
   const vehTax = vehTaxItems.filter((it) => !it.paidThisYear).reduce((sum, it) => sum + it.total, 0);
   const vehTaxPaidCount = vehTaxItems.filter((it) => it.paidThisYear).length;
 
-  return { annualSalary, ptkp, pkp, pphYear, pphPaid, pphUnderpaid, bpjsPaid, foreignIncomeIdr, ppnCollected, pphUmkm, pbbEst, vehTax, vehTaxItems, vehTaxPaidCount, ppnRate: state.macro.ppn || 12 };
+  const totalDue = pphUnderpaid + pphUmkm + pbbEst + vehTax;
+  return { annualSalary, ptkp, pkp, pphYear, pphPaid, pphUnderpaid, bpjsPaid, foreignIncomeIdr, ppnCollected, pphUmkm, pbbEst, vehTax, vehTaxItems, vehTaxPaidCount, totalDue, ppnRate: state.macro.ppn || 12 };
 }
 
 function ctGo(scr) {
@@ -11394,42 +11925,64 @@ function ctFileSpt() {
   renderPajak();
 }
 
+function ctMarkBillPaid(billId, amount, label, viaLabel, billingCode) {
+  ensureCoretaxState();
+  const curAge = Number(state.age || 0);
+  const yearKey = String(curAge);
+  const ct = state.coretax;
+  const amt = Math.max(0, Math.round(Number(amount || 0)));
+  const tbNow = calcCoretaxTaxBreakdown();
+  if (billId === 'pph21' || billId === 'all') {
+    const pphAmt = billId === 'all' ? tbNow.pphUnderpaid : amt;
+    if (pphAmt > 0) { recordPph21(pphAmt); setSlikScore(getSlikScore() + 4); }
+  }
+  if (billId === 'umkm' || billId === 'all') {
+    const umkmAmt = billId === 'all' ? tbNow.pphUmkm : amt;
+    if (umkmAmt > 0) {
+      ct.umkmPaidByAge[yearKey] = (ct.umkmPaidByAge[yearKey] || 0) + umkmAmt;
+      ct.umkmPaidAge = curAge;
+      setSlikScore(getSlikScore() + 4);
+    }
+  }
+  if ((billId === 'pbb' || billId === 'all') && (billId === 'all' ? tbNow.pbbEst > 0 : true)) {
+    ct.pbbPaidAge = curAge;
+    if (tbNow.pbbEst > 0 || billId === 'pbb') setSlikScore(getSlikScore() + 8);
+  }
+  if (billId === 'pkb' || billId === 'all') {
+    (state.vehicles || []).forEach((v) => { if (v && !v.sita) v.pkbPaidAge = curAge; });
+  } else if (String(billId).startsWith('pkb_')) {
+    const vIdx = parseInt(String(billId).slice(4), 10);
+    if (!Number.isNaN(vIdx) && state.vehicles && state.vehicles[vIdx]) state.vehicles[vIdx].pkbPaidAge = curAge;
+  }
+  if (state.legal) state.legal.reputation = Math.min(100, (state.legal.reputation || 70) + 2);
+  ct.paidBills.unshift({ id: billId, code: billingCode, label, amount: amt, via: viaLabel, age: curAge, paidAt: Date.now() });
+  if (ct.paidBills.length > 40) ct.paidBills.length = 40;
+}
+
 function ctPayBilling(billId, label, amount, method) {
   ensureCoretaxState();
-  if (amount <= 0) return showToast('Tidak ada tagihan terutang!');
+  const amt = Math.max(0, Math.round(Number(amount || 0)));
+  if (amt <= 0) return showToast('Tidak ada tagihan terutang!');
   const mappedMethod = method || 'qris';
   const labelMap = { mybca: 'Transfer Bank myBCA', qris: 'QRIS', gopay: 'GoPay', shopeepay: 'ShopeePay' };
   const billingCode = `81027${String(Math.floor(1000000000 + Math.random() * 8999999999))}`;
-  if (mappedMethod === 'mybca' && (state.balance || 0) < amount) return showToast(`Saldo bank kurang (${formatRp(amount)})!`);
-  if (mappedMethod === 'gopay' && (state.gopay || 0) < amount) return showToast(`Saldo GoPay kurang (${formatRp(amount)})!`);
+  if (mappedMethod === 'mybca' && (state.balance || 0) < amt) return showToast(`Saldo bank kurang (${formatRp(amt)})!`);
+  if (mappedMethod === 'gopay' && (state.gopay || 0) < amt) return showToast(`Saldo GoPay kurang (${formatRp(amt)})!`);
   if (mappedMethod === 'shopeepay') {
     ensureShopeeState();
-    if ((state.shopeepay || 0) < amount) return showToast(`Saldo ShopeePay kurang (${formatRp(amount)})!`);
+    if ((state.shopeepay || 0) < amt) return showToast(`Saldo ShopeePay kurang (${formatRp(amt)})!`);
   }
   openPaymentModal({
     title: `Kode Billing DJP ${billingCode}`,
     merchant: `Coretax DJP — ${label}`,
-    amount,
+    amount: amt,
     defaultMethod: mappedMethod,
     onSuccess: () => {
-      if (billId === 'pph21') recordPph21(amount);
-      if (billId === 'pbb') {
-        state.coretax.pbbPaidAge = state.age;
-        setSlikScore(getSlikScore() + 8);
-      }
-      if (billId === 'pkb') {
-        (state.vehicles || []).forEach((v) => { if (v && !v.sita) v.pkbPaidAge = state.age; });
-      } else if (String(billId).startsWith('pkb_')) {
-        const vIdx = parseInt(String(billId).slice(4), 10);
-        if (!Number.isNaN(vIdx) && state.vehicles && state.vehicles[vIdx]) {
-          state.vehicles[vIdx].pkbPaidAge = state.age;
-        }
-      }
-      state.coretax.paidBills.unshift({ id: billId, code: billingCode, label, amount, via: labelMap[mappedMethod], age: state.age, paidAt: Date.now() });
+      ctMarkBillPaid(billId, amt, label, labelMap[mappedMethod] || mappedMethod, billingCode);
       if (typeof pushWaSystemMsg === 'function') {
-        pushWaSystemMsg('djp_coretax', `<strong>NTPN DJP TERBIT</strong><br>Pembayaran <strong>${label}</strong> sebesar <strong>${formatRp(amount)}</strong> via ${labelMap[mappedMethod]} berhasil.<br>Kode Billing: <code>${billingCode}</code>`);
+        pushWaSystemMsg('djp_coretax', `<strong>NTPN DJP TERBIT</strong><br>Pembayaran <strong>${label}</strong> sebesar <strong>${formatRp(amt)}</strong> via ${labelMap[mappedMethod]} berhasil.<br>Kode Billing: <code>${billingCode}</code>`);
       }
-      addLog('Coretax', `Bayar ${label} (${formatRp(amount)}) sukses! Billing: ${billingCode}.`);
+      addLog('Coretax', `Bayar ${label} (${formatRp(amt)}) sukses! Billing: ${billingCode}.`);
       saveState();
       showToast(`NTPN DJP Terbit! ${label} lunas.`);
       renderPajak();
@@ -11437,6 +11990,17 @@ function ctPayBilling(billId, label, amount, method) {
   });
 }
 
+function ctPayAllBilling() {
+  ensureCoretaxState();
+  const tb = calcCoretaxTaxBreakdown();
+  if (tb.totalDue <= 0) return showToast('Semua tagihan Coretax tahun ini sudah lunas!');
+  ctPayBilling('all', 'Seluruh Tagihan Coretax', tb.totalDue, 'mybca');
+}
+
+window.ctMarkBillPaid = ctMarkBillPaid;
+window.ctPayAllBilling = ctPayAllBilling;
+window.calcCoretaxTaxBreakdown = calcCoretaxTaxBreakdown;
+window.ensureCoretaxState = ensureCoretaxState;
 window.ctGo = ctGo;
 window.ctSetTab = ctSetTab;
 window.ctTogglePw = ctTogglePw;
@@ -12583,6 +13147,18 @@ window.__migRt = window.__migRt || {
 };
 var __migRt = window.__migRt;
 
+
+const WNI_CUR_SYMBOLS = {
+  AUD:'A$', EUR:'€', CAD:'C$', NZD:'NZ$', JPY:'¥', SGD:'S$', GBP:'£', USD:'$',
+  CHF:'CHF ', KRW:'₩', NOK:'kr ', SEK:'kr ', DKK:'kr ', AED:'AED ', SAR:'SAR ',
+  MYR:'RM ', QAR:'QR ', THB:'฿', VND:'₫', TWD:'NT$', HKD:'HK$', TRY:'₺', IDR:'Rp'
+};
+function formatForeignCur(amount, cur) {
+  const sym = WNI_CUR_SYMBOLS[cur] || (cur ? cur + ' ' : '');
+  const n = Math.round(Number(amount || 0));
+  return `${sym}${n.toLocaleString('id-ID')}`;
+}
+
 function getMigCountry(idOrCode) {
   if (!idOrCode) return null;
   const k = String(idOrCode).toLowerCase();
@@ -13646,9 +14222,14 @@ function renderPajak() {
     const bills = [
       { id: 'pph21', label: 'PPh 21 Kurang Bayar (OP)', amt: tb.pphUnderpaid, note: 'UU HPP No. 7/2021' },
       { id: 'umkm', label: 'PPh Final UMKM (0,5%)', amt: tb.pphUmkm, note: 'PP 55/2022' },
-      { id: 'pbb', label: 'PBB-P2 Properti Terpantau', amt: tb.pbbEst, note: 'UU HKPD No. 1/2022' }
+      { id: 'pbb', label: 'PBB-P2 Properti Terpantau', amt: tb.pbbEst, note: 'UU HKPD No. 1/2022' },
+      { id: 'pkb', label: 'PKB Kendaraan (semua unit)', amt: tb.vehTax, note: 'Tersinkron ke SIGNAL' }
     ];
     body = `
+      ${tb.totalDue > 0 ? `<div class="bg-amber-50 rounded-2xl p-3 border border-amber-300 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0"><div class="font-extrabold text-slate-900">Total Tagihan Coretax Tahun Ini</div><div class="font-mono-id font-bold text-rose-700">${formatRp(tb.totalDue)}</div></div>
+        <button type="button" onclick="ctPayAllBilling()" class="shrink-0 px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-[10px] cursor-pointer">Bayar Semua</button>
+      </div>` : ''}
       <div class="space-y-2">
         ${bills.map((b) => `
           <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2 text-xs">
@@ -13974,6 +14555,8 @@ function renderPajak() {
  if (activeApp === 'tetangga') return renderTetangga();
  if (activeApp === 'sport') return renderSport();
  if (activeApp === 'digital') return renderDigital();
+ if (activeApp === 'asisten') return (typeof window.renderAsistenApp === 'function') ? window.renderAsistenApp() : null;
+ if (activeApp === 'hsbc') return (typeof window.renderHsbcApp === 'function') ? window.renderHsbcApp() : null;
         } catch (err) {
  showErrorBanner(err && err.message ? err.message : 'Renderer error');
  const el = document.getElementById(`view-${activeApp}`);
@@ -14242,6 +14825,13 @@ function renderPajak() {
  openModal('Save & Load Arsip (.JSON)', `
           <div class="space-y-3 text-xs">
             ${metaHtml}
+            <div class="rounded-xl bg-white border border-slate-200 p-2.5 space-y-2 shadow-xs">
+              <div class="flex items-center justify-between">
+                <div class="font-mono-id text-[9px] font-black uppercase tracking-wider text-slate-500">Slot Karakter (3 Sekaligus)</div>
+                <span class="text-[9px] font-mono-id font-bold text-slate-500">Aktif: Slot ${typeof window.getActiveSaveSlot==='function'?window.getActiveSaveSlot():1}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">${(typeof window.renderSaveSlotsHtml==='function') ? window.renderSaveSlotsHtml() : ''}</div>
+            </div>
             <div class="bg-stone-100 border border-stone-300 rounded-xl p-2 flex items-center justify-between gap-2 my-2">
               <div class="text-[10.5px] font-bold text-stone-700 leading-tight">Mode Aplikasi<div class="font-mono-id text-[9px] font-normal text-stone-500">Parodi atau Realism</div></div>
               <div class="flex gap-1 shrink-0">
@@ -14461,6 +15051,7 @@ function renderPajak() {
                   ${FOREIGN_MAJORS_12.map((m)=>`<option value="${m.id}" ${lpdpSelectedMajor===m.id?'selected':''}>${m.name} — ${m.deg} (${m.full})</option>`).join('')}
                 </select>
               </div>
+              <button type="button" onclick="if(typeof openStudyAbroadHub==='function')openStudyAbroadHub()" class="btn-ui w-full bg-[#0f2942] text-amber-300 py-2.5 rounded-xl font-extrabold text-[11px]">Study Abroad Hub (S1/S2/S3 • 28 Negara • 84 Kampus)</button>
               <button type="button" onclick="startLpdpInterview()" ${(hasS1 && !lpdpS2Done && !lpdpBusyS2) ? '' : 'disabled'} class="btn-ui w-full ${lpdpS2Done ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : (hasS1 && !lpdpBusyS2 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600')} py-2.5 rounded-xl font-extrabold text-xs">
                 ${lpdpS2Done ? `[OK] ${hasS3 ? 'Sudah Lulus S3 (Doktor)' : 'Sudah Lulus S2 (' + state.degrees.s2.code + ')'} — Sinkron dengan Pendidikan` : !hasS1 ? '[TERKUNCI] Lulus S1 Dulu untuk Daftar LPDP S2' : lpdpBusyS2 ? '[SELESAIKAN] Kuliah S2 di Pendidikan Dulu' : 'Mulai Wawancara Beasiswa LPDP S2'}
               </button>
@@ -20455,6 +21046,7 @@ window.decMenuItemFromCart = (id) => {
   }
   if (typeof maybeTriggerNeighborEvent === 'function') maybeTriggerNeighborEvent();
  if (rolled) { if (state.job) state.workExp += 1; tickLivingEconomyYearly(); ageUpChildren(); tickRelationships(1, 1, __prevRelCounts); if (typeof window.tickFbmMonthlyOffers === 'function') window.tickFbmMonthlyOffers(1); applyYearlyWearAndUkt(); tickAnnualPolicy(); triggerAnnualRandomEvent(); if (state.age===17 && !state.hasKtp) openKtpModal(); } else { tickRelationships(0, 1, __prevRelCounts); if (typeof window.tickFbmMonthlyOffers === 'function') window.tickFbmMonthlyOffers(1); if (typeof applyVehicleWearMonths === 'function') { applyVehicleWearMonths(1); } }
+ try { if (typeof window.__wniAfterTime === 'function') window.__wniAfterTime(); } catch (_) {}
  checkDeath(); saveState(); renderActiveApp();
       }
 
@@ -20495,6 +21087,7 @@ function ageUp() {
  ensureSeandainyaState();
  if ([18,22,30,40,50,60].includes(state.age)) { captureBranch(`Milestone Umur ${state.age}`); addFateCard(`age_${state.age}`, `Babak Umur ${state.age} Tahun`, `Bertahan hingga usia ${state.age} dengan kekayaan bersih ${formatRp(calcNetWorth())}.`, 'sky'); }
  if (state.age===17 && !state.hasKtp) openKtpModal();
+ try { if (typeof window.__wniAfterTime === 'function') window.__wniAfterTime(); } catch (_) {}
  checkDeath(); saveState(); renderActiveApp();
       }
 
@@ -23405,14 +23998,73 @@ function ageUp() {
               <button type="button" onclick="researchAction('patent')" class="btn-ui ${hasS3?'bg-emerald-600 text-white':'bg-slate-200 text-slate-500'} p-3 rounded-xl flex justify-between font-bold"><span>Daftarkan Paten (Wajib S3, Rp25jt)</span><span class="font-mono-id">${hasS3?'+Rp6,5jt/bln':'Terkunci'}</span></button>
             </div>`;
         } else if (ekspansiTab === 'seleb') {
+          if (typeof window.ensureCelebSocialState === 'function') window.ensureCelebSocialState();
           const cb = state.celeb;
           const canTourney = state.age >= 15 && cb.path !== 'Belum Memilih' && cb.lastTourneyKey !== curK;
           const canSponsor = cb.fame >= 35 && cb.sponsorCountYear < 2;
+          const platId = cb.activePlatform || 'instagram';
+          const pCfgMap = {
+            instagram: { name: 'Instagram', grad: 'from-[#833ab4] via-[#fd1d1d] to-[#fcb045]', accent: 'bg-[#d62976] text-white', unit: 'Followers', tasks: [
+              { id: 'feed', label: 'Posting Foto Aesthetic & Feed', desc: 'Naikkan engagement feed & jangkauan Explore.' },
+              { id: 'reels', label: 'Upload Reels Komedi / Edukasi', desc: 'Peluang masuk rekomendasi Reels lebih tinggi.' },
+              { id: 'story', label: 'IG Story Q&A & Live Interaktif', desc: 'Perkuat loyalitas audiens & konsistensi bulanan.' }
+            ] },
+            tiktok: { name: 'TikTok', grad: 'from-[#010101] via-[#1f1f2e] to-[#0f172a]', accent: 'bg-[#010101] text-[#25f4ee]', unit: 'Followers', tasks: [
+              { id: 'fyp', label: 'Video FYP Ikuti Trend', desc: 'Format pendek mengikuti audio & tren viral.' },
+              { id: 'duet', label: 'Stitch / Duet Kreator Besar', desc: 'Kolaborasi cepat untuk menjangkau audiens baru.' },
+              { id: 'live', label: 'TikTok Live Ngobrol Santai', desc: 'Interaksi langsung yang dorong pertumbuhan organik.' }
+            ] },
+            youtube: { name: 'YouTube', grad: 'from-[#7f1d1d] via-[#b91c1c] to-[#450a0a]', accent: 'bg-[#dc2626] text-white', unit: 'Subscribers', tasks: [
+              { id: 'vlog', label: 'Upload Vlog / Video Panjang', desc: 'Konten mendalam untuk retensi & reputasi jangka panjang.' },
+              { id: 'shorts', label: 'Upload YouTube Shorts', desc: 'Penetrasi cepat ke penonton baru setiap bulan.' },
+              { id: 'podcast', label: 'Live Streaming / Podcast', desc: 'Bangun komunitas setia & kredibilitas kreator.' }
+            ] }
+          };
+          const pCfg = pCfgMap[platId] || pCfgMap.instagram;
+          const pState = cb.platforms[platId] || { followers: 0, postsThisMonth: 0, streak: 0 };
+          const totalFol = (cb.platforms.instagram.followers || 0) + (cb.platforms.tiktok.followers || 0) + (cb.platforms.youtube.followers || 0);
+          const postsLeft = Math.max(0, 3 - (pState.postsThisMonth || 0));
+          const fmtNum = (n) => Math.round(n || 0).toLocaleString('id-ID');
           body = `
             <div class="card-ui rounded-2xl p-3.5 bg-gradient-to-br from-fuchsia-900 to-indigo-900 text-white space-y-1.5 text-xs">
               <div class="font-mono-id text-[10px] text-amber-300">NON-KANTORAN • ${cb.path}</div>
               <div class="font-display text-xl font-bold">Popularitas: ${cb.fame}/100</div>
               <div class="text-[11px] opacity-90">Sponsor: ${cb.sponsors} • Trofi: ${cb.trophies} • Royalti: ${formatRp(cb.royaltyMonthly)}/bln</div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10.5px] font-extrabold">
+              <button type="button" onclick="setCelebPlatform('instagram')" class="btn-ui py-2 rounded-xl ${platId==='instagram'?'bg-[#d62976] text-white':'bg-white text-slate-800'}">Instagram</button>
+              <button type="button" onclick="setCelebPlatform('tiktok')" class="btn-ui py-2 rounded-xl ${platId==='tiktok'?'bg-slate-950 text-[#25f4ee]':'bg-white text-slate-800'}">TikTok</button>
+              <button type="button" onclick="setCelebPlatform('youtube')" class="btn-ui py-2 rounded-xl ${platId==='youtube'?'bg-red-600 text-white':'bg-white text-slate-800'}">YouTube</button>
+            </div>
+            <div class="card-ui rounded-2xl p-4 bg-gradient-to-br ${pCfg.grad} text-white space-y-2 text-xs shadow-md">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-mono-id text-[10px] text-amber-200 uppercase">Kreator Digital • ${pCfg.name}</div>
+                <span class="font-mono-id text-[9px] font-bold px-2 py-0.5 rounded-full bg-white/20">Streak: ${pState.streak || 0} bln</span>
+              </div>
+              <div class="font-display text-2xl font-bold">${fmtNum(pState.followers)} <span class="text-xs font-normal opacity-90">${pCfg.unit}</span></div>
+              <div class="text-[10.5px] opacity-95 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span>Total: <strong>${fmtNum(totalFol)}</strong></span>
+                <span>Popularitas: <strong>${cb.fame}/100</strong></span>
+                <span>Royalti: <strong>${formatRp(cb.royaltyMonthly || 0)}/bln</strong></span>
+              </div>
+            </div>
+            <div class="card-ui rounded-2xl p-3 bg-white space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <div class="font-extrabold text-slate-900">Tugas Konten ${pCfg.name}</div>
+                <span class="font-mono-id text-[10px] font-bold px-2 py-0.5 rounded-full ${postsLeft>0?'bg-emerald-100 text-emerald-800':'bg-slate-200 text-slate-600'}">${pState.postsThisMonth || 0}/3 bln</span>
+              </div>
+              <div class="text-[10px] text-slate-500">Maksimal <strong>3 posting/bulan</strong> per platform. Kenaikan ${pCfg.unit.toLowerCase()} acak; jika konsisten tiap bulan, proyeksi naik <strong>20–40%/tahun</strong>.</div>
+              <div class="space-y-1.5">
+                ${pCfg.tasks.map((tk) => `
+                  <button type="button" onclick="doCelebPost('${platId}','${tk.id}')" class="btn-ui w-full text-left p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer ${postsLeft>0?'bg-slate-50 border-slate-200 hover:bg-slate-100':'bg-slate-100 border-slate-200 text-slate-400'}">
+                    <div class="min-w-0">
+                      <div class="font-bold text-[11px] truncate">${tk.label}</div>
+                      <div class="text-[9.5px] opacity-80 truncate">${tk.desc}</div>
+                    </div>
+                    <span class="shrink-0 font-mono-id text-[9.5px] font-extrabold px-2 py-1 rounded-lg ${postsLeft>0?pCfg.accent:'bg-slate-300 text-slate-600'}">${postsLeft>0?'Posting':'Limit'}</span>
+                  </button>
+                `).join('')}
+              </div>
             </div>
             <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
               ${['Atlet Pro','Pro Player E-Sports','Selebritas / Kreator'].map((p)=>`<button type="button" onclick="chooseCelebPath('${p}')" class="btn-ui py-2 rounded-xl ${cb.path===p?'bg-slate-900 text-amber-300':'bg-white'}">${p}</button>`).join('')}
@@ -27122,6 +27774,27 @@ try {
   }
 } catch (_) { window.state = state; }
 window.__w2d = __w2d;
+window.renderAset = renderAset;
+window.getActiveApp = () => activeApp;
+window.getCurMonthKey = getCurMonthKey;
+window.ensureImmersiveState = ensureImmersiveState;
+window.getMigCountry = getMigCountry;
+window.DIASPORA_REG_DB = DIASPORA_REG_DB;
+window.COLLEGE_MAJORS = COLLEGE_MAJORS;
+window.ensureDegreesState = ensureDegreesState;
+window.computeCollegeGpa = computeCollegeGpa;
+window.generateMajorTranscript = generateMajorTranscript;
+window.formatForeignCur = formatForeignCur;
+window.clamp = clamp;
+window.migSpend = migSpend;
+window.calcNetWorth = calcNetWorth;
+window.addFateCard = addFateCard;
+window.captureBranch = captureBranch;
+window.addTimelineMilestone = addTimelineMilestone;
+window.checkWniAchievements = checkWniAchievements;
+window.calcPph21Annual = calcPph21Annual;
+window.ensureEduState = ensureEduState;
+window.getThesisReq = getThesisReq;
 window.CITY_PROJECT_DEFS = CITY_PROJECT_DEFS;
 window.CITY_CENTER = CITY_CENTER;
 window.formatRp = formatRp;

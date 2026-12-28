@@ -1,5 +1,5 @@
 /* WNI Simulator 2027 — service worker (offline app shell, cache-first same-origin) */
-const CACHE = 'wnisims-v51-2026-12-28';
+const CACHE = 'wnisims-v52-2026-12-28';
 const PRECACHE = [
   "./",
   "./index.html",
@@ -30,6 +30,12 @@ const PRECACHE = [
   "assets/icons/brand/parody-wa.webp",
   "assets/icons/brand/parody-bank.webp",
   "assets/js/app-core.min.js",
+  "assets/js/asisten.min.js",
+  "assets/js/celeb-social.min.js",
+  "assets/js/hsbc.min.js",
+  "assets/js/roadmap-enhance.min.js",
+  "assets/js/studyabroad.min.js",
+  "assets/js/travel.min.js",
   "assets/js/bgm-data.min.js",
   "assets/js/bgm-genres.min.js",
   "assets/js/brand-mode.min.js",

@@ -15,7 +15,9 @@ assets/css/app.css          seluruh CSS kustom + override aksesibilitas
 assets/js/app-core.js       inti game (save/load, ekonomi, render) — sumber
 assets/js/*.js              modul fitur (brand-mode, tutorial, bug-report, notif,
                             date-system, leaflet-map, fbm, ux-safety, cross-hooks,
-                            bgm-data, bgm-genres, yt-music, discography, pwa) — sumber
+                            bgm-data, bgm-genres, yt-music, discography, pwa,
+                            asisten, celeb-social, studyabroad, hsbc, travel,
+                            roadmap-enhance) — sumber
 assets/js/*.min.js          hasil minify yang dimuat index.html & di-precache SW
 assets/css/app.css          seluruh CSS kustom + override aksesibilitas — sumber
 assets/css/app.min.css      hasil minify app.css yang dimuat index.html
@@ -130,6 +132,21 @@ ke `app.min.css` (pakai Bun.build bawaan, tanpa dependensi tambahan). Naikkan ju
   - **Arahan Manajemen** di Beranda Biz OS: maksimal 3 prioritas bulan ini yang dihitung dari kondisi nyata (kas kritis/runway, bunga utang, margin negatif, marketing terlalu berat/kosong, morale/reputasi rendah, quest belum selesai, belum ada talenta, syarat IPO terpenuhi) + tombol aksi langsung ke tab terkait.
   - **Eksekutif:** definisi `EXEC_ROLES` yang hilang dikembalikan (sebelumnya tab Ekspansi → Tim & Drama error saat punya perusahaan). Peran nyata: CFO (PPh Badan −2%, risiko & biaya insiden −35%), CTO (+0,6% pertumbuhan omzet/bln), HRD (+2 morale/bln), Legal (+22% peluang menang sidang). Saat perusahaan dijual/dilikuidasi/pailit, jajaran eksekutif otomatis dibubarkan.
   - **Tim & Strategi:** kartu kandidat/roster menampilkan gaji bulanan; ringkasan total beban gaji (staf + talenta + eksekutif) di tab Tim/HRD; tombol harga & marketing menampilkan efek/estimasi biaya per bulan; tombol "Jalankan 1 Bulan" menampilkan proyeksi laba.
+
+## Pembaruan (Des 2026 — batch 11)
+
+Sinkronisasi fitur baru dari situs asli (wnisims.web.id) + penggabungan dengan fitur yang sudah ada:
+
+- **Asisten & Butler** (app/tile **Asisten**): 4 paket asisten (Junior Rp850rb s.d. VVIP Rp25jt / 6 bulan) dengan 4 otomatisasi — auto-servis armada 6 bulanan (diskon per paket), pantau STNK/pajak progresif, auto-lunasi tagihan PayLater/SPinjam, dan perawatan makam keluarga (Butler/VVIP). Siklus 6 bulanan jalan otomatis lewat hook waktu (`__wniAfterTime`) dan bisa dijalankan manual. Karena repo ini pakai 4 skema paylater (`gopaylater`, `spaylater`, `bankPaylater`, `spinjam`), pelunasan otomatis digabung ke semuanya; auto Coretax memakai `calcCoretaxTaxBreakdown().totalDue` + `ctMarkBillPaid('all')`.
+- **Coretax — Bayar Semua & PKB:** `ctMarkBillPaid` dipisah sebagai satu pintu pencatatan (PPh 21 → `recordPph21`, UMKM per tahun `umkmPaidByAge`, PBB, PKB semua kendaraan) dipakai tombol satuan maupun **Bayar Semua**; tagihan PKB seluruh kendaraan ikut masuk daftar billing + total tagihan tahunan.
+- **Celeb/Kreator media sosial** (Ekspansi → Seleb, digabung): platform Instagram / TikTok / YouTube dengan follower terpisah, 3 tugas konten per platform per bulan (maks. 3 posting/bulan), streak bulanan, dan pertumbuhan follower 20–40%/tahun bila konsisten. Path Atlet Pro / Pro Player E-Sports / turnamen / sponsor / PR tetap dipertahankan; posting menghitung burnout.
+- **Study Abroad Hub** (tile **Study Abroad** + tombol di Arsip → LPDP & pilihan setelah SMA): S1/S2/S3, 28 negara & 84 kampus asli, dokumen (paspor, SKCK, apostille, MCU, tes bahasa, LoA), jalur Mandiri / Beasiswa S1 / **LPDP S2 & S3** dengan ujian seleksi 15 soal (skolastik, wawancara, esai, lulus ≥90), progres semester/SKS/thesis, IPK dari transkrip, dan wisuda yang menyinkronkan `state.degree`, `state.degrees`, serta `state.college`. Terhubung ke `DIASPORA_REG_DB`, `COLLEGE_MAJORS`, dan data orang tua (<15 thn).
+- **HSBC Global Money** (app/tile **HSBC**): rekening multi-currency mengikuti negara Diaspora (mode preview USD untuk yang masih di RI), transfer ke kontak (`relations`/`familyMembers`), konversi wallet, kartu & freeze, analitik pengeluaran, dan mutasi tersimpan di `state.hsbc`.
+- **Travel / Tiket Pesawat** (tile **Tiket Pesawat**): 1.060+ bandara, pencarian multi-tanggal + harga kalender, filter, kursi/pax, bagasi, proteksi, pembayaran (termasuk PayLater → `spaylater.used`), e-ticket + PNR (bisa dicetak, tersimpan `state.etickets`). Otomatis mengambil alih `migBookFlight` sehingga tombol pesan tiket di app Diaspora membuka aplikasi travel.
+- **BYD Official Jakarta** (+ Denza di MULTI_DEALERS): situs dealer BYD resmi (`openBydOfficial` → `bydofficialjakarta.id`) lengkap dengan home/model/promo/galeri/detail, varian & harga/spec per varian (`varPrices`/`varSpecs`), simulasi DP/tenor, dan pembelian yang langsung masuk garasi. `buyMultiUnit` sekarang memakai harga varian aktif; logo SVG BYD/Denza & kartu dealer hub ditambahkan.
+- **YTM Music**: modul `yt-music.js` disinkronkan ke versi terbaru — queue (tambah/hapus/urut/shuffle/clear), sleep timer (akhir lagu / 15–60 menit), kecepatan putar, seek, autoplay, dan repeat.
+- **Roadmap enhancements** (`roadmap-enhance.js`): fallback gambar eksternal offline (SVG placeholder, skip YTM), **3 slot karakter** (`getActiveSaveSlot`, `renderSaveSlotsHtml`, `switchSaveSlot`) tampil di modal JSON, dan pengingat garasi tahunan via WhatsApp SIGNAL (STNK progresif + tips EV vs bensin) yang dipicu hook waktu.
+- **Perbaikan & jembatan modul:** helper internal dibuka ke window (`renderAset`, `getActiveApp`, `getCurMonthKey`, `ensureImmersiveState`, `getMigCountry`, `DIASPORA_REG_DB`, `COLLEGE_MAJORS`, `ensureDegreesState`, `computeCollegeGpa`, `generateMajorTranscript`, `formatForeignCur`, `clamp`, `calcNetWorth`, `addFateCard`, `captureBranch`, `addTimelineMilestone`, `checkWniAchievements`, `calcPph21Annual`, `getThesisReq`), hook `__wniAfterTime` dipanggil di `monthUp`/`ageUp`, CSS Travel/E-Ticket/Asisten ditambahkan ke `app.css`, dan SW cache dibump ke `wnisims-v52`.
 
 ## Perbaikan dibanding versi single-file awal
 

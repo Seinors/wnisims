@@ -701,6 +701,26 @@
                 <span class="tile-icon-box w-10 h-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
                 <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">WNI Life+</span>
               </button>
+            <button onclick="openApp('asisten')" class="app-tile py-2.5 px-1 flex flex-col items-center relative">
+              <span class="absolute top-1 right-1 bg-pink-700 text-white font-mono-id text-[7px] font-bold px-1 rounded-full">NEW</span>
+              <span class="tile-icon-box w-10 h-10 rounded-xl bg-pink-100 text-pink-800 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M18 3l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L15 5.3 17 5z" fill="currentColor" stroke="none"/></svg></span>
+              <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">Asisten</span>
+            </button>
+            <button onclick="openApp('hsbc')" class="app-tile py-2.5 px-1 flex flex-col items-center relative">
+              <span class="absolute top-1 right-1 bg-red-600 text-white font-mono-id text-[7px] font-bold px-1 rounded-full">NEW</span>
+              <span class="tile-icon-box w-10 h-10 rounded-xl bg-red-50 text-[#db0011] flex items-center justify-center"><svg aria-hidden="true" focusable="false" viewBox="0 0 60 36" width="26" height="16" fill="none"><polygon points="0,18 15,3 15,33" fill="#db0011"/><polygon points="60,18 45,3 45,33" fill="#db0011"/><polygon points="15,3 45,3 30,18" fill="#db0011"/><polygon points="15,33 45,33 30,18" fill="#db0011"/></svg></span>
+              <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">HSBC</span>
+            </button>
+            <button onclick="if(typeof openTravelFlightApp==='function')openTravelFlightApp()" class="app-tile py-2.5 px-1 flex flex-col items-center relative">
+              <span class="absolute top-1 right-1 bg-sky-600 text-white font-mono-id text-[7px] font-bold px-1 rounded-full">NEW</span>
+              <span class="tile-icon-box w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 16l20-6-2.5-2.5L7 10 3 8l-1.5 1.5L5 12l-3 1z"/><path d="M8 19l3-1 2 2 2-2-2-3"/></svg></span>
+              <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">Tiket Pesawat</span>
+            </button>
+            <button onclick="if(typeof openStudyAbroadHub==='function')openStudyAbroadHub()" class="app-tile py-2.5 px-1 flex flex-col items-center relative">
+              <span class="absolute top-1 right-1 bg-indigo-600 text-white font-mono-id text-[7px] font-bold px-1 rounded-full">NEW</span>
+              <span class="tile-icon-box w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="wni-ico wni-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/><path d="M21 9v5"/></svg></span>
+              <span class="text-[10px] font-bold text-slate-800 mt-1.5 leading-tight text-center">Study Abroad</span>
+            </button>
 <button onclick="openApp('profil')" class="app-tile py-2.5 px-2 flex flex-row items-center justify-center gap-2 col-span-4 !py-2.5 bg-gradient-to-r from-[#07111e] to-[#163455] text-white border-0">
                 <svg aria-hidden="true" focusable="false" class="wni-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
                 <span class="text-[11px] font-display font-bold tracking-wide">Profil &amp; Stats Lengkap (Gelar, Finansial, Aset &amp; Riwayat)</span>
@@ -773,6 +793,8 @@
       <div id="view-tetangga" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3efe6]"></div>
       <div id="view-sport" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3efe6]"></div>
       <div id="view-digital" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f3efe6]"></div>
+      <div id="view-asisten" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f7f4f6]"></div>
+      <div id="view-hsbc" class="hidden flex-1 flex flex-col h-full overflow-hidden bg-[#f8fafc]"></div>
       <nav id="subAppDock" class="hidden shrink-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2 z-40">
         <button type="button" onclick="returnHome()" class="btn-ui flex-1 bg-slate-900 text-white rounded-xl py-2 text-xs font-extrabold flex items-center justify-center gap-1.5">&larr; Kembali ke Beranda</button>
         <button type="button" onclick="if(typeof window.openBgmPickerModal==='function'){window.openBgmPickerModal();}else{toggleBgm();}" class="bgm-toggle-btn btn-ui bg-slate-100 text-slate-800 rounded-xl px-2.5 py-2 text-[10px] font-mono-id font-bold shrink-0 inline-flex items-center gap-1"><span class="eq-bars"><i></i><i></i><i></i></span><span>BGM</span></button>
@@ -1122,6 +1144,13 @@
 <script src="assets/js/ux-safety.min.js" defer></script>
 
 <script src="assets/js/cross-hooks.min.js" defer></script>
+
+<script src="assets/js/asisten.min.js" defer></script>
+<script src="assets/js/celeb-social.min.js" defer></script>
+<script src="assets/js/studyabroad.min.js" defer></script>
+<script src="assets/js/hsbc.min.js" defer></script>
+<script src="assets/js/travel.min.js" defer></script>
+<script src="assets/js/roadmap-enhance.min.js" defer></script>
 
 <script src="assets/js/bgm-data.min.js" defer></script>
 <script src="assets/js/bgm-genres.min.js" defer></script>
