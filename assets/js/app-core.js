@@ -2538,7 +2538,8 @@ window.applyKpr = (id) => {
   if (state.kpr) return showToast('Masih punya cicilan KPR aktif! Lunasi dulu.');
   if (!state.hasKtp || state.age < 21) return showToast('Syarat KPR: usia minimal 21 tahun & punya e-KTP!');
   if (!state.job && !state.company) return showToast('Bank menolak: wajib punya penghasilan tetap / usaha aktif!');
-  if ((state.slikScore || 700) < 650) return showToast(`BI Checking / SLIK OJK (${state.slikScore || 700}) kurang! Minimal 650 (Kol 1).`);
+  const __slikNow = getSlikScore();
+ if (__slikNow < 650) return showToast(`BI Checking / SLIK OJK (${__slikNow}) kurang! Minimal 650 (Kol 1).`);
   const item = getKprCatalog().find((x) => x.id === id);
   if (!item) return;
   const dp = Math.round(item.price * item.dpPct);
@@ -2570,7 +2571,7 @@ window.payOffKpr = () => {
   addMutasi(`Pelunasan KPR ${state.kpr.name}`, amt, 'debit');
   addLog('KPR', `KPR ${state.kpr.name} resmi LUNAS! SHM di tangan.`);
   state.kpr = null;
-  state.slikScore = Math.min(850, (state.slikScore || 700) + 25);
+  setSlikScore(getSlikScore() + 25);
   saveState();
   renderWniPlus();
   showToast('KPR LUNAS! SHM resmi bebas tanggungan.');
@@ -2919,7 +2920,7 @@ function renderWniPlus() {
           </div>`; })()}
       </div>
       <div class="card-ui rounded-2xl p-3 bg-white text-xs space-y-1.5">
-        <div class="flex justify-between"><span class="font-extrabold">BI Checking / SLIK OJK</span><span class="font-mono-id font-bold ${(state.slikScore||700)>=650?'text-emerald-700':'text-red-600'}">${state.slikScore || 700} / 850</span></div>
+        <div class="flex justify-between"><span class="font-extrabold">BI Checking / SLIK OJK</span><span class="font-mono-id font-bold ${(getSlikScore())>=650?'text-emerald-700':'text-red-600'}">${getSlikScore()} / 850</span></div>
         <div class="flex justify-between text-[10px] text-slate-600"><span>BI Rate Berjalan (Floating)</span><span class="font-mono-id font-bold">${biRate.toFixed(2)}% + margin 4.25%</span></div>
       </div>
       ${kpr ? `
@@ -5781,8 +5782,7 @@ window.payBcaRealBill = function(id, amt, label) {
   if (id === 'pbb') {
     if (typeof ensureCoretaxState === 'function') ensureCoretaxState();
     if (state.coretax) state.coretax.pbbPaidAge = state.age;
-    state.slikScore = Math.min(850, (state.slikScore || 700) + 8);
-    if (state.slik && typeof state.slik === 'object') state.slik.score = state.slikScore;
+    setSlikScore(getSlikScore() + 8);
   }
   addMutasi(`Bayar Tagihan ${label}`, amt, 'debit');
   addLog('Bank', `Tagihan ${label} lunas (${formatRp(amt)}).`);
@@ -6279,7 +6279,7 @@ window.payBcaCreditCard = function(amt) {
   if (state.balance < pay) return showToast(`Saldo kurang (${formatRp(pay)})!`);
   state.balance -= pay;
   cc.used -= pay;
-  if (cc.used === 0 && state.slik) state.slik.score = Math.min(850, (state.slik.score || 650) + 6);
+  if (cc.used === 0) setSlikScore(getSlikScore() + 6);
   addMutasi(`Bayar Tagihan ${cc.name}`, pay, 'debit');
   saveState(); openBcaCreditCardModal();
   showToast(cc.used === 0 ? 'Tagihan Kartu Kredit lunas!' : `Terbayar ${formatRp(pay)}.`);
@@ -7235,7 +7235,7 @@ function getKtpData() {
   const bloods = ['A', 'B', 'AB', 'O'];
   const blood = bloods[(state.name?.length || 0) % 4];
   const isMarried = state.spouse ? 'KAWIN' : 'BELUM KAWIN';
-  const jobLabel = state.job ? state.job.title.toUpperCase() : (state.age < 18 ? 'PELAJAR' : (state.edu?.level ? 'MAHASISWA' : 'BELUM/TIDAK BEKERJA'));
+  const jobLabel = state.job ? state.job.title.toUpperCase() : (state.polSim && state.polSim.rankIdx >= 0 && state.politics && state.politics.level ? state.politics.level.toUpperCase() : (state.age < 18 ? 'PELAJAR' : ((state.college && !state.college.graduated) ? 'MAHASISWA' : 'BELUM/TIDAK BEKERJA')));
   const rt = String(((state.age || 1) * 3 % 12) + 1).padStart(3, '0');
   const rw = String(((state.name?.length || 2) % 9) + 1).padStart(3, '0');
   const nik = state.hasKtp ? (state.nik || '3171011205000001') : 'BELUM DITERBITKAN';
@@ -7485,7 +7485,7 @@ function renderDokumen() {
             </div>
             <div class="ektp-row"><span>Nama</span><span>:</span><span class="truncate uppercase">${state.name || 'WNI'}</span></div>
             <div class="ektp-row"><span>Tempat/Tgl Lahir</span><span>:</span><span class="uppercase">${wniEsc(k.ttl)}</span></div>
-            <div class="ektp-row"><span>Jenis Kelamin</span><span>:</span><span class="uppercase">${state.gender === 'P' ? 'PEREMPUAN' : 'LAKI-LAKI'} &nbsp;&nbsp;Gol. Darah: ${k.blood}</span></div>
+            <div class="ektp-row"><span>Jenis Kelamin</span><span>:</span><span class="uppercase">${(state.gender === 'Perempuan' || state.gender === 'P') ? 'PEREMPUAN' : 'LAKI-LAKI'} &nbsp;&nbsp;Gol. Darah: ${k.blood}</span></div>
             <div class="ektp-row"><span>Alamat</span><span>:</span><span class="uppercase truncate">JL. MERDEKA NO. ${(state.age || 1) + 7}</span></div>
             <div class="ektp-row"><span class="pl-2.5">RT/RW</span><span>:</span><span>${k.rt} / ${k.rw}</span></div>
             <div class="ektp-row"><span class="pl-2.5">Kel/Desa</span><span>:</span><span class="uppercase">${k.kec}</span></div>
@@ -7538,7 +7538,7 @@ function renderDokumen() {
             </div>
             <div class="sim-row"><span>1.</span><span class="uppercase font-extrabold truncate">${state.name || 'WNI'}</span></div>
             <div class="sim-row"><span>2.</span><span class="uppercase">${k.ttl}</span></div>
-            <div class="sim-row"><span>3.</span><span class="uppercase">${k.blood} &bull; ${state.gender === 'P' ? 'WANITA' : 'PRIA'}</span></div>
+            <div class="sim-row"><span>3.</span><span class="uppercase">${k.blood} &bull; ${(state.gender === 'Perempuan' || state.gender === 'P') ? 'WANITA' : 'PRIA'}</span></div>
             <div class="sim-row"><span>4.</span><span class="uppercase truncate">JL. MERDEKA NO. ${(state.age || 1) + 7}, ${k.kec}</span></div>
             <div class="sim-row"><span>5.</span><span class="uppercase truncate">${k.jobLabel}</span></div>
             <div class="sim-row"><span>6.</span><span class="uppercase">METRO JAYA</span></div>
@@ -11392,8 +11392,7 @@ function ctPayBilling(billId, label, amount, method) {
       if (billId === 'pph21') state.totalPph21 = (state.totalPph21 || 0) + amount;
       if (billId === 'pbb') {
         state.coretax.pbbPaidAge = state.age;
-        state.slikScore = Math.min(850, (state.slikScore || 700) + 8);
-        if (state.slik && typeof state.slik === 'object') state.slik.score = state.slikScore;
+        setSlikScore(getSlikScore() + 8);
       }
       if (billId === 'pkb') {
         (state.vehicles || []).forEach((v) => { if (v && !v.sita) v.pkbPaidAge = state.age; });
@@ -12699,7 +12698,7 @@ function migSubmitVisa() {
     if (missing.length > 0) {
       status = 'Request for Additional Documents';
       reason = `Dokumen kurang: ${missing.join(', ').toUpperCase()}. Lengkapi di tab Dokumen & RI lalu klik Kirim Ulang.`;
-    } else if (state.slikScore && state.slikScore < 450 && p.id !== 'humanitarian') {
+    } else if (getSlikScore() < 450 && p.id !== 'humanitarian') {
       status = 'Rejected';
       reason = 'Evaluasi kelayakan finansial/kredit belum memenuhi ambang negara tujuan.';
     } else if (Math.random() < 0.14 && p.id !== 'humanitarian') {
@@ -15204,6 +15203,7 @@ function renderPajak() {
  const idx = state.realEstate.findIndex((x) => x.uid === uid);
  if (idx === -1) return;
  const p = state.realEstate[idx];
+ if (p.kprLinked && state.kpr) return showToast('Unit masih terikat KPR! Lunasi dulu di WNI Life+ → KPR.');
  const sale = Math.round(p.currentValue || p.price);
  state.balance += sale;
  addMutasi(`Jual Properti: ${p.name}`, sale, 'credit');
@@ -20249,7 +20249,7 @@ window.decMenuItemFromCart = (id) => {
      if (state.kpr.remaining <= 0) { addLog('KPR', `KPR ${state.kpr.name} LUNAS!`); state.kpr = null; }
    } else {
      state.kpr.missed = (state.kpr.missed || 0) + 1;
-     state.slikScore = Math.max(300, (state.slikScore || 700) - 35);
+     setSlikScore(getSlikScore() - 35);
      addLog('KPR', `Gagal bayar cicilan KPR (${state.kpr.missed}/3)! SLIK OJK turun.`);
      if (typeof pushWaSystemMsg === 'function') {
        pushWaSystemMsg('kpr_wni', `<strong>PERINGATAN TUNGGAKAN KPR (${state.kpr.missed}/3)</strong><br>Autodebit ${state.kpr.name} sebesar <strong>${formatRp(pmt)}</strong> gagal karena saldo kurang. Skor SLIK OJK turun -35.`);
@@ -21172,6 +21172,7 @@ function ageUp() {
           { id: 'bpjs', name: 'Iuran BPJS/Asuransi', amount: 100000, paid: false }
         ]};
         if (typeof state.slik.tunggakan !== 'number') state.slik.tunggakan = 0;
+        if (typeof state.slik.score === 'number') state.slikScore = Math.max(300, Math.min(850, Math.round(state.slik.score)));
         if (!state.legal) state.legal = { etleTickets: 0, etleFine: 0, lawsuit: null, reputation: 72, casesWon: 0, jailedMonths: 0 };
         if (!state.rtrw) state.rtrw = { rank: 'Warga Biasa', support: 25, domisiliYears: 0, rtYears: 0, arisanJoined: false, lastBaktiKey: '', lastArisanKey: '', lastMediasiKey: '', conflict: 'Parkir mobil tetangga menutup akses gang.', resolvedCount: 0 };
         if (typeof state.rtrw.domisiliYears !== 'number') state.rtrw.domisiliYears = 0;
@@ -21194,9 +21195,23 @@ function ageUp() {
         if (state.timeline.length > 40) state.timeline.pop();
       }
 
+      function getSlikScore() {
+        if (!state) return 700;
+        const raw = (state.slik && typeof state.slik.score === 'number') ? state.slik.score : (typeof state.slikScore === 'number' ? state.slikScore : 700);
+        return Math.max(300, Math.min(850, Math.round(raw)));
+      }
+      function setSlikScore(v) {
+        const sc = Math.max(300, Math.min(850, Math.round(Number(v) || 700)));
+        if (!state.slik) ensureImmersiveState();
+        state.slikScore = sc;
+        if (state.slik) state.slik.score = sc;
+        syncSlikLabel();
+        return sc;
+      }
       function syncSlikLabel() {
-        const sc = Math.max(300, Math.min(850, Math.round(state.slik.score)));
+        const sc = getSlikScore();
         state.slik.score = sc;
+        state.slikScore = sc;
         if (sc >= 720) { state.slik.kol = 1; state.slik.label = 'Lancar'; }
         else if (sc >= 640) { state.slik.kol = 2; state.slik.label = 'Dalam Perhatian'; }
         else if (sc >= 560) { state.slik.kol = 3; state.slik.label = 'Kurang Lancar'; }
@@ -21264,7 +21279,7 @@ function ageUp() {
               state.balance -= totalDue;
               unpaidAuto.forEach((b) => { b.paid = true; syncBillPaidBoth(b.id, 'Auto-Debit'); });
               state.slik.tunggakan = 0;
-              state.slik.score += 6;
+              setSlikScore(getSlikScore() + 6);
               addMutasi('Auto-Debit Tagihan Bulanan', totalDue, 'debit');
             }
           }
@@ -21279,7 +21294,7 @@ function ageUp() {
           if (unpaidBills.length > 0 && months === 1) {
             const sumUnpaid = unpaidBills.reduce((s, b) => s + b.amount, 0);
             state.slik.tunggakan = Math.round(((state.slik.tunggakan || 0) + sumUnpaid) * 1.05); // Denda 5%
-            state.slik.score = Math.max(300, (state.slik.score || 700) - unpaidBills.length * 8);
+            setSlikScore(getSlikScore() - unpaidBills.length * 8);
           }
           if (months === 1) {
             state.slik.bills.forEach((b) => { b.paid = false; });
@@ -21329,8 +21344,12 @@ function ageUp() {
           }
         }
 
-        // 7. Random e-TLE jika mengemudi tanpa SIM
-        if (state.age >= 17 && (state.vehicles || []).length > 0 && !state.simC && !state.simA && Math.random() < 0.22) {
+        // 7. Random e-TLE jika mengemudi kendaraan yang SIM-nya belum dimiliki
+        const __vehs = (state.vehicles || []).filter((v) => v && !v.sita);
+        const __isMoto = (v) => v.sim === 'C' || /motor/i.test(String(v.cat || v.kind || v.name || ''));
+        const __needSimC = __vehs.some(__isMoto) && !state.simC;
+        const __needSimA = __vehs.some((v) => !__isMoto(v)) && !state.simA;
+        if (state.age >= 17 && (__needSimC || __needSimA) && Math.random() < 0.22) {
           state.legal.etleTickets += 1;
           state.legal.etleFine += 250000;
         }
@@ -23279,7 +23298,7 @@ function ageUp() {
         if (!b || b.paid) return;
         openPaymentModal({
           title: `Tagihan ${b.name}`, merchant: b.name, amount: b.amount, defaultMethod: 'qris',
-          onSuccess: () => { b.paid = true; state.slik.score += 5; syncSlikLabel(); saveState(); renderKehidupan(); }
+          onSuccess: () => { b.paid = true; setSlikScore(getSlikScore() + 5); saveState(); renderKehidupan(); }
         });
       };
       window.payTunggakan = () => {
@@ -23288,7 +23307,7 @@ function ageUp() {
         const amt = state.slik.tunggakan;
         openPaymentModal({
           title: 'Pelunasan Tunggakan SLIK', merchant: 'SLIK OJK Settlement', amount: amt, defaultMethod: 'mybca',
-          onSuccess: () => { state.slik.tunggakan = 0; state.slik.score += 28; syncSlikLabel(); saveState(); renderKehidupan(); }
+          onSuccess: () => { state.slik.tunggakan = 0; setSlikScore(getSlikScore() + 28); saveState(); renderKehidupan(); }
         });
       };
       window.payEtle = () => {
@@ -23310,7 +23329,7 @@ function ageUp() {
         const winBonus = (state.corpTeam.executives.some((e)=>e.id==='legal') ? 0.22 : 0) + (mode === 'elite' ? 0.35 : 0.05) + (state.skills.nego?.certified ? 0.08 : 0);
         const win = Math.random() < (0.32 + winBonus);
         if (win) { state.legal.casesWon += 1; state.legal.reputation = Math.min(100, state.legal.reputation + 8); showToast('Menang di persidangan!'); }
-        else { state.balance = Math.max(0, state.balance - fine); state.legal.reputation = Math.max(0, state.legal.reputation - 15); state.slik.score -= 20; syncSlikLabel(); showToast(`Kalah sidang! Denda ${formatRp(fine)} & skor SLIK turun.`); }
+        else { state.balance = Math.max(0, state.balance - fine); state.legal.reputation = Math.max(0, state.legal.reputation - 15); setSlikScore(getSlikScore() - 20); showToast(`Kalah sidang! Denda ${formatRp(fine)} & skor SLIK turun.`); }
         state.legal.lawsuit = null; saveState(); renderKehidupan();
       };
       window.rtrwAction = (act) => {
@@ -23460,7 +23479,7 @@ function ageUp() {
         if (act === 'bonus') { if (state.balance < 10000000) return showToast('Butuh Rp10jt.'); state.balance -= 10000000; state.corpTeam.morale = Math.min(100, state.corpTeam.morale + 20); state.corpTeam.strikeActive = false; showToast('Bonus Rp10jt cair! Demo berhenti.'); }
         if (act === 'insider') {
           if (Math.random() < 0.40) { state.balance += 80000000; showToast('Untung insider trading Rp80jt (risiko tetap mengintai!).'); }
-          else { state.legal.lawsuit = { title: 'Investigasi OJK & KPK', desc: 'Terindikasi transaksi orang dalam.', fine: 150000000 }; state.slik.score -= 35; syncSlikLabel(); showToast('TERCIDUK! Kasus masuk Kehidupan -> Hukum & SLIK anjlok.'); }
+          else { state.legal.lawsuit = { title: 'Investigasi OJK & KPK', desc: 'Terindikasi transaksi orang dalam.', fine: 150000000 }; setSlikScore(getSlikScore() - 35); showToast('TERCIDUK! Kasus masuk Kehidupan -> Hukum & SLIK anjlok.'); }
         }
         saveState(); renderEkspansi();
       };
@@ -24047,7 +24066,7 @@ function computeLifeGrade() {
   const nw = typeof calcNetWorth === 'function' ? calcNetWorth() : (state.balance || 0);
   const st = state.stats || { health: 50, happy: 50, smart: 50, look: 50 };
   const avgStat = (clamp(st.health) + clamp(st.happy) + clamp(st.smart) + clamp(st.look)) / 4;
-  const slik = state.slikScore || 700;
+  const slik = getSlikScore();
   let score = avgStat * 0.55;
   if (nw >= 50000000000) score += 35;
   else if (nw >= 5000000000) score += 29;
@@ -24425,7 +24444,7 @@ function renderShareAlbumCanvas() {
   const cityInfo = getAlbumCityInfo();
   const gradeInfo = computeLifeGrade();
   const theme = cityInfo.theme;
-  const slikScore = state.slikScore || 700;
+  const slikScore = getSlikScore();
   const slikInfo = getSlikKolLabel(slikScore);
   const nw = typeof calcNetWorth === 'function' ? calcNetWorth() : (state.balance || 0);
   const portInfo = getPortfolioTotal();
@@ -24825,7 +24844,7 @@ function getShareAlbumCaption() {
   const fullName = typeof getFormattedFullName === 'function' ? getFormattedFullName() : (state.name || 'WNI');
   const bizLine = state.company ? `\nBisnis: ${state.company.name} (Lv.${state.company.level || 1}${state.company.ipo ? ' • IPO' : ''})` : '';
   const url = getCurrentShareUrl();
-  return `Rapor Kehidupan WNI Simulator 2027\n${fullName} (${state.age} thn) • ${cityInfo.label}\nPredikat: ${gradeInfo.grade} (${gradeInfo.label})\nKekayaan Bersih: ${formatRp(nw)}${bizLine}\nSLIK OJK: ${state.slikScore || 700}/850\n\nCobain juga di: ${url}\n#WNISimulator2027 #RaporWNI`;
+  return `Rapor Kehidupan WNI Simulator 2027\n${fullName} (${state.age} thn) • ${cityInfo.label}\nPredikat: ${gradeInfo.grade} (${gradeInfo.label})\nKekayaan Bersih: ${formatRp(nw)}${bizLine}\nSLIK OJK: ${getSlikScore()}/850\n\nCobain juga di: ${url}\n#WNISimulator2027 #RaporWNI`;
 }
 
 function openShareAlbumModal(isDeceased) {
@@ -26780,7 +26799,7 @@ function ownerExec(action, val) {
     state.stats = { health: 100, happy: 100, smart: 100, look: 100 };
     showToast('Owner: Semua statistik karakter di-set 100!');
   } else if (action === 'slik850') {
-    state.slikScore = 850;
+    setSlikScore(850);
     state.hasKtp = true;
     showToast('Owner: SLIK OJK 850 & e-KTP AKTIF!');
   } else if (action === 'permits') {
@@ -26843,7 +26862,7 @@ function runOwnerCommand() {
   if (cmd === 'money' && !isNaN(arg)) ownerExec('addmoney', arg);
   else if (cmd === 'age' && !isNaN(arg) && state) { state.age = Math.max(0, Math.round(arg)); saveState(); renderHome(); showToast(`Owner: Umur diset ke ${state.age} thn.`); }
   else if (cmd === 'month' && !isNaN(arg) && state) { state.month = Math.max(1, Math.min(12, Math.round(arg))); saveState(); renderHome(); showToast(`Owner: Bulan diset ke ${state.month}.`); }
-  else if (cmd === 'slik' && !isNaN(arg) && state) { state.slikScore = Math.max(300, Math.min(850, Math.round(arg))); saveState(); renderHome(); showToast(`Owner: SLIK OJK diset ke ${state.slikScore}.`); }
+  else if (cmd === 'slik' && !isNaN(arg) && state) { setSlikScore(arg); saveState(); renderHome(); showToast(`Owner: SLIK OJK diset ke ${state.slikScore}.`); }
   else if (cmd === 'maxstat') ownerExec('maxstat');
   else if (cmd === 'ktp' || cmd === 'slik850') ownerExec('slik850');
   else if (cmd === 'permits' || cmd === 'izin') ownerExec('permits');
