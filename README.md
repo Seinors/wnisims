@@ -170,6 +170,16 @@ Sinkronisasi fitur baru dari situs asli (wnisims.web.id) + penggabungan dengan f
 - **Markup & CSS:** `<nav>` Beranda diberi `id="homeBottomNav"` (target lensa kaca), CSS Liquid Glass (±27 KB) digabung ke `app.css`, `ui-theme.min.js` dimuat & di-precache, SW cache bump ke `wnisims-v58` (ditambah `ui-theme.min.js`).
 - **Perbaikan kecil:** `tailwind.css` di-rebuild setelah perubahan markup settings.
 
+## Pembaruan (Des 2026 — batch 16)
+
+Sinkronisasi pembaruan terbaru dari situs asli (wnisims.web.id, 29 Des 2026):
+
+- **Editorial Dossier UI + Hero 3D (`ui-craft.js`, `ui-hero3d.js` + CSS asli):** sistem tampilan arsitektural/institusional baru — hero banner 3D animatif (canvas) di bagian atas tiap app (Pendidikan, Karier, Aset, Politik, Dokumen, Pajak, SIGNAL, Medis, Kehidupan, Relasi, Diaspora, Arsip, Garasi, Profil, Marketplace, Asisten) dengan efek tilt perspektif, tanggal & emblem; kartu hero gelap mendapat **security guilloche canvas** hidup, ripple klik global, animasi masuk panel tab, dan sub-tab strip editorial.
+- **iOS AirDrop / Proximity Morph Notification (`ui-airdrop.js` + CSS):** setiap toast & pusat notifikasi kini tampil sebagai kapsul AirDrop gaya iOS dengan morph, optical warp/blur sinematik, bloom, dan antrean notifikasi (`showIosAirDropNotif`, `demoIosAirDropNotif`, `playNotifCenterAirDropFx`).
+- **Dealer Viktor Motorhaus (`viktor-motorhaus.js` + CSS + logo):** dealer moge premium baru di hub Dealer (kartu pertama di featured): 291 unit New/Used 1950–2027 (Superbike, Cruiser, Touring, FXR/Custom, Classic), filter merek/era/sort/pencarian, halaman detail + simulasi DP/tenor, blueprint SVG fallback, pembelian langsung masuk garasi (OTR/kredit).
+- **Transisi Generasi (`gen-transition.js` + CSS asli):** overlay babak baru bergaya arsip amplop saat waris generasi (`playGenTransition`) — dipakai di `continueAsHeir` dan `continueAsChild` (waris WNI Life+) dengan animasi buka-tutup amplop, stamp "BABAK BARU", dan glitch counter.
+- **CSS asli lain:** blok Editorial Craft, Diaspora Craft, AirDrop, Viktor, dan Gen Transition digabung ke `app.css` sesuai urutan aslinya; semua modul baru diminify, dimuat `index.html`, dan di-precache SW (`wnisims-v59`, termasuk `assets/img/logo_viktor_motorhaus.webp`).
+
 ## Perbaikan dibanding versi single-file awal
 
 - **Performa:** HTML 4,17 MB → ~115 KB; JS inti tidak lagi memblokir render (`defer`); BGM & SFX jadi file `.mp3` terpisah; Tailwind, font, dan Leaflet tidak lagi memuat dari CDN; splash intro hanya tampil sekali per sesi.

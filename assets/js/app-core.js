@@ -2859,8 +2859,10 @@ window.continueAsChild = (childIdx) => {
   state.marriageMeta = { adat: state.marriageMeta?.adat || 'Jawa', weddingTier: 'kua', prenup: false, mertuaRestu: 40, ceremonyDone: false };
   addLog('Legacy', `Generasi ${legacyGen}: ${state.name} mewarisi ${formatRp(share)} dari mendiang ${oldParent}.`);
   saveState();
-  openApp('home');
-  showToast(`Legacy Gen ${legacyGen} dimulai sebagai ${state.name}!`);
+  const __legSwap = () => { openApp('home'); showToast(`Legacy Gen ${legacyGen} dimulai sebagai ${state.name}!`); };
+  if (typeof window.playGenTransition === 'function') {
+  window.playGenTransition({ prevGen: legacyGen - 1, nextGen: legacyGen, oldName: oldParent, newName: state.name, note: `Warisan ${formatRp(share)} diterima. Riwayat &amp; gelar orang tua telah diarsipkan.` }, __legSwap);
+  } else { __legSwap(); }
 };
 
 function renderWniPlus() {
@@ -10568,6 +10570,7 @@ function renderIDX() {
         }
         if (dealerView === 'honda') return renderHondaWebsite(el);
         if (dealerView === 'harley') return renderHarleyWebsite(el);
+        if (dealerView === 'viktor' && typeof window.renderViktorMotorhaus === 'function') return window.renderViktorMotorhaus(el);
         if (dealerView === 'hyundai_official') return renderHyundaiOfficial(el);
         if (dealerView === 'byd_official') return renderBydOfficial(el);
         if (dealerView.startsWith('multi_')) return renderMultiDealerWebsite(el, dealerView.slice(6));
@@ -10576,6 +10579,13 @@ function renderIDX() {
         const q = dealerHubQuery.trim().toLowerCase();
         const cats = ['Semua', 'Motor', 'Moge', 'Mobil', 'Luxury', 'Niaga', 'Udara/Laut'];
         const featured = [
+          {
+            key: 'viktor', title: 'Viktor Motorhaus', domain: 'viktormotorhaus.id', cat: 'Moge',
+            badge: '', accent: '#c9a23f', bg: '#0b0b0d',
+            logo: `<div class="w-16 h-12 bg-[#0b0b0d] rounded-lg border border-amber-500/40 overflow-hidden flex items-center justify-center shrink-0"><img src="assets/img/logo_viktor_motorhaus.webp" alt="Viktor Motorhaus" class="w-full h-full object-cover" /></div>`,
+            desc: `262 moge New & Used (1950–2027): Klasik, Superbike, Cruiser & Touring`,
+            action: "openViktorMotorhaus('all')"
+          },
           {
             key: 'honda', title: 'PT Astra Honda Motor', domain: 'astra-honda.com', cat: 'Motor',
             badge: 'WEB RESMI 100%', accent: '#e40521', bg: '#fff',
@@ -15084,10 +15094,15 @@ function renderPajak() {
  datingCandidates = generateDatingPool();
  fbmListings = generateFbm(8, 'Semua');
  saveState();
+ const __heirSwap = () => {
  document.getElementById('deathScreen').classList.add('hidden');
  document.getElementById('gameScreen').classList.remove('hidden');
  openApp('home');
  showToast(` Lanjut sebagai ${heirName} (Gen ${prevGen + 1})!`);
+ };
+ if (typeof window.playGenTransition === 'function') {
+ window.playGenTransition({ prevGen, nextGen: prevGen + 1, oldName: ancestors[0].name, newName: heirName, note: `Warisan ${formatRp(inheritMoney)} diterima. Membuka lembaran baru keluarga ${surname}.` }, __heirSwap);
+ } else { __heirSwap(); }
       }
 
  function renderArsip() {
